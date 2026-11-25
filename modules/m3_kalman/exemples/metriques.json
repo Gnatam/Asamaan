@@ -1,0 +1,26 @@
+{
+ "object": "SAT-001",
+ "duration_h": 12.0,
+ "measurements": 466,
+ "passes": 9,
+ "convergence_h": 1.8833333333333333,
+ "rmse_raw_measurement_position_m": 483.4396454594982,
+ "rmse_filtered_position_at_measurements_m": 11.948223101600325,
+ "rmse_velocity_tracked_mps": 0.015329220355882389,
+ "rmse_position_all_m": 21.980252026182537,
+ "max_position_error_m": 39.84754333140301,
+ "final_position_error_m": 9.115178111735997,
+ "nees_mean": 4.007873995001487,
+ "nees_median": 4.011595168711887,
+ "nees_within_95pct_bounds": 0.9947830862163647,
+ "nees_bounds": [
+  1.2373442457912027,
+  14.44937533544792
+ ],
+ "nis_mean": 4.101383667763631,
+ "nis_within_95pct_bounds": 0.9484978540772532,
+ "covariance_min_eigenvalue": 1.7618265822167484e-07,
+ "covariance_positive_definite": true,
+ "process_noise_q": 1.9937161266039436e-10,
+ "runtime_s": 3.9
+}

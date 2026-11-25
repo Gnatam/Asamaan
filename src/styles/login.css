@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Connexion : le limbe terrestre au lever du soleil est l'image de marque.
+   ========================================================================== */
+.login {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  padding: 28px clamp(20px, 5vw, 72px) 0;
+}
+.login-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; position: relative; z-index: 2; }
+.login-brand { display: inline-flex; align-items: center; gap: 10px; font-stretch: 125%; font-weight: 700; letter-spacing: 0.08em; }
+
+.login-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 440px);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+  padding: 40px 0 32vh;
+}
+.login-title {
+  font-size: clamp(3.2rem, 6.6vw, 7.4rem);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 0.82;
+  background: linear-gradient(180deg, #ffffff 30%, #9fb5e8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: title-rise 1.4s var(--ease) both;
+}
+.login-sub { margin-top: 20px; font-stretch: 125%; font-size: var(--t-xl); color: var(--cyan); font-weight: 520; letter-spacing: 0.01em; }
+.login-meaning { margin-top: 8px; font-size: var(--t-sm); color: var(--muted); font-style: italic; }
+.login-lead { margin-top: 18px; max-width: 46ch; color: #b8c2e6; font-size: var(--t-lg); line-height: 1.55; }
+.login-facts { display: flex; flex-wrap: wrap; gap: 36px; margin: 36px 0 0; }
+.login-facts div { max-width: 22ch; }
+.login-facts dt { font-stretch: 125%; font-weight: 650; font-size: var(--t-xl); }
+.login-facts dd { margin: 4px 0 0; color: var(--muted); font-size: var(--t-sm); }
+@keyframes title-rise { from { opacity: 0; transform: translateY(24px); letter-spacing: 0.12em; } }
+
+/* Limbe terrestre */
+.limb {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  width: 240vw;
+  height: 240vw;
+  transform: translate(-50%, calc(100% - 30vh));
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 2%, #13285a 0%, #0a1634 9%, #050a1c 22%);
+  box-shadow:
+    0 -1px 0 0 #d6f2ffcc,
+    0 -4px 14px 1px #7fd6ff88,
+    0 -24px 80px 8px #2f8fd066,
+    0 -110px 240px 40px #1b4a8a40;
+  animation: limb-rise 2.2s var(--ease) both;
+}
+.limb::before {
+  /* lever de soleil sur le bord droit */
+  content: '';
+  position: absolute;
+  top: -7vh;
+  left: 58%;
+  width: 30vw;
+  height: 16vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, #ffd6aecc 0%, #ffb27a55 28%, transparent 70%);
+  filter: blur(10px);
+}
+.limb-sat {
+  position: absolute;
+  top: -12vh;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 2px #7fd6ff;
+  offset-path: path('M -900 120 Q 0 -40 900 120');
+  animation: sat-pass 16s linear 1.5s infinite;
+}
+@keyframes limb-rise { from { transform: translate(-50%, calc(100% - 12vh)); } }
+@keyframes sat-pass { from { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+
+@media (max-width: 980px) {
+  .login-grid { grid-template-columns: 1fr; padding-bottom: 18vh; }
+  .login-title { font-size: clamp(2.4rem, 12.5vw, 4.6rem); }
+  .login-top .faint { display: none; }
+}
+
+/* ==========================================================================
+   Séquence de démarrage
+   ========================================================================== */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(1000px 600px at 50% 40%, #0b1534 0%, #050816 70%);
+  transition: opacity 0.55s var(--ease), filter 0.55s var(--ease);
+}
+.boot.is-leaving { opacity: 0; filter: blur(6px); pointer-events: none; }
+.boot-inner { display: grid; grid-template-columns: auto minmax(0, 470px); gap: 56px; align-items: center; padding: 24px; }
+.boot-ring { position: relative; width: 168px; height: 168px; }
+.boot-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.boot-track { fill: none; stroke: #1c2546; stroke-width: 2; }
+.boot-arc { fill: none; stroke: var(--cyan); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset 0.25s linear; filter: drop-shadow(0 0 6px #7fd6ff99); }
+.boot-percent { position: absolute; inset: 0; display: grid; place-items: center; font-stretch: 125%; font-weight: 650; font-size: var(--t-xl); font-variant-numeric: tabular-nums; }
+.boot-hello { font-stretch: 125%; font-weight: 650; font-size: var(--t-3xl); line-height: 1; }
+.boot-role { margin-top: 8px; font-size: var(--t-md); font-weight: 520; }
+.boot-steps { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 2px; }
+.boot-steps li {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  font-size: var(--t-sm);
+  padding: 5px 0;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.boot-steps li.is-on { opacity: 1; transform: none; }
+.boot-index { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); }
+.boot-name { color: #c9d2f2; }
+.boot-state { font-size: var(--t-xs); font-weight: 560; }
+.boot-skip { position: absolute; right: 24px; bottom: 24px; }
+@media (max-width: 760px) { .boot-inner { grid-template-columns: 1fr; gap: 28px; justify-items: start; } .boot-ring { width: 110px; height: 110px; } }
