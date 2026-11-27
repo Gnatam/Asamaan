@@ -1,0 +1,45 @@
+ASAMAAN - Jeu de donnees de detection optique (module 4, YOLOv8)
+=================================================================
+
+Contenu
+-------
+  images/train, images/val, images/test   images 640 x 640 (JPEG, qualite 95)
+  labels/train, labels/val, labels/test   une annotation YOLO par image (meme nom, extension .txt)
+  data.yaml                               configuration a donner a YOLOv8
+  metadata.csv                            pour chaque image : angle et distance de la camera, focale,
+                                          direction et intensite du soleil, exposition, boite en pixels
+  verification.png                        planche de controle : 16 images avec leur boite dessinee
+  ASAMAAN_dataset_generator.py            le script qui a produit ce jeu (pour le regenerer ou l'agrandir)
+  ASAMAAN_check_labels.py                 le script de verification
+
+Format des annotations
+----------------------
+Une ligne par satellite : classe x_centre y_centre largeur hauteur
+(classe 0 = satellite ; coordonnees entre 0 et 1, origine en haut a gauche).
+Un fichier vide signifie : image sans satellite (environ 5 % du jeu, pour limiter les fausses detections).
+
+Comment les images ont ete produites
+------------------------------------
+Scene : SORA_Satellite_Simulation.blend (Blender 5.1.2, moteur Cycles).
+Pour chaque image, tirages aleatoires reproductibles (graine 2026) :
+  - camera autour du satellite : azimut 0-360 deg, elevation -70 a +80 deg,
+    distance 16 a 220 m (tirage log-uniforme), focale 24, 35, 50 ou 85 mm,
+    roulis quelconque, satellite decentre jusqu'a 32 % du champ ;
+  - soleil : direction quelconque (jamais d'eclipse derriere la Terre), intensite 2,5 a 8 ;
+  - exposition -0,6 a +0,6 ; attitude du satellite quelconque.
+La camera ne traverse jamais la Terre et la Terre ne cache jamais le satellite.
+Les boites sont calculees a partir de la geometrie exacte du satellite projetee dans la camera.
+Rendu : 8 echantillons + debruitage OpenImageDenoise, rebonds lumineux reduits.
+
+Entrainer YOLOv8
+----------------
+  pip install ultralytics
+  yolo detect train data=data.yaml model=yolov8n.pt imgsz=640 epochs=100
+
+Lancer la commande depuis ce dossier (data.yaml ne contient pas de chemin absolu :
+les dossiers sont cherches a cote du fichier).
+
+Limite a connaitre
+------------------
+Un seul modele de satellite : le detecteur risque d'apprendre CE satellite plutot que
+"un objet en orbite". Ajouter d'autres satellites et des debris rendra le module 4 plus robuste.

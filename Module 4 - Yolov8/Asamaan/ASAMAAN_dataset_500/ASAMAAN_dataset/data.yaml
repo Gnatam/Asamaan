@@ -1,0 +1,7 @@
+# Jeu de donnees ASAMAAN pour YOLOv8 (genere par ASAMAAN_dataset_generator.py)
+# Pas de chemin absolu : les dossiers sont cherches a cote de ce fichier.
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: satellite
