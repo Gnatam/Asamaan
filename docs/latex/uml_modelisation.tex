@@ -1,0 +1,1192 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[top=2.2cm,bottom=2.2cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta, positioning, shapes.geometric,
+  fit, backgrounds, calc, decorations.pathmorphing,
+  shadows.blur
+}
+\usepackage[colorlinks=true,linkcolor=EPTBlue,urlcolor=EPTBlue]{hyperref}
+\usepackage{eurosym}
+\onehalfspacing
+
+% ─── COULEURS ─────────────────────────────────────────────────────────────────
+\definecolor{EPTBlue}{RGB}{0,51,102}
+\definecolor{EPTGold}{RGB}{204,153,0}
+\definecolor{ClassHeader}{RGB}{0,51,102}
+\definecolor{ClassBody}{RGB}{235,241,250}
+\definecolor{InterfaceHeader}{RGB}{60,100,60}
+\definecolor{InterfaceBody}{RGB}{235,248,235}
+\definecolor{ActorColor}{RGB}{80,40,120}
+\definecolor{UCColor}{RGB}{0,80,140}
+\definecolor{SysColor}{RGB}{220,230,245}
+\definecolor{NoteColor}{RGB}{255,252,220}
+\definecolor{ArrowColor}{RGB}{50,50,120}
+\definecolor{BoxGreen}{RGB}{0,100,60}
+\definecolor{BoxOrange}{RGB}{180,80,0}
+
+% ─── BOÎTES ───────────────────────────────────────────────────────────────────
+\newtcolorbox{notebox}[1][Note]{
+  colback=NoteColor,colframe=EPTGold,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=EPTGold},
+  title=#1, breakable, left=4pt, right=4pt
+}
+\newtcolorbox{defbox}[1][Définition]{
+  colback=blue!5,colframe=EPTBlue,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=EPTBlue},
+  title=#1, breakable
+}
+\newtcolorbox{rulebox}[1][Règle UML]{
+  colback=green!5,colframe=BoxGreen,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxGreen},
+  title=#1, breakable
+}
+
+% ─── EN-TÊTES ─────────────────────────────────────────────────────────────────
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{EPTBlue}\leftmark}
+\fancyhead[R]{\small\color{EPTBlue}Modélisation UML -- Projet GIT}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1.3}
+
+% ─── COMMANDES TIKZ UML ───────────────────────────────────────────────────────
+% Classe UML : \umlclass{x}{y}{NomClasse}{attributs}{methodes}
+\newcommand{\umlclass}[5]{
+  \begin{scope}[shift={(#1,#2)}]
+    % Header
+    \fill[ClassHeader] (0,0) rectangle (4.2,0.7);
+    \node[white,font=\bfseries\small] at (2.1,0.35) {#3};
+    % Attributes
+    \pgfmathsetlengthmacro\attrheight{0.38*#4lines}
+    \fill[ClassBody] (0,-\attrheight) rectangle (4.2,0);
+    \draw[EPTBlue!40,thin] (0,0) rectangle (4.2,-\attrheight);
+  \end{scope}
+}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\begin{document}
+
+% ─── PAGE DE TITRE ────────────────────────────────────────────────────────────
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[EPTBlue] (current page.north west)
+    rectangle ([yshift=-4.8cm]current page.north east);
+  \fill[EPTGold] ([yshift=-4.8cm]current page.north west)
+    rectangle ([yshift=-5.1cm]current page.north east);
+\end{tikzpicture}
+\vspace*{0.6cm}
+{\color{white}\centering
+  {\Large\bfseries École Polytechnique de Thiès}\par\smallskip
+  {\large Département Génie Informatique et Télécommunications}\par
+}
+\vspace{3.2cm}
+\begin{center}
+\begin{tcolorbox}[colback=white,colframe=EPTBlue,width=0.94\linewidth,
+    arc=5pt,boxrule=1.5pt,shadow={4pt}{-4pt}{0pt}{black!20}]
+  \centering\vspace{0.5cm}
+  {\color{EPTBlue}\LARGE\bfseries Modélisation UML\\[0.4em]}
+  {\color{EPTGold}\large\bfseries
+    Diagramme de Classes \& Diagramme des Cas d'Utilisation\\[0.3em]}
+  {\color{gray}\normalsize
+    Système de fusion radar/optique par apprentissage automatique\\
+    pour l'évitement autonome de collisions en LEO
+  }
+  \vspace{0.5cm}
+\end{tcolorbox}
+\end{center}
+\vspace{1.5cm}
+\begin{center}
+\begin{tabular}{rl}
+  \color{EPTBlue}\bfseries Type :    & Livrable de modélisation logicielle \\[0.3em]
+  \color{EPTBlue}\bfseries Filière : & Génie Informatique et Télécommunications \\[0.3em]
+  \color{EPTBlue}\bfseries Projet :  & Fusion Radar/Optique -- Prévention collisions LEO \\[0.3em]
+  \color{EPTBlue}\bfseries Année :   & 2025--2026 \\
+\end{tabular}
+\end{center}
+\vfill
+{\centering\color{EPTBlue!60}\small
+  \rule{0.45\linewidth}{0.4pt}\\[0.3em]
+  Document de modélisation, usage académique interne, ÉPT, Thiès
+}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Introduction à la modélisation UML du projet}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Périmètre de la modélisation}
+
+Ce document présente la modélisation UML 2.5 du système de \textbf{fusion
+radar/optique par apprentissage automatique pour l'évitement autonome de
+collisions de satellites en orbite basse (LEO)}. Deux diagrammes sont produits :
+
+\begin{enumerate}
+  \item \textbf{Diagramme des cas d'utilisation} (\textit{Use Case Diagram}) :
+    identifie les acteurs du système et les fonctionnalités qu'ils déclenchent.
+    Il répond à la question \og Qui fait quoi ? \fg{}
+  \item \textbf{Diagramme de classes} (\textit{Class Diagram}) :
+    modélise la structure statique du logiciel : les classes, leurs attributs,
+    leurs méthodes et les relations entre elles.
+    Il répond à la question \og Comment le système est-il structuré ? \fg{}
+\end{enumerate}
+
+\section{Rappel de la architecture en 11 modules}
+
+Le système est décomposé en 11 modules fonctionnels répartis sur 4 couches :
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Couche} & \textbf{Modules} & \textbf{Technologie} & \textbf{Rôle} \\
+\midrule
+Génération & M1 -- M2 & GMAT, Orekit, Blender & Données simulées \\
+Prétraitement & M3 -- M4 & filterpy, YOLOv8 & Radar + Optique \\
+IA & M5 -- M8 & PyTorch & Fusion + $\hat{P}_c$ + RL \\
+Interface & M9 -- M11 & UE5, WebSocket & VR + Communication \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Diagramme des cas d'utilisation}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Identification des acteurs}
+
+\begin{defbox}[Acteur UML]
+Un \textbf{acteur} est une entité externe au système qui interagit avec lui.
+Il peut être humain, un autre logiciel ou un dispositif matériel.
+En UML, il est représenté par un bonhomme avec son nom en dessous.
+\end{defbox}
+
+Le système identifie \textbf{5 acteurs} :
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Acteur} & \textbf{Type} & \textbf{Rôle dans le système} \\
+\midrule
+Opérateur SSA & Humain (principal) & Surveille les conjonctions et valide les manœuvres \\
+Satellite Primaire & Système externe & Objet à protéger ; reçoit les commandes $\Delta v$ \\
+Réseau Radar (SSN/LeoLabs) & Système externe & Fournit les CDM en temps réel \\
+Caméra embarquée & Dispositif matériel & Capture les images optiques du débris \\
+Simulateur GMAT & Système logiciel & Génère les trajectoires simulées \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Identification des cas d'utilisation}
+
+\begin{defbox}[Cas d'utilisation]
+Un \textbf{cas d'utilisation} (Use Case) décrit une fonctionnalité du système
+telle que perçue par un acteur. Il est représenté par une ellipse avec son
+intitulé à l'intérieur. Les relations entre cas d'utilisation sont :
+\texttt{$\ll$include$\gg$} (toujours exécuté) et
+\texttt{$\ll$extend$\gg$} (exécuté conditionnellement).
+\end{defbox}
+
+Les \textbf{12 cas d'utilisation} identifiés sont regroupés en 4 paquetages :
+
+\begin{center}
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{ID} & \textbf{Cas d'utilisation} & \textbf{Description} \\
+\midrule
+UC01 & Simuler des conjonctions & Générer des trajectoires et des CDM synthétiques (GMAT) \\
+UC02 & Générer des images optiques & Rendre des images Blender des conjonctions simulées \\
+\midrule
+UC03 & Recevoir un CDM & Ingérer un CDM réel ou simulé du réseau SSN/LeoLabs \\
+UC04 & Filtrer l'état orbital & Appliquer l'UKF sur les mesures radar bruitées \\
+UC05 & Détecter un objet dans l'image & Lancer YOLOv8 sur l'image optique courante \\
+UC06 & Extraire les features optiques & Extraire le vecteur 128D du neck PANet \\
+\midrule
+UC07 & Estimer la probabilité de collision & Fusionner LSTM + CNN via cross-attention → $\hat{P}_c$ \\
+UC08 & Planifier une manœuvre d'évitement & Agent PPO calcule le $\Delta v$ optimal \\
+UC09 & Valider la manœuvre & Opérateur confirme ou annule l'action proposée \\
+UC10 & Exécuter la manœuvre & Envoyer la commande $\Delta v$ au satellite \\
+\midrule
+UC11 & Visualiser la conjonction en VR & Afficher la scène orbitale dans UE5/OpenXR \\
+UC12 & Déclencher manuellement une alerte & Opérateur force une analyse sur une conjonction cible \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\newpage
+\section{Diagramme des cas d'utilisation}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  actor/.style={
+    draw=ActorColor, fill=ActorColor!8, rounded corners=3pt,
+    minimum width=1.6cm, minimum height=0.6cm,
+    font=\scriptsize\bfseries, text=ActorColor, align=center
+  },
+  uc/.style={
+    ellipse, draw=UCColor, fill=UCColor!10,
+    minimum width=3.2cm, minimum height=0.75cm,
+    font=\scriptsize, text=UCColor, align=center
+  },
+  sysbox/.style={
+    draw=EPTBlue, fill=SysColor, rounded corners=6pt,
+    dashed, thick
+  },
+  incl/.style={->, dashed, ArrowColor, font=\scriptsize},
+  ext/.style={->, dashed, BoxOrange, font=\scriptsize},
+  assoc/.style={-, thick, ActorColor!70}
+]
+
+% ── SYSTÈME (frontière) ──────────────────────────────────────────────────────
+\draw[sysbox] (-1, -10.5) rectangle (13, 1.5);
+\node[EPTBlue, font=\bfseries\small] at (6, 1.2)
+  {Système COLAV -- Fusion Radar/Optique LEO};
+
+% ── PAQUETAGES ───────────────────────────────────────────────────────────────
+% Pkg 1 : Génération
+\draw[draw=EPTGold!60, fill=EPTGold!5, rounded corners=4pt]
+  (-0.8,0.8) rectangle (5.8,-2.2);
+\node[EPTGold!80, font=\bfseries\scriptsize] at (2.5, 0.6)
+  {«paquetage» Génération de données};
+
+% Pkg 2 : Prétraitement
+\draw[draw=BoxGreen!60, fill=BoxGreen!5, rounded corners=4pt]
+  (-0.8,-2.4) rectangle (5.8,-5.4);
+\node[BoxGreen!80, font=\bfseries\scriptsize] at (2.5, -2.6)
+  {«paquetage» Prétraitement};
+
+% Pkg 3 : IA / Décision
+\draw[draw=EPTBlue!60, fill=EPTBlue!5, rounded corners=4pt]
+  (-0.8,-5.6) rectangle (5.8,-8.6);
+\node[EPTBlue!80, font=\bfseries\scriptsize] at (2.5, -5.8)
+  {«paquetage» IA / Décision};
+
+% Pkg 4 : VR Interface
+\draw[draw=BoxOrange!60, fill=BoxOrange!5, rounded corners=4pt]
+  (6.2,-2.4) rectangle (12.8,-5.4);
+\node[BoxOrange!80, font=\bfseries\scriptsize] at (9.5, -2.6)
+  {«paquetage» Interface VR};
+
+% ── CAS D'UTILISATION ────────────────────────────────────────────────────────
+% Pkg 1
+\node[uc] (uc01) at (2.5, 0) {UC01\\Simuler conjonctions};
+\node[uc] (uc02) at (2.5, -1.7) {UC02\\Générer images opt.};
+
+% Pkg 2
+\node[uc] (uc03) at (2.5, -3.1) {UC03\\Recevoir CDM};
+\node[uc] (uc04) at (2.5, -4.1) {UC04\\Filtrer état orbital};
+\node[uc] (uc05) at (2.5, -5.0) {UC05\\Détecter objet (YOLO)};
+
+% Pkg 3
+\node[uc] (uc07) at (2.5, -6.4) {UC07\\Estimer $\hat{P}_c$};
+\node[uc] (uc08) at (2.5, -7.4) {UC08\\Planifier man\oe{}uvre};
+\node[uc] (uc09) at (2.5, -8.2) {UC09\\Valider man\oe{}uvre};
+\node[uc] (uc10) at (2.5, -9.6) {UC10\\Exécuter man\oe{}uvre};
+
+% Pkg 4 (VR)
+\node[uc] (uc11) at (9.5, -3.1) {UC11\\Visualiser VR};
+\node[uc] (uc12) at (9.5, -4.2) {UC12\\Alerte manuelle};
+\node[uc] (uc06) at (9.5, -5.1) {UC06\\Extraire features opt.};
+
+% ── ACTEURS ──────────────────────────────────────────────────────────────────
+% Opérateur SSA (gauche)
+\node[font=\scriptsize\bfseries, text=ActorColor, align=center]
+  (opLabel) at (-2.5, -6.5) {Opérateur\\SSA};
+\draw[ActorColor, thick] (-2.5,-5.8) circle (0.28);
+\draw[ActorColor, thick] (-2.5,-6.1) -- (-2.5,-6.85);
+\draw[ActorColor, thick] (-2.5,-6.85) -- (-2.9,-7.3);
+\draw[ActorColor, thick] (-2.5,-6.85) -- (-2.1,-7.3);
+\draw[ActorColor, thick] (-2.5,-6.1) -- (-2.85,-6.55);
+\draw[ActorColor, thick] (-2.5,-6.1) -- (-2.15,-6.55);
+
+% Réseau Radar (gauche haut)
+\node[font=\scriptsize\bfseries, text=ActorColor, align=center]
+  at (-2.5, -3.0) {Réseau\\Radar};
+\draw[ActorColor, thick] (-2.5,-2.35) circle (0.28);
+\draw[ActorColor, thick] (-2.5,-2.63) -- (-2.5,-3.38);
+\draw[ActorColor, thick] (-2.5,-3.38) -- (-2.9,-3.83);
+\draw[ActorColor, thick] (-2.5,-3.38) -- (-2.1,-3.83);
+\draw[ActorColor, thick] (-2.5,-2.63) -- (-2.85,-3.08);
+\draw[ActorColor, thick] (-2.5,-2.63) -- (-2.15,-3.08);
+
+% Simulateur GMAT (gauche très haut)
+\node[font=\scriptsize\bfseries, text=ActorColor, align=center]
+  at (-2.5, 0.1) {Simulateur\\GMAT};
+\draw[ActorColor, thick] (-2.5,0.75) circle (0.28);
+\draw[ActorColor, thick] (-2.5,0.47) -- (-2.5,-0.28);
+\draw[ActorColor, thick] (-2.5,-0.28) -- (-2.9,-0.73);
+\draw[ActorColor, thick] (-2.5,-0.28) -- (-2.1,-0.73);
+\draw[ActorColor, thick] (-2.5,0.47) -- (-2.85,0.02);
+\draw[ActorColor, thick] (-2.5,0.47) -- (-2.15,0.02);
+
+% Caméra embarquée (droite haut)
+\node[font=\scriptsize\bfseries, text=ActorColor, align=center]
+  at (14.6, -1.6) {Caméra\\embarquée};
+\draw[ActorColor, thick] (14.6,-0.95) circle (0.28);
+\draw[ActorColor, thick] (14.6,-1.23) -- (14.6,-1.98);
+\draw[ActorColor, thick] (14.6,-1.98) -- (14.2,-2.43);
+\draw[ActorColor, thick] (14.6,-1.98) -- (15.0,-2.43);
+\draw[ActorColor, thick] (14.6,-1.23) -- (14.25,-1.68);
+\draw[ActorColor, thick] (14.6,-1.23) -- (14.95,-1.68);
+
+% Satellite Primaire (droite bas)
+\node[font=\scriptsize\bfseries, text=ActorColor, align=center]
+  at (14.6, -9.6) {Satellite\\Primaire};
+\draw[ActorColor, thick] (14.6,-8.95) circle (0.28);
+\draw[ActorColor, thick] (14.6,-9.23) -- (14.6,-9.98);
+\draw[ActorColor, thick] (14.6,-9.98) -- (14.2,-10.43);
+\draw[ActorColor, thick] (14.6,-9.98) -- (15.0,-10.43);
+\draw[ActorColor, thick] (14.6,-9.23) -- (14.25,-9.68);
+\draw[ActorColor, thick] (14.6,-9.23) -- (14.95,-9.68);
+
+% ── ASSOCIATIONS ACTEURS <-> UC ───────────────────────────────────────────────
+\draw[assoc] (-2.22,0.75) -- (uc01);
+\draw[assoc] (-2.22,-2.35) -- (uc03);
+\draw[assoc] (-2.22,-6.5) -- (uc09);
+\draw[assoc] (-2.22,-6.5) -- (uc12);
+\draw[assoc] (-2.22,-6.5) -- (uc11);
+\draw[assoc] (14.32,-0.95) -- (uc06);
+\draw[assoc] (14.32,-9.6) -- (uc10);
+
+% ── RELATIONS INCLUDE / EXTEND ────────────────────────────────────────────────
+% UC03 include UC04
+\draw[incl] (uc03) -- node[right,xshift=1pt]{\tiny «include»} (uc04);
+% UC04 include UC07
+\draw[incl] (uc04) -- (uc07);
+% UC05 include UC06
+\draw[incl] (uc05) to[bend right=15] node[right,xshift=1pt]{\tiny «include»}(uc06);
+% UC06 include UC07
+\draw[incl] (uc06) to[bend left=30] node[above right,xshift=-4pt,yshift=2pt]
+  {\tiny «include»} (uc07);
+% UC07 include UC08
+\draw[incl] (uc07) -- node[right,xshift=1pt]{\tiny «include»}(uc08);
+% UC08 extend UC09
+\draw[ext] (uc09) -- node[right,xshift=1pt]{\tiny «extend»} (uc08);
+% UC09 include UC10
+\draw[incl] (uc09) -- (uc10.north);
+% UC07 extend UC11
+\draw[ext] (uc11) to[bend left=10]
+  node[above,yshift=2pt]{\tiny «extend»} (uc07.east);
+% UC01 include UC02
+\draw[incl] (uc01) -- node[right,xshift=1pt]{\tiny «include»} (uc02);
+% UC02 include UC05
+\draw[incl] (uc02) -- node[right,xshift=1pt]{\tiny «include»} (uc03.north);
+
+\end{tikzpicture}
+\caption{Diagramme des cas d'utilisation du système COLAV (Collision Avoidance)}
+\label{fig:usecase}
+\end{figure}
+
+\newpage
+\section{Description textuelle des cas d'utilisation principaux}
+
+\subsection{UC07 -- Estimer la probabilité de collision}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\rowcolor{EPTBlue!10}
+\multicolumn{2}{c}{\bfseries UC07 -- Estimer la probabilité de collision $\hat{P}_c$} \\
+\midrule
+\textbf{Acteur principal} & Système automatique (déclenché après UC04 et UC06) \\
+\textbf{Pré-conditions} &
+  Série de CDM disponible (UC03/UC04) ;
+  features optiques extraites (UC05/UC06) \\
+\textbf{Scénario nominal} &
+  1. Le LSTM encode la série CDM en vecteur $\mathbf{h}_{CDM} \in \mathbb{R}^{128}$ \newline
+  2. Le CNN encode l'image en vecteur $\mathbf{h}_{img} \in \mathbb{R}^{128}$ \newline
+  3. Le module Cross-Attention fusionne les deux vecteurs \newline
+  4. Le MLP produit $\hat{P}_c \in [0{,}1]$ \newline
+  5. $\hat{P}_c$ est envoyé à UC08 et à UC11 (visualisation VR) \\
+\textbf{Scénario alternatif} &
+  Si l'image est indisponible (ombre), $\mathbf{h}_{img} = \mathbf{0}$,
+  le système fonctionne en mode dégradé (LSTM seul) \\
+\textbf{Post-conditions} & $\hat{P}_c$ calculé et transmis ; niveau de risque mis à jour en VR \\
+\textbf{Règle métier} &
+  Si $\hat{P}_c > 10^{-4}$ ET temps avant TCA $<$ 72h : déclencher UC08 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{UC08 -- Planifier une manœuvre d'évitement}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\rowcolor{EPTBlue!10}
+\multicolumn{2}{c}{\bfseries UC08 -- Planifier une manœuvre d'évitement} \\
+\midrule
+\textbf{Acteur principal} & Agent PPO (système IA) \\
+\textbf{Pré-conditions} & $\hat{P}_c > 10^{-4}$ ; état orbital $\hat{\mathbf{x}}$ disponible \\
+\textbf{Scénario nominal} &
+  1. L'agent PPO reçoit l'état $s_t = [\hat{\mathbf{x}}, \hat{P}_c, \tau, \Delta v_{budget}]$ \newline
+  2. Il calcule l'action $a_t = \Delta v$ optimal en RTN \newline
+  3. Le $\Delta v$ est présenté à l'opérateur pour validation (UC09) \newline
+  4. Le nouveau $\hat{P}_c$ post-manœuvre est recalculé et affiché \\
+\textbf{Scénario alternatif} &
+  Si $\Delta v_{budget}$ épuisé : alerte opérateur, mode passif \\
+\textbf{Post-conditions} &
+  $\Delta v$ planifié ; $\hat{P}_c^{post} < 10^{-5}$ (objectif) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Diagramme de classes}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Conventions UML utilisées}
+
+\begin{rulebox}[Conventions UML 2.5]
+\begin{itemize}[noitemsep]
+  \item \textbf{Classe} : rectangle à 3 compartiments
+    (nom | attributs | méthodes) -- en-tête bleu marine
+  \item \textbf{Interface} : rectangle avec stéréotype \texttt{«interface»}
+    -- en-tête vert
+  \item \textbf{Visibilité} : \texttt{+} public, \texttt{-} privé,
+    \texttt{\#} protégé
+  \item \textbf{Association} : ligne continue ; multiplicité aux extrémités
+  \item \textbf{Agrégation} : losange vide côté \og tout \fg{}
+  \item \textbf{Composition} : losange plein côté \og tout \fg{}
+    (cycle de vie lié)
+  \item \textbf{Héritage / Réalisation} : flèche triangulaire vide
+  \item \textbf{Dépendance} : flèche pointillée
+\end{itemize}
+\end{rulebox}
+
+\newpage
+\section{Classes identifiées par couche}
+
+\subsection{Couche Données orbitales}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Classe} & \textbf{Attributs principaux} & \textbf{Méthodes principales} \\
+\midrule
+\texttt{OrbitalState} &
+  \texttt{position : Vector3D} \newline
+  \texttt{velocity : Vector3D} \newline
+  \texttt{epoch : AbsoluteDate} \newline
+  \texttt{frame : ReferenceFrame} &
+  \texttt{toRTN() : Vector3D[]} \newline
+  \texttt{propagate(dt) : OrbitalState} \\
+\midrule
+\texttt{ConjunctionDataMessage} &
+  \texttt{objectId1 : String} \newline
+  \texttt{objectId2 : String} \newline
+  \texttt{tca : AbsoluteDate} \newline
+  \texttt{missDistance : float} \newline
+  \texttt{relativeVelocity : float} \newline
+  \texttt{covarianceMatrix : Matrix6x6} \newline
+  \texttt{collisionProbability : float} &
+  \texttt{getFeatureVector() : float[]} \newline
+  \texttt{normalize() : float[]} \newline
+  \texttt{toJSON() : String} \\
+\midrule
+\texttt{CDMSeries} &
+  \texttt{cdmList : List<CDM>} \newline
+  \texttt{eventId : String} \newline
+  \texttt{finalLabel : boolean} &
+  \texttt{addCDM(cdm) : void} \newline
+  \texttt{getSequence() : Tensor} \newline
+  \texttt{getLatestPc() : float} \\
+\midrule
+\texttt{TLE} &
+  \texttt{line1 : String} \newline
+  \texttt{line2 : String} \newline
+  \texttt{epoch : AbsoluteDate} &
+  \texttt{toOrbitalElements() : KeplerianElements} \newline
+  \texttt{propagateSGP4(t) : OrbitalState} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Couche Prétraitement}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Classe} & \textbf{Attributs principaux} & \textbf{Méthodes principales} \\
+\midrule
+\texttt{UKFOrbitalTracker} &
+  \texttt{stateEstimate : Vector} \newline
+  \texttt{covarianceP : Matrix} \newline
+  \texttt{processNoiseQ : Matrix} \newline
+  \texttt{measurementNoiseR : Matrix} \newline
+  \texttt{sigmaPoints : Matrix} &
+  \texttt{predict(dt) : void} \newline
+  \texttt{update(measurement) : void} \newline
+  \texttt{getSigmaPoints() : Matrix} \newline
+  \texttt{getState() : (Vector{,}Matrix)} \\
+\midrule
+\texttt{RadarMeasurement} &
+  \texttt{range : float} \newline
+  \texttt{azimuth : float} \newline
+  \texttt{elevation : float} \newline
+  \texttt{doppler : float} \newline
+  \texttt{timestamp : datetime} &
+  \texttt{toCartesian() : Vector3D} \newline
+  \texttt{addNoise(sigma) : RadarMeas.} \\
+\midrule
+\texttt{YOLOv8Detector} &
+  \texttt{modelPath : String} \newline
+  \texttt{confidenceThreshold : float} \newline
+  \texttt{imageSize : int} \newline
+  \texttt{model : UltralyticsModel} &
+  \texttt{detect(image) : List<Detection>} \newline
+  \texttt{extractFeatures(image) : Tensor} \newline
+  \texttt{loadModel(path) : void} \\
+\midrule
+\texttt{Detection} &
+  \texttt{boundingBox : BBox} \newline
+  \texttt{confidence : float} \newline
+  \texttt{classLabel : String} \newline
+  \texttt{featureVector : Tensor} &
+  \texttt{isValid() : boolean} \newline
+  \texttt{getFeatureVector() : Tensor} \\
+\midrule
+\texttt{OpticalImage} &
+  \texttt{pixels : ndarray} \newline
+  \texttt{timestamp : datetime} \newline
+  \texttt{resolution : (int{,}int)} \newline
+  \texttt{illuminationAngle : float} &
+  \texttt{preprocess() : ndarray} \newline
+  \texttt{toTensor() : Tensor} \newline
+  \texttt{isObscured() : boolean} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Couche IA -- Fusion et Prédiction}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Classe} & \textbf{Attributs principaux} & \textbf{Méthodes principaux} \\
+\midrule
+\texttt{LSTMEncoder} &
+  \texttt{hiddenSize : int = 64} \newline
+  \texttt{numLayers : int = 2} \newline
+  \texttt{dropout : float = 0.3} \newline
+  \texttt{weights : Tensor} &
+  \texttt{forward(sequence) : Tensor} \newline
+  \texttt{encode(cdmSeries) : Tensor[128]} \\
+\midrule
+\texttt{CNNEncoder} &
+  \texttt{backbone : ResNet50} \newline
+  \texttt{projectionDim : int = 128} \newline
+  \texttt{frozenLayers : List<String>} &
+  \texttt{forward(image) : Tensor} \newline
+  \texttt{encode(image) : Tensor[128]} \newline
+  \texttt{finetune(dataset) : void} \\
+\midrule
+\texttt{CrossAttentionModule} &
+  \texttt{numHeads : int = 4} \newline
+  \texttt{embedDim : int = 128} \newline
+  \texttt{headDim : int = 32} \newline
+  \texttt{Wq{,}Wk{,}Wv : Tensor} &
+  \texttt{forward(h\_cdm{,}h\_img) : Tensor} \newline
+  \texttt{computeAttention(Q{,}K{,}V) : Tensor} \\
+\midrule
+\texttt{FusionModel} &
+  \texttt{lstmEncoder : LSTMEncoder} \newline
+  \texttt{cnnEncoder : CNNEncoder} \newline
+  \texttt{crossAttention : CrossAttentionModule} \newline
+  \texttt{mlpHead : Sequential} \newline
+  \texttt{focalLossAlpha : float = 0.75} \newline
+  \texttt{focalLossGamma : float = 2.0} &
+  \texttt{forward(cdmSeq{,}image) : float} \newline
+  \texttt{predict(cdmSeq{,}image) : float} \newline
+  \texttt{train(dataset) : History} \newline
+  \texttt{save(path) : void} \newline
+  \texttt{load(path) : FusionModel} \\
+\midrule
+\texttt{CollisionRiskAssessor} &
+  \texttt{fusionModel : FusionModel} \newline
+  \texttt{threshold : float = 1e-4} \newline
+  \texttt{degradedMode : boolean} &
+  \texttt{assess(cdmSeries{,}image) : RiskLevel} \newline
+  \texttt{getPc() : float} \newline
+  \texttt{getRiskLevel() : RiskLevel} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Couche RL -- Décision et Manœuvre}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Classe} & \textbf{Attributs principaux} & \textbf{Méthodes principales} \\
+\midrule
+\texttt{OrbitalAvoidanceEnv} &
+  \texttt{satellite : Satellite} \newline
+  \texttt{debris : SpaceObject} \newline
+  \texttt{propagator : OrekitPropagator} \newline
+  \texttt{currentState : EnvState} \newline
+  \texttt{dvBudget : float} &
+  \texttt{reset() : Observation} \newline
+  \texttt{step(action) : (Obs{,}Reward{,}Done)} \newline
+  \texttt{computeReward() : float} \newline
+  \texttt{render() : void} \\
+\midrule
+\texttt{PPOAgent} &
+  \texttt{policy : ActorCriticNet} \newline
+  \texttt{epsilon : float = 0.2} \newline
+  \texttt{learningRate : float = 3e-4} \newline
+  \texttt{gamma : float = 0.99} &
+  \texttt{selectAction(state) : DeltaV} \newline
+  \texttt{train(env{,}steps) : void} \newline
+  \texttt{save(path) : void} \newline
+  \texttt{load(path) : PPOAgent} \\
+\midrule
+\texttt{DeltaV} &
+  \texttt{radial : float} \newline
+  \texttt{tangential : float} \newline
+  \texttt{normal : float} \newline
+  \texttt{executionTime : datetime} &
+  \texttt{getNorm() : float} \newline
+  \texttt{toCartesian() : Vector3D} \newline
+  \texttt{isWithinBudget(budget) : bool} \\
+\midrule
+\texttt{ManeuverPlanner} &
+  \texttt{agent : PPOAgent} \newline
+  \texttt{assessor : CollisionRiskAssessor} \newline
+  \texttt{minTimeBeforeTCA : float} &
+  \texttt{planManeuver(state) : DeltaV} \newline
+  \texttt{validateManeuver(dv) : bool} \newline
+  \texttt{postManeuverPc() : float} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Couche Interface et Communication}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Classe} & \textbf{Attributs principaux} & \textbf{Méthodes principales} \\
+\midrule
+\texttt{WebSocketBridge} &
+  \texttt{host : String = "localhost"} \newline
+  \texttt{port : int = 8765} \newline
+  \texttt{clients : Set<WebSocket>} \newline
+  \texttt{updateFreqHz : int = 60} &
+  \texttt{start() : void} \newline
+  \texttt{broadcast(payload) : void} \newline
+  \texttt{onMessage(ws{,}msg) : void} \newline
+  \texttt{buildPayload() : JSON} \\
+\midrule
+\texttt{VRVisualizationEngine} &
+  \texttt{globeRenderer : CesiumGlobe} \newline
+  \texttt{satellites : List<VRObject>} \newline
+  \texttt{covarianceEllipsoids : List<Mesh>} \newline
+  \texttt{hudPanel : HUDWidget} &
+  \texttt{updateScene(state) : void} \newline
+  \texttt{setRiskLevel(level) : void} \newline
+  \texttt{triggerAlert(msg) : void} \newline
+  \texttt{renderFrame() : void} \\
+\midrule
+\texttt{COLAVSystem} &
+  \texttt{assessor : CollisionRiskAssessor} \newline
+  \texttt{planner : ManeuverPlanner} \newline
+  \texttt{bridge : WebSocketBridge} \newline
+  \texttt{vrEngine : VRVisualizationEngine} \newline
+  \texttt{running : boolean} &
+  \texttt{start() : void} \newline
+  \texttt{stop() : void} \newline
+  \texttt{processNewCDM(cdm) : void} \newline
+  \texttt{processNewImage(img) : void} \newline
+  \texttt{getSystemStatus() : Status} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\newpage
+\section{Diagramme de classes complet}
+
+\begin{figure}[h!]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  cls/.style={
+    rectangle, draw=ClassHeader, fill=ClassBody,
+    minimum width=3.8cm, font=\scriptsize, align=left
+  },
+  hdr/.style={
+    rectangle, draw=ClassHeader, fill=ClassHeader,
+    minimum width=3.8cm, font=\scriptsize\bfseries\color{white},
+    align=center, minimum height=0.55cm
+  },
+  intf/.style={
+    rectangle, draw=InterfaceHeader, fill=InterfaceBody,
+    minimum width=3.8cm, font=\scriptsize, align=left
+  },
+  hdrintf/.style={
+    rectangle, draw=InterfaceHeader, fill=InterfaceHeader,
+    minimum width=3.8cm, font=\scriptsize\bfseries\color{white},
+    align=center, minimum height=0.55cm
+  },
+  compose/.style={-{Diamond[fill=EPTBlue,length=6pt,width=5pt]}, thick, EPTBlue},
+  aggregate/.style={-{Diamond[open,length=6pt,width=5pt]}, thick, EPTBlue!70},
+  depend/.style={->, dashed, EPTBlue!60, thick},
+  inherit/.style={-{Triangle[open,length=6pt,width=5pt]}, thick, EPTBlue},
+  assoc/.style={-, thick, EPTBlue!70},
+  lbl/.style={font=\tiny, EPTBlue!80}
+]
+
+% ══════════════════════════════════════════════════════════════════════════════
+% COUCHE 1 : DONNÉES ORBITALES (ligne du haut)
+% ══════════════════════════════════════════════════════════════════════════════
+
+% : OrbitalState ---
+\node[hdr] (OSH) at (0, 0) {OrbitalState};
+\node[cls, below=0pt of OSH, text width=3.78cm, minimum height=1.6cm]
+  (OSA) {
+  \texttt{+ position : Vector3D}\\
+  \texttt{+ velocity : Vector3D}\\
+  \texttt{+ epoch : AbsoluteDate}\\
+  \texttt{+ frame : ReferenceFrame}
+  };
+\node[cls, below=0pt of OSA, text width=3.78cm, minimum height=1.0cm]
+  (OSM) {
+  \texttt{+ toRTN() : Vector3D[]}\\
+  \texttt{+ propagate(dt) : Self}
+  };
+
+% : TLE ---
+\node[hdr] (TLEH) at (5.5, 0) {TLE};
+\node[cls, below=0pt of TLEH, text width=3.78cm, minimum height=1.2cm]
+  (TLEA) {
+  \texttt{+ line1 : String}\\
+  \texttt{+ line2 : String}\\
+  \texttt{+ epoch : AbsoluteDate}
+  };
+\node[cls, below=0pt of TLEA, text width=3.78cm, minimum height=1.0cm]
+  (TLEM) {
+  \texttt{+ toKeplerianElements()}\\
+  \texttt{+ propagateSGP4(t)}
+  };
+
+% : ConjunctionDataMessage ---
+\node[hdr] (CDMH) at (11.5, 0) {ConjunctionDataMessage};
+\node[cls, below=0pt of CDMH, text width=3.78cm, minimum height=2.4cm]
+  (CDMA) {
+  \texttt{+ objectId1 : String}\\
+  \texttt{+ objectId2 : String}\\
+  \texttt{+ tca : AbsoluteDate}\\
+  \texttt{+ missDistance : float}\\
+  \texttt{+ relativeVelocity : float}\\
+  \texttt{+ covarianceMatrix : Mat6}\\
+  \texttt{+ collisionProbability : float}
+  };
+\node[cls, below=0pt of CDMA, text width=3.78cm, minimum height=1.0cm]
+  (CDMM) {
+  \texttt{+ getFeatureVector()}\\
+  \texttt{+ normalize() : float[]}
+  };
+
+% : CDMSeries ---
+\node[hdr] (CDMSH) at (17.5, 0) {CDMSeries};
+\node[cls, below=0pt of CDMSH, text width=3.78cm, minimum height=1.6cm]
+  (CDMSA) {
+  \texttt{+ cdmList : List<CDM>}\\
+  \texttt{+ eventId : String}\\
+  \texttt{+ finalLabel : boolean}\\
+  \texttt{+ timeToTCA : float}
+  };
+\node[cls, below=0pt of CDMSA, text width=3.78cm, minimum height=1.0cm]
+  (CDMSM) {
+  \texttt{+ addCDM(cdm) : void}\\
+  \texttt{+ getSequence() : Tensor}
+  };
+
+% ══════════════════════════════════════════════════════════════════════════════
+% COUCHE 2 : PRÉTRAITEMENT (ligne milieu-haut)
+% ══════════════════════════════════════════════════════════════════════════════
+
+% : RadarMeasurement ---
+\node[hdr] (RMH) at (0, -6.5) {RadarMeasurement};
+\node[cls, below=0pt of RMH, text width=3.78cm, minimum height=1.6cm]
+  (RMA) {
+  \texttt{+ range : float}\\
+  \texttt{+ azimuth : float}\\
+  \texttt{+ elevation : float}\\
+  \texttt{+ doppler : float}
+  };
+\node[cls, below=0pt of RMA, text width=3.78cm, minimum height=0.8cm]
+  (RMM) {
+  \texttt{+ toCartesian()}\\
+  \texttt{+ addNoise(sigma)}
+  };
+
+% : UKFOrbitalTracker ---
+\node[hdr] (UKFH) at (5.5, -6.5) {UKFOrbitalTracker};
+\node[cls, below=0pt of UKFH, text width=3.78cm, minimum height=1.9cm]
+  (UKFA) {
+  \texttt{+ stateEstimate : Vector}\\
+  \texttt{+ covarianceP : Matrix}\\
+  \texttt{+ processNoiseQ : Matrix}\\
+  \texttt{+ measureNoiseR : Matrix}\\
+  \texttt{+ sigmaPoints : Matrix}
+  };
+\node[cls, below=0pt of UKFA, text width=3.78cm, minimum height=1.2cm]
+  (UKFM) {
+  \texttt{+ predict(dt) : void}\\
+  \texttt{+ update(meas.) : void}\\
+  \texttt{+ getState() : (Vec,Mat)}
+  };
+
+% : OpticalImage ---
+\node[hdr] (OIH) at (11.5, -6.5) {OpticalImage};
+\node[cls, below=0pt of OIH, text width=3.78cm, minimum height=1.6cm]
+  (OIA) {
+  \texttt{+ pixels : ndarray}\\
+  \texttt{+ timestamp : datetime}\\
+  \texttt{+ resolution : (int,int)}\\
+  \texttt{+ illuminationAngle : float}
+  };
+\node[cls, below=0pt of OIA, text width=3.78cm, minimum height=1.0cm]
+  (OIM) {
+  \texttt{+ preprocess() : ndarray}\\
+  \texttt{+ toTensor() : Tensor}\\
+  \texttt{+ isObscured() : bool}
+  };
+
+% : YOLOv8Detector ---
+\node[hdr] (YH) at (17.5, -6.5) {YOLOv8Detector};
+\node[cls, below=0pt of YH, text width=3.78cm, minimum height=1.6cm]
+  (YA) {
+  \texttt{+ modelPath : String}\\
+  \texttt{+ confThreshold : float}\\
+  \texttt{+ imageSize : int}\\
+  \texttt{+ model : YOLO}
+  };
+\node[cls, below=0pt of YA, text width=3.78cm, minimum height=1.0cm]
+  (YM) {
+  \texttt{+ detect(image) : List}\\
+  \texttt{+ extractFeatures(img)}\\
+  \texttt{+ loadModel(path)}
+  };
+
+% ══════════════════════════════════════════════════════════════════════════════
+% COUCHE 3 : FUSION IA (ligne milieu-bas)
+% ══════════════════════════════════════════════════════════════════════════════
+
+% : LSTMEncoder ---
+\node[hdr] (LSTMH) at (0, -13.0) {LSTMEncoder};
+\node[cls, below=0pt of LSTMH, text width=3.78cm, minimum height=1.3cm]
+  (LSTMA) {
+  \texttt{+ hiddenSize : int = 64}\\
+  \texttt{+ numLayers : int = 2}\\
+  \texttt{+ dropout : float = 0.3}
+  };
+\node[cls, below=0pt of LSTMA, text width=3.78cm, minimum height=0.8cm]
+  (LSTMM) {
+  \texttt{+ forward(seq) : Tensor}\\
+  \texttt{+ encode(cdm) : T[128]}
+  };
+
+% : CNNEncoder ---
+\node[hdr] (CNNH) at (5.5, -13.0) {CNNEncoder};
+\node[cls, below=0pt of CNNH, text width=3.78cm, minimum height=1.3cm]
+  (CNNA) {
+  \texttt{+ backbone : ResNet50}\\
+  \texttt{+ projDim : int = 128}\\
+  \texttt{+ frozenLayers : List}
+  };
+\node[cls, below=0pt of CNNA, text width=3.78cm, minimum height=0.8cm]
+  (CNNM) {
+  \texttt{+ forward(img) : Tensor}\\
+  \texttt{+ encode(img) : T[128]}
+  };
+
+% : CrossAttentionModule ---
+\node[hdr] (CAH) at (11.5, -13.0) {CrossAttentionModule};
+\node[cls, below=0pt of CAH, text width=3.78cm, minimum height=1.3cm]
+  (CAA) {
+  \texttt{+ numHeads : int = 4}\\
+  \texttt{+ embedDim : int = 128}\\
+  \texttt{+ Wq,Wk,Wv : Tensor}
+  };
+\node[cls, below=0pt of CAA, text width=3.78cm, minimum height=0.8cm]
+  (CAM) {
+  \texttt{+ forward(h\_cdm,h\_img)}\\
+  \texttt{+ computeAttn(Q,K,V)}
+  };
+
+% : FusionModel ---
+\node[hdr] (FMH) at (17.5, -13.0) {FusionModel};
+\node[cls, below=0pt of FMH, text width=3.78cm, minimum height=2.0cm]
+  (FMA) {
+  \texttt{+ lstmEncoder : LSTM}\\
+  \texttt{+ cnnEncoder : CNN}\\
+  \texttt{+ crossAttn : CrossAttn}\\
+  \texttt{+ mlpHead : Sequential}\\
+  \texttt{+ alpha : float = 0.75}
+  };
+\node[cls, below=0pt of FMA, text width=3.78cm, minimum height=1.2cm]
+  (FMM) {
+  \texttt{+ predict(cdm,img) : float}\\
+  \texttt{+ train(dataset)}\\
+  \texttt{+ save/load(path)}
+  };
+
+% ══════════════════════════════════════════════════════════════════════════════
+% COUCHE 4 : RL + INTERFACE (ligne du bas)
+% ══════════════════════════════════════════════════════════════════════════════
+
+% : PPOAgent ---
+\node[hdr] (PPOH) at (0, -19.0) {PPOAgent};
+\node[cls, below=0pt of PPOH, text width=3.78cm, minimum height=1.3cm]
+  (PPOA) {
+  \texttt{+ policy : ActorCritic}\\
+  \texttt{+ epsilon : float = 0.2}\\
+  \texttt{+ gamma : float = 0.99}
+  };
+\node[cls, below=0pt of PPOA, text width=3.78cm, minimum height=1.0cm]
+  (PPOM) {
+  \texttt{+ selectAction(s) : DV}\\
+  \texttt{+ train(env,steps)}\\
+  \texttt{+ save/load(path)}
+  };
+
+% : DeltaV ---
+\node[hdr] (DVH) at (5.5, -19.0) {DeltaV};
+\node[cls, below=0pt of DVH, text width=3.78cm, minimum height=1.3cm]
+  (DVA) {
+  \texttt{+ radial : float}\\
+  \texttt{+ tangential : float}\\
+  \texttt{+ normal : float}
+  };
+\node[cls, below=0pt of DVA, text width=3.78cm, minimum height=1.0cm]
+  (DVM) {
+  \texttt{+ getNorm() : float}\\
+  \texttt{+ toCartesian()}\\
+  \texttt{+ isWithinBudget(b)}
+  };
+
+% : ManeuverPlanner ---
+\node[hdr] (MPH) at (11.5, -19.0) {ManeuverPlanner};
+\node[cls, below=0pt of MPH, text width=3.78cm, minimum height=1.3cm]
+  (MPA) {
+  \texttt{+ agent : PPOAgent}\\
+  \texttt{+ assessor : CRA}\\
+  \texttt{+ minTimeTCA : float}
+  };
+\node[cls, below=0pt of MPA, text width=3.78cm, minimum height=1.0cm]
+  (MPM) {
+  \texttt{+ planManeuver(s) : DV}\\
+  \texttt{+ validateManeuver(dv)}\\
+  \texttt{+ postManeuverPc()}
+  };
+
+% : COLAVSystem ---
+\node[hdr] (CSYSH) at (17.5, -19.0) {COLAVSystem};
+\node[cls, below=0pt of CSYSH, text width=3.78cm, minimum height=2.0cm]
+  (CSYSA) {
+  \texttt{+ assessor : CRA}\\
+  \texttt{+ planner : ManeuverPlanner}\\
+  \texttt{+ bridge : WSBridge}\\
+  \texttt{+ vrEngine : VREngine}\\
+  \texttt{+ running : boolean}
+  };
+\node[cls, below=0pt of CSYSA, text width=3.78cm, minimum height=1.2cm]
+  (CSYSM) {
+  \texttt{+ start() / stop()}\\
+  \texttt{+ processNewCDM(cdm)}\\
+  \texttt{+ processNewImage(img)}
+  };
+
+% ══════════════════════════════════════════════════════════════════════════════
+% RELATIONS
+% ══════════════════════════════════════════════════════════════════════════════
+
+% CDMSeries 1 --o* CDM
+\draw[aggregate] (CDMSH.west) -- node[lbl,above]{1} (CDMH.east)
+  node[lbl,pos=0,above right]{*};
+
+% UKF uses RadarMeasurement
+\draw[depend] (UKFH.west) -- node[lbl,above]{«use»} (RMH.east);
+
+% UKF produces OrbitalState
+\draw[depend] (UKFH.north) to[bend left=30]
+  node[lbl,right]{«produce»} (OSH.south);
+
+% CDMSeries feeds LSTMEncoder
+\draw[depend] (CDMSH.south) -- node[lbl,right]{«feed»} (LSTMH.north);
+
+% OpticalImage feeds YOLOv8
+\draw[depend] (OIH.east) -- node[lbl,above]{«input»} (YH.west);
+
+% YOLOv8 feeds CNNEncoder
+\draw[depend] (YH.south) -- node[lbl,right]{«feed»} (CNNH.north);
+
+% OpticalImage also feeds CNNEncoder (direct)
+\draw[depend] (OIH.south) to[bend right=10]
+  node[lbl,right]{«direct»} (CNNH.north);
+
+% LSTMEncoder -> CrossAttn
+\draw[depend] (LSTMH.east) to[bend left=10]
+  node[lbl,above]{h\_cdm} (CAH.west);
+
+% CNNEncoder -> CrossAttn
+\draw[depend] (CNNH.east) -- node[lbl,above]{h\_img} (CAH.west);
+
+% FusionModel composes LSTM + CNN + CrossAttn
+\draw[compose] (FMH.west) to[bend right=15]
+  node[lbl,above]{} (LSTMH.east);
+\draw[compose] (FMH.west) to[bend left=5]
+  node[lbl,above]{} (CNNH.east);
+\draw[compose] (FMH.west) --
+  node[lbl,above]{} (CAH.east);
+
+% CrossAttn -> FusionModel output
+\draw[depend] (CAH.east) -- node[lbl,above]{h\_fused} (FMH.west);
+
+% PPOAgent produces DeltaV
+\draw[depend] (PPOH.east) -- node[lbl,above]{«produce»} (DVH.west);
+
+% ManeuverPlanner composes PPOAgent
+\draw[compose] (MPH.west) -- node[lbl,above]{} (PPOH.east);
+
+% COLAVSystem composes ManeuverPlanner + FusionModel
+\draw[compose] (CSYSH.west) to[bend right=15]
+  node[lbl,above]{} (FMH.east);
+\draw[compose] (CSYSH.west) --
+  node[lbl,above]{} (MPH.east);
+
+% CDMSeries -> UKF (input)
+\draw[depend] (CDMSH.south) to[bend right=20]
+  node[lbl,right]{} (UKFH.north);
+
+\end{tikzpicture}
+}
+\caption{Diagramme de classes du système COLAV (vue complète)}
+\label{fig:classdiagram}
+\end{figure}
+
+\newpage
+\section{Relations entre classes -- détail}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{llXl}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Classe source} & \textbf{Type} & \textbf{Classe cible} & \textbf{Multiplicité} \\
+\midrule
+\texttt{CDMSeries} & Agrégation & \texttt{ConjunctionDataMessage} & 1 $\to$ 1..* \\
+\texttt{FusionModel} & Composition & \texttt{LSTMEncoder} & 1 $\to$ 1 \\
+\texttt{FusionModel} & Composition & \texttt{CNNEncoder} & 1 $\to$ 1 \\
+\texttt{FusionModel} & Composition & \texttt{CrossAttentionModule} & 1 $\to$ 1 \\
+\texttt{ManeuverPlanner} & Composition & \texttt{PPOAgent} & 1 $\to$ 1 \\
+\texttt{COLAVSystem} & Composition & \texttt{FusionModel} & 1 $\to$ 1 \\
+\texttt{COLAVSystem} & Composition & \texttt{ManeuverPlanner} & 1 $\to$ 1 \\
+\texttt{COLAVSystem} & Composition & \texttt{WebSocketBridge} & 1 $\to$ 1 \\
+\texttt{UKFOrbitalTracker} & Dépendance & \texttt{RadarMeasurement} & 1 $\to$ * \\
+\texttt{UKFOrbitalTracker} & Dépendance & \texttt{OrbitalState} & produit 1 \\
+\texttt{YOLOv8Detector} & Dépendance & \texttt{OpticalImage} & consomme 1 \\
+\texttt{PPOAgent} & Dépendance & \texttt{DeltaV} & produit 1 \\
+\texttt{LSTMEncoder} & Dépendance & \texttt{CDMSeries} & consomme 1 \\
+\texttt{CNNEncoder} & Dépendance & \texttt{OpticalImage} & consomme 1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Synthèse et cohérence de la modélisation}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Correspondance modules $\leftrightarrow$ classes}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Module} & \textbf{Classe principale} & \textbf{Classes associées} \\
+\midrule
+M1 -- Simulation GMAT & \texttt{OrbitalState} & \texttt{TLE} \\
+M2 -- Images Blender & \texttt{OpticalImage} & -- \\
+M3 -- Filtrage UKF & \texttt{UKFOrbitalTracker} & \texttt{RadarMeasurement} \\
+M4 -- Détection YOLO & \texttt{YOLOv8Detector} & \texttt{Detection} \\
+M5 -- LSTM & \texttt{LSTMEncoder} & \texttt{CDMSeries} \\
+M6 -- CNN & \texttt{CNNEncoder} & \texttt{OpticalImage} \\
+M7 -- Cross-Attention & \texttt{CrossAttentionModule} & -- \\
+M8 -- Tête $\hat{P}_c$ & \texttt{FusionModel} & \texttt{CollisionRiskAssessor} \\
+M9 -- Agent PPO & \texttt{PPOAgent} & \texttt{OrbitalAvoidanceEnv}{,} \texttt{DeltaV} \\
+M10 -- VR & \texttt{VRVisualizationEngine} & -- \\
+M11 -- WebSocket & \texttt{WebSocketBridge} & \texttt{COLAVSystem} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Points de couplage faible (bonnes pratiques)}
+
+\begin{notebox}[Découplage par interfaces]
+Pour minimiser les dépendances entre couches et faciliter les tests unitaires,
+trois interfaces abstraites sont recommandées :
+\begin{itemize}[noitemsep]
+  \item \texttt{IPropagator} : abstraite la propagation orbitale
+    (SGP4, Orekit, GMAT interchangeables) ;
+  \item \texttt{IEncoder} : interface commune à \texttt{LSTMEncoder} et
+    \texttt{CNNEncoder} -- méthode \texttt{encode() : Tensor[128]} ;
+  \item \texttt{IManeuverStrategy} : permet de remplacer PPO par MPC
+    ou une stratégie de référence sans changer \texttt{ManeuverPlanner}.
+\end{itemize}
+\end{notebox}
+
+\section{Correspondance cas d'utilisation $\leftrightarrow$ méthodes}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Use Case} & \textbf{Classe} & \textbf{Méthode déclenchée} \\
+\midrule
+UC03 -- Recevoir un CDM & \texttt{COLAVSystem} & \texttt{processNewCDM(cdm)} \\
+UC04 -- Filtrer état orbital & \texttt{UKFOrbitalTracker} & \texttt{predict(); update()} \\
+UC05 -- Détecter objet & \texttt{YOLOv8Detector} & \texttt{detect(image)} \\
+UC06 -- Extraire features & \texttt{YOLOv8Detector} & \texttt{extractFeatures(image)} \\
+UC07 -- Estimer $\hat{P}_c$ & \texttt{FusionModel} & \texttt{predict(cdmSeq, image)} \\
+UC08 -- Planifier manœuvre & \texttt{ManeuverPlanner} & \texttt{planManeuver(state)} \\
+UC09 -- Valider manœuvre & \texttt{ManeuverPlanner} & \texttt{validateManeuver(dv)} \\
+UC10 -- Exécuter manœuvre & \texttt{COLAVSystem} & \texttt{sendCommand(dv)} \\
+UC11 -- Visualiser VR & \texttt{VRVisualizationEngine} & \texttt{updateScene(state)} \\
+UC12 -- Alerte manuelle & \texttt{COLAVSystem} & \texttt{triggerManualAlert()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

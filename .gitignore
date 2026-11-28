@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Frontend : dépendances réinstallées par `npm install`
+node_modules/
+
+# Données générées (trop lourdes, reproductibles)
+modules/m1_cdm_orekit/module1_data/
+modules/m3_kalman/resultats/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+
+# Secrets
+.env

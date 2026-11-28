@@ -1,0 +1,2017 @@
+\documentclass[12pt,a4paper]{report}
+
+%% ─── ENCODAGE & LANGUE ───────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+%% ─── MISE EN PAGE ────────────────────────────────────────────────────────────
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.8cm, right=2.8cm, headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.4em}
+
+%% ─── POLICES ─────────────────────────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage{microtype}
+
+%% ─── COULEURS & GRAPHIQUES ───────────────────────────────────────────────────
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\definecolor{EPTBlue}{RGB}{0,51,102}
+\definecolor{EPTGold}{RGB}{204,153,0}
+\definecolor{CodeBg}{RGB}{248,248,248}
+\definecolor{AlertRed}{RGB}{180,0,0}
+\definecolor{SuccessGreen}{RGB}{0,128,64}
+\definecolor{WarningOrange}{RGB}{200,100,0}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, shadows, fit, backgrounds, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+%% ─── TABLEAUX ────────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{colortbl}
+\renewcommand{\arraystretch}{1.35}
+
+%% ─── MATHÉMATIQUES ───────────────────────────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remarque}{Remarque}[section]
+
+%% ─── CODE ────────────────────────────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  backgroundcolor=\color{CodeBg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  keywordstyle=\color{EPTBlue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{EPTGold},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+%% ─── BOÎTES & ENVIRONNEMENTS ─────────────────────────────────────────────────
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{breakable, skins}
+
+\newtcolorbox{keybox}[1][]{
+  colback=EPTBlue!6, colframe=EPTBlue,
+  fonttitle=\bfseries\color{white},
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={colback=EPTBlue},
+  title=Point cl\'e, #1
+}
+
+\newtcolorbox{alertbox}[1][]{
+  colback=AlertRed!5, colframe=AlertRed,
+  fonttitle=\bfseries\color{white},
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={colback=AlertRed},
+  title=Attention, #1
+}
+
+\newtcolorbox{successbox}[1][]{
+  colback=SuccessGreen!6, colframe=SuccessGreen,
+  fonttitle=\bfseries\color{white},
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={colback=SuccessGreen},
+  title=Recommandation, #1
+}
+
+%% ─── EN-TÊTES / PIEDS DE PAGE ────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{EPTBlue}\leftmark}
+\fancyhead[R]{\small\color{EPTBlue}Projet Asamaan -- GIT / \'EPT}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%% ─── HYPERLIENS ──────────────────────────────────────────────────────────────
+\usepackage[colorlinks=true, linkcolor=EPTBlue, citecolor=EPTBlue,
+            urlcolor=EPTGold, pdftitle={Asamaan -- Fusion Radar/Optique par IA}]{hyperref}
+
+%% ─── BIBLIOGRAPHIE ───────────────────────────────────────────────────────────
+\usepackage[numbers,sort&compress]{natbib}
+
+%% ─── UTILITAIRES ─────────────────────────────────────────────────────────────
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{siunitx}
+\usepackage{eurosym}
+
+%% ─── COMMANDES PERSONNALISÉES ────────────────────────────────────────────────
+\newcommand{\Pc}{\ensuremath{P_c}}
+\newcommand{\deltav}{\ensuremath{\Delta v}}
+\newcommand{\TCA}{\textsc{tca}}
+\newcommand{\CDM}{\textsc{cdm}}
+\newcommand{\TLE}{\textsc{tle}}
+\newcommand{\LEO}{\textsc{leo}}
+\newcommand{\SSA}{\textsc{ssa}}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\begin{document}
+
+% ─── PAGE DE TITRE ────────────────────────────────────────────────────────────
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[EPTBlue] (current page.north west) rectangle ([yshift=-4.5cm]current page.north east);
+  \fill[EPTGold] ([yshift=-4.5cm]current page.north west) rectangle ([yshift=-4.8cm]current page.north east);
+  \fill[EPTBlue!10] (current page.south west) rectangle ([yshift=2.5cm]current page.south east);
+  \fill[EPTGold] ([yshift=2.5cm]current page.south west) rectangle ([yshift=2.2cm]current page.south east);
+\end{tikzpicture}
+\vspace*{0.5cm}
+{\color{white}\centering
+  {\Large\bfseries \'Ecole Polytechnique de Thi\`es}\par
+  {\large D\'epartement G\'enie Informatique et T\'el\'ecommunications}\par
+}
+\vspace{2.5cm}
+\begin{center}
+  \begin{tcolorbox}[colback=white, colframe=EPTBlue, width=0.95\textwidth,
+      arc=4pt, boxrule=1.2pt, shadow={3pt}{-3pt}{0pt}{black!25}]
+    \centering\vspace{0.6cm}
+    {\color{EPTGold}\Huge\bfseries ASAMAAN\par}\vspace{0.3cm}
+    {\color{EPTBlue}\LARGE\bfseries
+      Fusion de Signaux Radar et Optiques\\[0.3em]
+      par Apprentissage Automatique\\[0.5em]}
+    {\color{EPTGold}\large\bfseries
+      pour la Pr\'ediction et l'\'Evitement Autonome\\
+      de Collisions Spatiales en Orbite Basse (LEO)\\[0.4em]}
+    {\color{gray}\normalsize avec Support de Simulation et R\'ealit\'e Virtuelle}
+    \vspace{0.6cm}
+  \end{tcolorbox}
+\end{center}
+\vspace{1.0cm}
+\begin{center}
+  \begin{tabular}{rl}
+    \color{EPTBlue}\bfseries Type de document : & Rapport de Recherche -- Projet Transversal \\[0.3em]
+    \color{EPTBlue}\bfseries Projet :            & Asamaan \\[0.3em]
+    \color{EPTBlue}\bfseries Auteurs :           & Mouhamadoul Moustapha DIAGNE, Gnatam GAYE \\[0.3em]
+    \color{EPTBlue}\bfseries Fili\`ere :         & G\'enie Informatique et T\'el\'ecommunications (GIT) \\[0.3em]
+    \color{EPTBlue}\bfseries Horizon :           & 4 mois de d\'eveloppement (16 semaines) \\[0.3em]
+    \color{EPTBlue}\bfseries Date :              & Mai 2026, r\'evis\'e en novembre 2026 \\[0.3em]
+    \color{EPTBlue}\bfseries Version :           & 1.1 \\
+  \end{tabular}
+\end{center}
+\vfill
+{\color{EPTBlue!60}\small\centering
+  \rule{0.5\textwidth}{0.4pt}\\[0.4em]
+  Document de recherche pr\'eparatoire -- Usage acad\'emique interne\\
+  \'Ecole Polytechnique de Thi\`es, Thi\`es, S\'en\'egal
+}
+\end{titlepage}
+
+% ─── RÉSUMÉ EXÉCUTIF ──────────────────────────────────────────────────────────
+\chapter*{R\'esum\'e ex\'ecutif}
+\addcontentsline{toc}{chapter}{R\'esum\'e ex\'ecutif}
+\markboth{R\'esum\'e ex\'ecutif}{R\'esum\'e ex\'ecutif}
+
+Ce rapport constitue le document de recherche fondateur d'\textbf{Asamaan}
+(\og le ciel \fg{} en wolof), projet transversal de quatri\`eme ann\'ee de G\'enie Informatique et T\'el\'ecommunications (GIT) de l'\'Ecole
+Polytechnique de Thi\`es (\'EPT), portant sur la \textbf{fusion de signaux radar et
+optiques par apprentissage automatique pour la pr\'ediction et l'\'evitement autonome
+de collisions entre satellites en orbite terrestre basse (\LEO)}.
+
+La prolif\'eration sans pr\'ec\'edent de satellites commerciaux (plus de 40\,230 objets
+suivis par les r\'eseaux de surveillance spatiale, contre environ 20\,000 en
+2019) a transform\'e le domaine de la \textit{Space Situational Awareness} (\SSA) en
+un enjeu critique de s\'ecurit\'e internationale. En orbite basse, les vitesses relatives
+atteignent 15\,km/s~; une collision g\'en\`ere un nuage de plusieurs milliers de fragments
+pouvant d\'eclencher un effet en cascade (syndrome de Kessler) rendant certaines
+altitudes inutilisables pour des d\'ecennies.
+
+La \textbf{question de recherche} du projet est :
+\begin{center}
+\begin{tcolorbox}[colback=EPTBlue!8, colframe=EPTBlue, width=0.9\textwidth,
+    arc=3pt, fontupper=\itshape\large, halign=center]
+  Comment estimer en temps r\'eel la probabilit\'e de collision \Pc{} entre deux
+  objets orbitaux et d\'eclencher une man\oe uvre autonome d'\'evitement, en
+  fusionnant des donn\'ees radar \'epar\-ses et des images optiques synth\'etiques,
+  en l'absence d'infrastructure mat\'erielle r\'eelle~?
+\end{tcolorbox}
+\end{center}
+
+La m\'ethodologie s'articule en quatre couches technologiques :
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=2cm]
+  \item \textbf{G\'en\'eration de donn\'ees simul\'ees} : trajectoires orbitales et
+    \CDM{} synth\'etiques bruit\'es servant de proxy radar (Orekit, module~M1)~; images
+    optiques photo\-r\'ealistes (Blender, module~M2).
+  \item \textbf{Pr\'etraitement multimodal} : filtrage UKF sur la branche radar (M3)~;
+    d\'etection YOLOv8n sur la branche optique (M4).
+  \item \textbf{Architecture de fusion IA} : LSTM sur les s\'eries de \CDM{} (M5)~;
+    ResNet-50 sur les images (M6)~; cross-attention pour la fusion interm\'ediaire (M7)~;
+    t\^ete MLP $\to$ estimation de \Pc{} (M8).
+  \item \textbf{Man\oe uvre autonome et visualisation} : agent PPO par
+    apprentissage par renforcement (M9)~; interface VR Unreal Engine~5.4 + Cesium +
+    OpenXR (M10), reli\'ee au pipeline Python par un pont WebSocket (M11).
+\end{enumerate}
+
+\noindent\textbf{\'Etat d'avancement (novembre 2026)} : le module~M1 est termin\'e
+(10\,000 \'ev\'enements de conjonction synth\'etiques, 7 \CDM{} chacun)~; les modules
+M2 \`a M11 restent \`a r\'ealiser (voir chapitre~\ref{chap:planning}).
+
+\noindent\textbf{Mots-cl\'es :} Space Situational Awareness, LEO, d\'ebris spatiaux,
+filtrage de Kalman, YOLOv8, LSTM, Transformeur, fusion multimodale,
+probabilit\'e de collision, reinforcement learning, Unreal Engine~5, r\'ealit\'e virtuelle.
+
+\tableofcontents
+\listoftables
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\part{Contexte scientifique et \'etat de l'art}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\chapter{Environnement spatial et surveillance des d\'ebris en \LEO{}}
+\label{chap:debris}
+
+\section{Le probl\`eme des d\'ebris spatiaux}
+
+\subsection{Contexte et enjeux}
+
+L'orbite terrestre basse, d\'efinie conventionnellement entre 160 et 2\,000~km
+d'altitude, est l'environnement orbital le plus dense de l'\'economie spatiale
+contemporaine. Elle accueille la quasi-totalit\'e des satellites d'observation de la
+Terre, les constellations \`a large bande (Starlink, OneWeb, Amazon Kuiper), la
+Station Spatiale Internationale (ISS, \`a 408~km), et les syst\`emes de
+t\'el\'ed\'etection militaires.
+
+Depuis le premier lancement orbital (Spoutnik-1, octobre 1957), chaque mission
+spatiale laisse derri\`ere elle des r\'esidus : \'etages de fus\'ee \'epuis\'es, coiffes
+s\'epar\'ees, boulons d'interface, bandes d'isolation thermique, gouttelettes de
+propergol solidifi\'e, et fragments issus de d\'eflagrations ou de collisions. Ces
+objets, collectivement d\'esign\'es \textbf{d\'ebris spatiaux}, constituent une menace
+croissante pour les infrastructures orbitales op\'erationnelles.
+
+\begin{keybox}[title=Ordres de grandeur de la population orbitale]
+  Selon le \textit{ESA Space Environment Report 2025}~\cite{esa2025} :
+  \begin{itemize}[noitemsep]
+    \item $\approx \mathbf{40\,230}$ objets artificiels catalogu\'es et suivis~;
+    \item $\approx \mathbf{54\,000}$ objets $>10$~cm estim\'es par le mod\`ele MASTER-8~;
+    \item $\approx \mathbf{1{,}2}$ \textbf{million} d'objets entre 1~cm et 10~cm~;
+    \item $\approx \mathbf{140}$ \textbf{millions} d'objets entre 1~mm et 1~cm~;
+    \item $\mathbf{83\%}$ des d\'ebris catalogu\'es se trouvent en \LEO{}.
+  \end{itemize}
+\end{keybox}
+
+Ces chiffres illustrent un double probl\`eme fondamental : seule une infime fraction
+des objets dangereux est r\'eellement suivie (ceux $>10$~cm), tandis que les millions
+de fragments de taille centim\'etrique, invisibles aux radars actuels, peuvent mettre
+hors service un satellite par perforation de panneaux solaires, d'optiques ou de
+r\'eservoirs. La physique est impitoyable : \`a 7,8~km/s, un fragment de 1~cm poss\`ede
+une \'energie cin\'etique \'equivalente \`a une grenade antipersonnel.
+
+\subsection{Le syndrome de Kessler}
+
+En 1978, Donald Kessler (NASA) et Burton Cour-Palais ont formul\'e un sc\'enario
+catastrophe d\'esormais connu sous le nom de \textbf{syndrome de Kessler} : au-del\`a
+d'une certaine densit\'e orbitale critique, les collisions deviennent auto-entretenues.
+Chaque collision g\'en\`ere de nouveaux fragments, qui augmentent la probabilit\'e de
+nouvelles collisions, cr\'eant une r\'eaction en cha\^ine exponentielle.
+
+Les bandes d'altitude les plus critiques sont 750--1\,000~km (o\`u se concentrent les
+orbites h\'eliosynchrones, SSO) et les environs de 1\,400~km, d'apr\`es les mod\`eles
+MASTER-8 (ESA) et LEGEND (NASA). Les \'ev\'enements
+r\'ecents (Long March 6A, ao\^ut 2024~: $>700$ fragments~; Resurs-P1, juin 2024~: $>180$
+fragments imm\'ediats) sugg\`erent que certaines couches de la LEO s'approchent
+dangereusement de ce r\'egime.
+
+La cons\'equence pratique est que, m\^eme si l'humanit\'e cessait imm\'ediatement tout
+lancement, la population de d\'ebris en LEO continuerait \`a cro\^itre sous l'effet des
+collisions entre objets d\'ej\`a en orbite (le \textit{Kessler cascade}) sur une
+\'echelle de plusieurs d\'ecennies. C'est la raison profonde pour laquelle la pr\'ediction
+et l'\'evitement de collisions constituent un enjeu existentiel pour l'\'economie spatiale.
+
+\section{Acteurs de la Space Situational Awareness}
+
+\subsection{Le r\'eseau de surveillance am\'ericain (SSN)}
+
+Le \textbf{Space Surveillance Network} (SSN) am\'ericain, op\'er\'e sous l'autorit\'e du
+\textit{US Space Command} (USSPACECOM), est le syst\`eme de r\'ef\'erence mondial. Il
+est structur\'e autour de deux escadrons principaux :
+
+\begin{description}[leftmargin=2cm]
+  \item[18\textsuperscript{th} Space Defense Squadron (18~SDS)] Maintient le catalogue
+    principal des objets en \textit{Special Perturbation} (SP, non public, int\'egration
+    num\'erique haute fid\'elit\'e) et le catalogue simplifi\'e (\TLE{}) accessible via
+    \url{space-track.org}. G\`ere des accords de partage de donn\'ees avec 113 op\'erateurs
+    commerciaux et plus de 30 pays partenaires.
+  \item[19\textsuperscript{th} Space Defense Squadron (19~SDS)] \'Emet les
+    \textbf{Conjunction Data Messages (\CDM{})} au standard CCSDS 508.0-B-1. G\'en\`ere
+    environ 20\,000--30\,000 \CDM{} par jour pour les satellites actifs commerciaux,
+    distribu\'es via le portail Space-Track.org et le programme Commercial Satellite
+    Conjunction Service (CSCS).
+\end{description}
+
+\subsection{L'ESA Space Debris Office}
+
+L'Agence Spatiale Europ\'eenne maintient son propre bureau des d\'ebris \`a ESOC
+(Darmstadt, Allemagne). Ses contributions incluent :
+\begin{itemize}
+  \item La base de donn\'ees \textbf{DISCOS} (Database and Information System
+    Characterising Objects in Space) avec plus de 80\,000 objets histori\-ques~;
+  \item Les outils \textbf{MASTER-8} (mod\`ele statistique de la population) et
+    \textbf{DRAMA} (risque de r\'eentr\'ee et de collision)~;
+  \item La publication annuelle du \textit{Space Environment Report}~;
+  \item Le financement du d\'efi \textbf{Kelvins Collision Avoidance Challenge}
+    (2019), qui a produit les datasets les plus utilis\'es dans la litt\'erature ML
+    appliqu\'ee \`a la SSA.
+\end{itemize}
+
+\subsection{LeoLabs}
+
+LeoLabs (spin-off de SRI International, 2016) est l'acteur commercial le plus
+avanc\'e dans la surveillance radar commerciale de la LEO. Au 1\textsuperscript{er}
+mai 2026, son r\'eseau comprend \textbf{11 radars phased-array op\'erationnels sur
+7 sites mondiaux}.
+
+\begin{table}[H]
+\centering
+\caption{Sites op\'erationnels du r\'eseau LeoLabs (mai 2026)}
+\label{tab:leolabs}
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Site} & \textbf{Pays} & \textbf{Bande} & \textbf{Caract\'eristiques cl\'es} \\
+\midrule
+Alaska -- PFISR & \'Etats-Unis & UHF & Radar ionosph\'erique adapt\'e~; grande port\'ee \\
+Midland & \'Etats-Unis & UHF & Principal radar DRA (Direct Radiating Array) \\
+Arizona & \'Etats-Unis & S/UHF & Couverture des orbites polaires \\
+Kiwi Space Radar & Nouvelle-Z\'elande & S & D\'etecte des objets de $\approx 2$~cm en LEO \\
+Costa Rica & Costa Rica & S/UHF & Couverture \'equatoriale~; orbites ISS \\
+Australie & Australie & S & H\'emisph\`ere sud \\
+A\c{c}ores & Portugal & S/UHF & Couverture Atlantique / nordique \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le r\'eseau offre une couverture sup\'erieure \`a 95\% des objets catalogu\'es en LEO,
+avec un revisit de 1 \`a 4 passages par objet et par site par jour. Les \CDM{}
+commerciaux sont disponibles via une API REST document\'ee.
+
+\section{Catalogues et formats de donn\'ees orbitales}
+
+\subsection{Les Two-Line Elements (\TLE{})}
+
+\begin{definition}[Two-Line Elements]
+Les \TLE{} sont un format standardis\'e de repr\'esentation des \'el\'ements orbitaux
+d'un objet, d\'evelopp\'e par NORAD dans les ann\'ees 1960. Chaque entr\'ee \TLE{} encode
+sur deux lignes de 69~caract\`eres les six \'el\'ements k\'epl\'eriens moyens ainsi que
+les coefficients de freinage atmosph\'erique (terme $B^*$ de ballistic drag).
+\end{definition}
+
+Les \TLE{} sont propag\'es par l'algorithme \textbf{SGP4} (Simplified General
+Perturbations~4, Hoots \& Roehrich, 1980) ou SDP4 pour les orbites de p\'eriode
+sup\'erieure \`a 225~minutes. L'erreur de position cro\^it de l'ordre de
+\textbf{1 \`a 3~km par jour} de propagation en LEO (soit 7 \`a 20~km apr\`es une
+semaine), d\'egrad\'ee par les incertitudes sur la densit\'e atmosph\'erique et les
+r\'esidus non mod\'elis\'es.
+
+\subsection{Les Conjunction Data Messages (\CDM{})}
+
+\begin{definition}[Conjunction Data Message]
+Un \CDM{} est un document standardis\'e au format CCSDS 508.0-B-1 (Key-Value Notation
+ou XML) qui d\'ecrit une conjonction pr\'edite entre deux objets orbitaux. Il contient :
+les identit\'es des objets (NORAD IDs), l'instant de la plus proche approche (\TCA{}),
+la distance de passage (\textit{miss distance}), les matrices de covariance
+position/vitesse des deux objets dans le rep\`ere RTN, et la probabilit\'e de collision
+\Pc{} calcul\'ee analytiquement.
+\end{definition}
+
+Un m\^eme \'ev\'enement de conjonction est typiquement couvert par une \textbf{s\'erie de
+\CDM{} successifs}, \'emis tous les jours ou toutes les 12~heures pendant la semaine
+pr\'ec\'edant le \TCA{}. La convergence (ou divergence) de \Pc{} et de la miss distance
+dans cette s\'erie temporelle constitue le signal principal exploitable par les
+algorithmes d'apprentissage automatique.
+
+\section{Incidents historiques majeurs}
+
+La surveillance de l'environnement orbital n'est pas un exercice th\'eorique.
+Plusieurs \'ev\'enements ont irr\'em\'ediablement modifi\'e la distribution des d\'ebris en
+LEO.
+
+\subsection{Fengyun-1C (2007)}
+
+Le 11~janvier 2007 \`a 22h28~UTC, la Chine a test\'e un intercepteur antisatellite
+(SC-19) sur son propre satellite m\'et\'eorologique Fengyun-1C, en orbite polaire \`a
+environ 865~km. L'\'energie cin\'etique lib\'er\'ee a produit \textbf{plus de 2\,500
+fragments tra\c{c}ables} (taille $>10$~cm), dont une fraction demeurera en orbite
+jusqu'aux ann\'ees 2090. Cet \'ev\'enement a augment\'e la population catalogu\'ee LEO
+d'environ 25\% et reste le pire \'ev\'enement unique de pollution orbitale de
+l'histoire spatiale.
+
+\subsection{Iridium-33 / Cosmos-2251 (2009)}
+
+Le 10~f\'evrier 2009 \`a 16h56~UTC, Iridium-33 (satellite commercial actif, 560~kg,
+789~km, orbite polaire) et Cosmos-2251 (satellite militaire russe d\'efunt, 950~kg,
+orbite l\'eg\`erement inclin\'ee) se sont percutés \`a une vitesse relative d'environ
+11,7~km/s. Aucune man\oe uvre d'\'evitement n'avait \'et\'e ex\'ecut\'ee. L'impact a g\'en\'er\'e
+\textbf{environ 2\,300 fragments tra\c{c}ables}, marquant la premi\`ere collision
+accidentelle catastrophique entre deux satellites intacts. Cet \'ev\'enement a
+directement motiv\'e le d\'eveloppement des \CDM{} et l'am\'elioration des protocoles
+de coordination inter-op\'erateurs.
+
+\subsection{Resurs-P1 (juin 2024)}
+
+Le 26--27~juin 2024, le satellite russe d'observation de la Terre Resurs-P1
+(6~tonnes, lanc\'e 2013, en orbite d\'efunte \`a $\approx 355$~km) s'est fragment\'e pour
+des raisons encore non confirm\'ees publiquement. En moins de 12~heures, plus de
+\textbf{180~fragments tra\c{c}ables} ont \'et\'e catalogu\'es par LeoLabs. Les neuf
+astronautes de l'ISS se sont abrit\'es dans leurs v\'ehicules d'\'evacuation pendant
+environ une heure. Le nuage de d\'ebris a ensuite r\'eint\'egr\'e l'atmosph\`ere le
+18~novembre 2024.
+
+\subsection{Long March 6A (ao\^ut 2024)}
+
+En ao\^ut 2024, le deuxi\`eme \'etage de la fus\'ee Long March 6A (lancement Qianfan/G60,
+800~km, orbite polaire) s'est fragment\'e, g\'en\'erant \textbf{plus de 700~fragments
+tra\c{c}ables} selon LeoLabs, potentiellement 900+ selon les estimations post\'erieures.
+Ces \'ev\'enements ont mis en lumi\`ere les d\'efaillances du protocole de passivation
+des lanceurs chinois.
+
+\subsection{TIMED/Cosmos~2221 : le quasi-accident de r\'ef\'erence}
+
+Le 28~f\'evrier 2024, le satellite scientifique NASA TIMED et le satellite militaire
+russe d\'efunt Cosmos~2221 sont pass\'es \`a quelques dizaines de m\`etres l'un de l'autre
+\`a 608~km d'altitude. La probabilit\'e de collision post-\'ev\'enement analys\'ee par
+LeoLabs a \'et\'e estim\'ee \`a \textbf{\Pc{} = 3,4\%}, valeur d\'esign\'ee comme la
+troisi\`eme plus \'elev\'ee enregistr\'ee dans ses archives LEO depuis janvier 2022. En
+cas d'impact, l'\'energie cin\'etique lib\'er\'ee aurait g\'en\'er\'e entre 2\,000 et 7\,000
+fragments suppl\'ementaires.
+
+\section{R\'ef\'erence op\'erationnelle : le cas Starlink}
+
+SpaceX repr\'esente le cas op\'erationnel le plus document\'e de gestion automatis\'ee
+des conjonctions \`a grande \'echelle.
+
+\begin{table}[H]
+\centering
+\caption{\'Evolution du nombre de man\oe uvres Starlink par semestre}
+\label{tab:starlink}
+\begin{tabular}{lrr}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{P\'eriode} & \textbf{Man\oe uvres totales} & \textbf{Source} \\
+\midrule
+D\'ec.~2023 -- Mai 2024 & 49\,384 & FCC filing SpaceX \\
+Juin -- Nov.~2024 & $\approx$50\,000 & FCC filing SpaceX \\
+\rowcolor{EPTGold!20}
+D\'ec.~2024 -- Mai 2025 & \textbf{144\,404} & FCC filing SpaceX \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L'augmentation de pr\`es de 3$\times$ s'explique par la densification des
+constellations, par les nuages de d\'ebris post-LM6A et post-Resurs-P1, et par
+l'abaissement du seuil de d\'eclenchement lui-m\^eme. Ce seuil est pass\'e de
+$10^{-5}$ \`a $10^{-6}$ en 2024, puis \`a $\Pc = 3 \times 10^{-7}$ (rapport
+d\'ec.~2024--mai~2025), soit environ 330~fois plus restrictif que le seuil NASA/ESA
+de r\'ef\'erence $10^{-4}$.
+
+\begin{alertbox}
+  Le syst\`eme Starlink n'est \textbf{pas} bas\'e sur un mod\`ele d'apprentissage
+  automatique publi\'e~: il s'agit d'un d\'eclenchement automatique sur seuil de
+  probabilit\'e calcul\'ee analytiquement \`a partir de \CDM{}. C'est pr\'ecis\'ement l\`a
+  que ce projet apporte une innovation potentielle : une estimation ML contextuelle
+  int\'egrant les donn\'ees optiques.
+\end{alertbox}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Traitement du signal radar pour la surveillance orbitale}
+\label{chap:radar}
+
+\section{Physique et architecture des radars de surveillance spatiale}
+
+\subsection{\'Equation du radar et port\'ee de d\'etection}
+
+La quantit\'e fondamentale gouvernant la d\'etection radar est la \textbf{surface
+\'equivalente radar (RCS)}, not\'ee $\sigma$, qui repr\'esente la puissance r\'efl\'echie
+vers le radar normalis\'ee par la densit\'e de puissance incidente. L'\'equation radar
+fondamentale donne la puissance re\c{c}ue $P_r$ :
+
+\begin{equation}
+  P_r = \frac{P_t \cdot G_t \cdot G_r \cdot \lambda^2 \cdot \sigma}{(4\pi)^3 \cdot R^4 \cdot L}
+  \label{eq:radar}
+\end{equation}
+
+\noindent o\`u $P_t$ est la puissance \'emise, $G_t$ et $G_r$ les gains d'antenne en
+\'emission et r\'eception, $\lambda$ la longueur d'onde, $R$ la distance cible-radar
+et $L$ les pertes de propagation. Pour un d\'ebris en LEO \`a $R = 1\,000$~km,
+avec une RCS de $\sigma = 0{,}01$~m\textsuperscript{2} et les param\`etres du radar
+TIRA ($P_t = 1$~MW, $G \approx 50$~dBi, $\lambda = 22$~cm), la puissance re\c{c}ue
+n'est que de quelques femtowatts ($10^{-15}$~W), ce qui impose des antennes de
+grande dimension et de longs temps d'int\'egration.
+
+\subsection{D\'ecalage Doppler et imagerie ISAR}
+
+La vitesse orbitale d'un satellite LEO ($\approx 7{,}8$~km/s) et la vitesse relative
+lors d'une conjonction (jusqu'\`a 15~km/s pour des orbites crois\'ees) induisent un
+\textbf{d\'ecalage Doppler} significatif :
+\begin{equation}
+  f_d = \frac{2 \cdot v_r}{\lambda}
+  \label{eq:doppler}
+\end{equation}
+En bande~S ($\lambda \approx 10$~cm), une vitesse radiale de 7,5~km/s g\'en\`ere
+$f_d \approx 150$~kHz. Ce d\'ecalage est exploit\'e dans les repr\'esentations
+\textbf{Range-Doppler}, qui constituent la base de l'imagerie \textbf{ISAR}
+(Inverse Synthetic Aperture Radar).
+
+\subsection{Principaux radars de surveillance spatiale}
+
+\subsubsection{Radar TIRA (Fraunhofer FHR, Allemagne)}
+
+Le TIRA (Tracking and Imaging Radar) est l'instrument europ\'een de r\'ef\'erence :
+\begin{itemize}
+  \item Antenne parabolique de \textbf{34~m de diam\`etre} sous radôme de 47,5~m~;
+  \item Bande~L (1,33~GHz) pour le tracking pr\'ecis en distance/Doppler~;
+  \item Bande~Ku (16,7~GHz) pour l'imagerie ISAR haute r\'esolution ($\Delta r \approx 18$~cm)~;
+  \item Couplage L/Ku permettant d'am\'eliorer la pr\'ecision de distance d'un facteur $\approx 100$~;
+  \item Port\'ee de tracking : jusqu'\`a 3\,000~km pour des RCS de quelques dm\textsuperscript{2}.
+\end{itemize}
+
+\subsubsection{Space Fence (USA, Kwajalein)}
+
+Op\'erationnel depuis mars 2020 (Lockheed Martin), le Space Fence en bande~S d\'etecte
+des objets d'environ \textbf{5~cm} en LEO, offrant une am\'elioration d'un facteur
+3~\`a~5 sur le Fence VHF pr\'ec\'edent. Il est le principal contributeur \`a l'augmentation
+du catalogue SP au-del\`a de 30\,000 objets depuis 2020.
+
+\section{Caract\'eristiques du signal radar en contexte LEO}
+
+\subsection{Sparsit\'e et taux de mise \`a jour}
+
+Une contrainte fondamentale des radars au sol est la \textbf{sparsit\'e des
+observations} : un satellite LEO ne passe dans le faisceau d'un site radar que lors
+de chaque passage orbital ($\approx$90~min pour une LEO circulaire \`a 550~km). Un
+r\'eseau multi-sites comme LeoLabs offre 4~\`a~8 passages par jour et par objet. Entre
+deux observations, la position doit \^etre \textbf{propag\'ee} par un mod\`ele dynamique,
+accumulant des incertitudes qui croissent avec le temps.
+
+\subsection{Sources de bruit et d'erreur}
+
+\begin{enumerate}
+  \item \textbf{Bruit thermique du r\'ecepteur} : SNR en sortie du corr\'elateur,
+    directement li\'e \`a $P_r$ via l'\'equation~\eqref{eq:radar}.
+  \item \textbf{Erreurs de mesure angulaire} : pointage impr\'ecis de l'antenne,
+    r\'efraction atmosph\'erique ($\approx 0{,}1^\circ$ en basse \'el\'evation).
+  \item \textbf{Erreurs ionosph\'eriques} : d\'ecalage de temps de groupe
+    $\Delta t \propto 1/f^2$ (critique en UHF, n\'egligeable en bande~S+).
+  \item \textbf{Incertitudes atmosph\'eriques} : le coefficient de freinage $C_D$
+    et la densit\'e atmosph\'erique \`a 400--700~km varient avec l'activit\'e solaire
+    (indice F10.7), introduisant des erreurs de propagation de 1--10~km/jour.
+  \item \textbf{Man\oe uvres non signal\'ees} : 60--70\% des satellites commerciaux
+    actifs man\oe uvrent sans pr\'eavis (donn\'ees CSpOC 2024), rendant leur pr\'ediction
+    impossible sans donn\'ees de suivi r\'ecentes.
+\end{enumerate}
+
+\section{Filtrage de Kalman et estimation d'\'etat orbital}
+
+\subsection{Formulation g\'en\'erale}
+
+\begin{definition}[Filtre de Kalman]
+  Le filtre de Kalman est un estimateur optimal au sens MMSE (Minimum Mean Square
+  Error) pour des syst\`emes dynamiques lin\'eaires \`a bruit gaussien. Il alterne
+  entre une \'etape de \textbf{pr\'ediction} (propagation de l'\'etat par le mod\`ele
+  dynamique) et une \'etape de \textbf{correction} (mise \`a jour par les observations).
+\end{definition}
+
+L'\'etat orbital est repr\'esent\'e par $\vect{x} = [x, y, z, \dot{x}, \dot{y}, \dot{z}]^\top$
+en coordonn\'ees cart\'esiennes J2000.0 (ECI).
+
+\subsubsection{\'Etape de pr\'ediction (a priori)}
+\begin{align}
+  \hat{\vect{x}}_{k|k-1} &= f(\hat{\vect{x}}_{k-1|k-1}) \label{eq:predict_x} \\
+  \vect{P}_{k|k-1} &= \vect{F}_k \vect{P}_{k-1|k-1} \vect{F}_k^\top + \vect{Q}_k \label{eq:predict_P}
+\end{align}
+
+\noindent o\`u $f(\cdot)$ est la fonction de propagation orbitale, $\vect{F}_k$ la matrice
+jacobienne, et $\vect{Q}_k$ le bruit de processus (erreurs atmosph\'eriques et de drag).
+
+\subsubsection{\'Etape de correction (a posteriori)}
+\begin{align}
+  \vect{K}_k &= \vect{P}_{k|k-1} \vect{H}_k^\top
+    \left(\vect{H}_k \vect{P}_{k|k-1} \vect{H}_k^\top + \vect{R}_k\right)^{-1} \\
+  \hat{\vect{x}}_{k|k} &= \hat{\vect{x}}_{k|k-1} + \vect{K}_k\left(\vect{y}_k - h(\hat{\vect{x}}_{k|k-1})\right) \\
+  \vect{P}_{k|k} &= (\vect{I} - \vect{K}_k \vect{H}_k) \vect{P}_{k|k-1}
+\end{align}
+
+\subsection{L'UKF pour le tracking orbital non-lin\'eaire}
+
+La forte non-lin\'earit\'e de la dynamique k\'epl\'erienne rend l'EKF sous-optimal dans
+certaines configurations. Le \textbf{Filtre de Kalman Unscented (UKF)} de Julier et
+Uhlmann (1997) propage un ensemble de points sigma d\'eterministes $\{\sigma_i\}$ \`a
+travers la fonction non-lin\'eaire $f(\cdot)$ :
+
+\begin{equation}
+  \mathcal{X}_0 = \hat{\vect{x}}, \qquad
+  \mathcal{X}_i = \hat{\vect{x}} \pm \left(\sqrt{(n+\kappa)\vect{P}}\right)_i,
+  \quad i = 1, \ldots, 2n
+  \label{eq:sigma_points}
+\end{equation}
+
+\noindent o\`u $(\cdot)_i$ d\'esigne la $i$-\`eme colonne de la racine carr\'ee
+matricielle, soit $2n+1 = 13$ points pour l'\'etat orbital ($n = 6$). L'UKF est le
+filtre retenu pour le module~M3 (biblioth\`eque \texttt{filterpy}).
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des propagateurs orbitaux pour ce projet}
+\label{tab:propagateurs}
+\begin{tabularx}{\textwidth}{lXlll}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Propagateur} & \textbf{Mod\`eles de forces} & \textbf{Pr\'ecision} & \textbf{Vitesse} & \textbf{Licence} \\
+\midrule
+SGP4 & J2--J4, drag simplifi\'e & 1--3~km/j & Tr\`es rapide & Public NORAD \\
+Orekit DP853 & Harmoniques, drag NRLMSISE, SRP & $\sim$10~m/j & Rapide & Apache~2.0 \\
+GMAT RK89 & Harmoniques (degr\'e 360), drag, mar\'ees, relativit\'e & $<$10~m/j & Moyen & Apache~2.0 \\
+pykep & J2, Kepler & $\sim$500~m/j & Tr\`es rapide & ESA \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Choix du projet} : Orekit est le propagateur de r\'ef\'erence
+d'Asamaan (module~M1)~; GMAT sert de validation crois\'ee et SGP4 n'est utilis\'e
+que pour l'affichage de constellations \`a partir de \TLE{}.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Traitement des donn\'ees optiques spatiales}
+\label{chap:optique}
+
+\section{D\'efis sp\'ecifiques \`a la vision artificielle en orbite}
+
+L'environnement spatial impose des contraintes radicalement diff\'erentes des
+applications terrestres de vision par ordinateur :
+
+\begin{description}[leftmargin=2.5cm]
+  \item[Fond non structur\'e] Le fond spatial est soit un fond noir \'etoil\'e, soit la
+    Terre (albedo $\approx 0{,}3$, tr\`es lumineux). La transition ombre/lumi\`ere se
+    produit toutes les 45~minutes en LEO, provoquant des variations de luminosit\'e
+    de plusieurs ordres de grandeur.
+  \item[Faible contraste] Un d\'ebris de 10~cm \`a 10~km occupe environ 0,1~pixel sur
+    une cam\'era standard. La d\'etection devient un probl\`eme de sous-r\'esolution.
+  \item[Absence de texture] Les satellites et d\'ebris sont des objets sans texture
+    terrestre, souvent rotatifs de mani\`ere non coop\'erative.
+  \item[Domain gap] Les datasets synth\'etiques (Blender, UE5) ne capturent pas les
+    d\'efauts capteur (bruit de lecture, pixels chauds), la diffusion de la lumi\`ere
+    dans l'optique, ni la d\'egradation orbitale des surfaces.
+\end{description}
+
+\section{Datasets disponibles pour l'entra\^inement}
+
+\begin{longtable}{p{2.5cm}p{3.2cm}p{2cm}p{1.8cm}p{3.8cm}}
+\caption{Principaux datasets pour la vision spatiale (\'etat de l'art 2026)}
+\label{tab:datasets} \\
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Dataset} & \textbf{Auteurs} & \textbf{Volume} & \textbf{Licence} & \textbf{Contenu} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Dataset} & \textbf{Auteurs} & \textbf{Volume} & \textbf{Licence} & \textbf{Contenu} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+SPEED & Stanford SLAB, 2019 & 12\,000 synth.+300 HIL & Acad\'emique & Satellite Tango/PRISMA, 6DoF pose \\
+SPEED+ & Park et al., IEEE Aero 2022 & 59\,960 synth.+9\,531 HIL & CC-BY-NC-SA & Tango, domaines HIL \textit{lightbox} et \textit{sunlamp} \\
+SPARK & Univ.\ Luxembourg SnT & $\approx$150\,000~img & Restreinte & Satellites + d\'ebris (11 classes), cartes de profondeur \\
+NCSTP & Nature Sci.\ Data 2025 & 200\,000~img & Ouvert & Blender, multit\^ache \\
+Kelvins CDM & ESA SDC, 2019 & 162\,634~CDM & Ouvert (anon.) & S\'eries temp.\ radar proxy \\
+\end{longtable}
+
+\section{Architectures de d\'etection}
+
+\subsection{YOLOv8 pour la d\'etection de d\'ebris}
+
+\textbf{YOLOv8} (Ultralytics, 2023) est l'architecture de r\'ef\'erence pour la
+d\'etection d'objets en temps r\'eel. Plusieurs variantes ont \'et\'e propos\'ees pour
+le contexte spatial :
+
+\begin{itemize}
+  \item \textbf{YOLO-Dynamic} (Sensors MDPI 24(23):7684, 2024) : int\`egre un module
+    \textit{SC\_Block\_C2f} (Spatial Channel Block) pour am\'eliorer la d\'etection
+    des petits objets dynamiques, et un \textit{LASF-Neck} pour la fusion
+    multi-\'echelle adaptative.
+  \item \textbf{Enhanced YOLOv8 cross-scale} (Springer 2025) : module CARAFE
+    (Content-Aware ReAssembly of FEatures) pour la r\'esolution des features maps
+    \`a basse r\'esolution.
+  \item \textbf{Adaptive YOLOv8 pour LEO} (ResearchGate 2024) : data augmentation
+    sp\'ecifique (rotation Soleil, fond \'etoil\'e al\'eatoire, motion blur).
+\end{itemize}
+
+Asamaan retient \textbf{YOLOv8n} (variante nano, la plus l\'eg\`ere) pour le
+module~M4. Objectifs vis\'es, \`a confirmer exp\'erimentalement :
+\begin{itemize}
+  \item mAP@0,5 $> 0{,}80$ en conditions nominales~;
+  \item une d\'egradation attendue en \'eclairage rasant ou sur fond Terre, \`a mesurer.
+\end{itemize}
+
+\subsection{Vision Transformer (ViT) pour la classification}
+
+Le \textbf{ViT-B/16} (Dosovitskiy et al., ICLR 2021) divise l'image en patchs de
+$16 \times 16$~pixels, encode chaque patch en un vecteur de dimension 768, et
+applique un m\'ecanisme d'attention multi-t\^etes (12 t\^etes, 12 couches). Pour les
+satellites en orbite, le ViT capture mieux les corr\'elations spatiales globales
+(forme g\'en\'erale d'un satellite versus un d\'ebris), l\`a o\`u les CNN sont biais\'es vers
+les textures locales.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\part{Architecture d'intelligence artificielle et fusion multimodale}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\chapter{Estimation de la probabilit\'e de collision}
+\label{chap:Pc}
+
+\section{M\'ethodes analytiques de calcul de \Pc{}}
+
+\subsection{Hypoth\`eses standard}
+
+L'estimation analytique de la probabilit\'e de collision repose sur :
+\begin{enumerate}
+  \item \textbf{Court terme} : trajectoires rectilignes au \TCA{}.
+  \item \textbf{Erreurs gaussiennes} : incertitudes de position distribu\'ees selon
+    $\mathcal{N}(\mu, \vect{C})$ pour chaque objet.
+  \item \textbf{Objets sph\'eriques} : collision si la distance est inf\'erieure au
+    rayon combin\'e $r_{HB} = r_1 + r_2$ (\textit{combined hard-body radius}).
+  \item \textbf{Ind\'ependance} : covariances des deux objets non corr\'el\'ees.
+\end{enumerate}
+
+\subsection{M\'ethode de Foster (1992)}
+
+La m\'ethode de r\'ef\'erence NASA int\`egre num\'eriquement la densit\'e de probabilit\'e
+conjointe dans le plan de conjonction (perpendiculaire \`a la vitesse relative au \TCA{}) :
+
+\begin{equation}
+  P_c = \frac{1}{2\pi \sigma_x \sigma_y}
+        \iint_{\mathcal{D}} \exp\!\left[-\frac{1}{2}\left(\frac{x^2}{\sigma_x^2}
+        + \frac{y^2}{\sigma_y^2}\right)\right] \, \mathrm{d}x \, \mathrm{d}y
+  \label{eq:foster}
+\end{equation}
+
+\noindent o\`u $\mathcal{D}$ est le disque de rayon $r_{HB}$ centr\'e sur le vecteur de
+miss distance $(x_m, y_m)$, et $(\sigma_x, \sigma_y)$ sont les \'ecarts-types de la
+covariance combin\'ee dans le plan de conjonction (axes principaux).
+\textbf{C'est la m\'ethode impl\'ement\'ee dans le module~M1} (fonction
+\texttt{calculer\_pc\_foster}, $r_{HB} = 10$~m par d\'efaut)~; elle sert de baseline
+analytique du projet.
+
+\subsection{M\'ethode de Chan (1997, 2003)}
+
+Chan a propos\'e une approximation analytique en ramenant le probl\`eme 2D
+anisotrope \`a une distribution de Rice isotrope \'equivalente, d\'evelopp\'ee en s\'erie
+convergente, ce qui r\'eduit le temps de calcul d'un facteur 10--20 par rapport \`a
+Foster :
+
+\begin{equation}
+  P_c = e^{-v/2} \sum_{m=0}^{N} \frac{(v/2)^m}{m!}
+        \left[1 - e^{-u/2} \sum_{k=0}^{m} \frac{(u/2)^k}{k!}\right],
+  \qquad u = \frac{r_{HB}^2}{\sigma_x \sigma_y},
+  \quad v = \frac{x_m^2}{\sigma_x^2} + \frac{y_m^2}{\sigma_y^2}
+  \label{eq:chan}
+\end{equation}
+
+\noindent Quelques dizaines de termes suffisent en pratique. Chan constitue une
+alternative rapide \`a Foster pour le calcul en masse.
+
+\subsection{Limites des m\'ethodes analytiques}
+
+\begin{itemize}
+  \item Supposent des \textbf{covariances pr\'ecises et bien calibr\'ees}, ce qui est
+    rarement le cas pour les d\'ebris non-coop\'eratifs.
+  \item Ne prennent pas en compte l'\textbf{\'evolution temporelle de la s\'erie de \CDM{}}
+    sur 7~jours.
+  \item Enti\`erement fond\'ees sur les donn\'ees radar, sans exploitation des informations
+    optiques compl\'ementaires.
+  \item L'incertitude sur le rayon $r_{HB}$ (forme inconnue des d\'ebris) peut dominer
+    l'erreur totale.
+\end{itemize}
+
+\section{Approches par apprentissage automatique}
+
+\subsection{Le d\'efi Kelvins 2019 (ESA)}
+
+Le \textit{Spacecraft Collision Avoidance Challenge} (octobre--d\'ecembre 2019) est
+l'\'ev\'enement fondateur du ML appliqu\'e aux conjonctions. Le dataset comprend
+\textbf{162\,634 \CDM{}} r\'eels (anonymis\'es) couvrant 13\,154 \'ev\'enements sur la
+p\'eriode 2015--2019, avec 103 features par \CDM{}.
+
+Les enseignements du d\'efi, d\'etaill\'es par Uriot et al.~\cite{uriot2022}, sont
+directement utiles au projet :
+\begin{itemize}
+  \item la m\'etrique officielle est une \emph{perte} (plus elle est basse, mieux
+    c'est) : erreur quadratique sur le risque des \'ev\'enements \`a haut risque,
+    divis\'ee par le score $F_2$ de la classification haut/bas risque~;
+  \item l'\'equipe gagnante (\textit{sesc}) obtient un score d'environ 0,556~;
+  \item la baseline na\"ive consistant \`a reprendre le risque du dernier \CDM{}
+    disponible s'est r\'ev\'el\'ee tr\`es difficile \`a battre : seule une minorit\'e
+    d'\'equipes y est parvenue~;
+  \item le d\'es\'equilibre de classes (tr\`es peu d'\'ev\'enements \`a haut risque) est
+    la difficult\'e centrale.
+\end{itemize}
+Asamaan en tire deux r\`egles : toujours comparer le mod\`ele \`a la baseline
+\og dernier \CDM{} \fg{} en plus de la baseline analytique, et traiter explicitement
+le d\'es\'equilibre (Focal Loss, score $F_2$).
+
+\subsection{Manhattan-LSTM (Abay, 2020)}
+
+L'approche LSTM de Rasit Abay~\cite{abay2020} mod\'elise chaque s\'erie de \CDM{}
+comme une \textbf{s\'erie temporelle} et pr\'edit le risque final 24--48~h avant le
+\TCA{}. Architecture : 2~couches LSTM de 64~unit\'es + dropout~0,3 + dense~32 +
+sigmoid. C'est l'architecture reprise pour la branche radar d'Asamaan (module~M5).
+
+\subsection{Bayesian Deep Learning (Pinto et al., arXiv 2012.12450)}
+
+Cette approche \'etend le LSTM standard avec du dropout bay\'esien (Monte Carlo
+Dropout) permettant d'estimer non seulement \Pc{} mais aussi
+\textbf{l'incertitude \'epist\'emique} de la pr\'ediction, propri\'et\'e critique en
+pratique : savoir si le mod\`ele est confiant ou non conditionne la d\'ecision de
+man\oe uvrer.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Architecture de fusion multimodale}
+\label{chap:fusion}
+
+\section{Taxonomie des strat\'egies de fusion}
+
+La fusion de donn\'ees h\'et\'erog\`enes peut s'op\'erer \`a diff\'erents niveaux d'abstraction.
+
+\begin{description}[leftmargin=2.5cm]
+  \item[Fusion pr\'ecoce (\textit{early fusion})] Concat\'enation des donn\'ees brutes avant
+    toute extraction de features. \textbf{Inadapt\'ee ici} car les modalit\'es sont de
+    natures et d'\'echantillonnages tr\`es diff\'erents (\CDM{} : 1 \`a 2 par jour~;
+    images : 1 par passage).
+  \item[Fusion interm\'ediaire (\textit{feature-level})] Extraction de features par
+    modalit\'e, puis fusion par attention crois\'ee. \textbf{Strat\'egie retenue.}
+  \item[Fusion tardive (\textit{decision-level})] Chaque modalit\'e produit une
+    pr\'ediction finale, combin\'ee par produit ou moyenne. Simple mais limite la
+    compl\'ementarit\'e entre modalit\'es.
+\end{description}
+
+\section{Architecture propos\'ee : LSTM + CNN avec Cross-Attention}
+
+\subsection{Branche radar -- LSTM (module~M5)}
+
+Les features \CDM{} sont normalis\'ees avant d'\^etre pass\'ees au LSTM. La
+table~\ref{tab:features_cdm} liste les $d = 12$ features retenues.
+
+\begin{table}[H]
+\centering
+\caption{Features \CDM{} s\'electionn\'ees pour la branche LSTM}
+\label{tab:features_cdm}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Feature} & \textbf{Description} & \textbf{Transformation} \\
+\midrule
+\texttt{t\_to\_TCA} & Temps restant avant \TCA{} (s) & Normalisation $[-1, 0]$ \\
+\texttt{miss\_dist} & Distance de passage (m) & $\log_{10}(\cdot)$ \\
+\texttt{Pc} & Probabilit\'e de collision analytique (Foster) & $\log_{10}(\cdot)$ \\
+$\sigma_r, \sigma_t, \sigma_n$ & \'Ecarts-types radial/tang./normal objet 1 (m) & $\log_{10}(\cdot)$ \\
+$\sigma_r', \sigma_t', \sigma_n'$ & Idem objet 2 & $\log_{10}(\cdot)$ \\
+\texttt{rel\_vel} & Vitesse relative (m/s) & Normalisation $[0,1]$ \\
+\texttt{max\_Pc} & Max \Pc{} historique de la s\'erie & $\log_{10}(\cdot)$ \\
+\texttt{delta\_Pc} & Variation de \Pc{} au dernier \CDM{} & Brut \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le LSTM traite la s\'equence $\vect{X}_{CDM} \in \mathbb{R}^{T \times d}$ avec
+$d = 12$ features et $T \leq 14$ \CDM{} : $T = 7$ pour les s\'eries synth\'etiques du
+module~M1 (un \CDM{} par jour), jusqu'\`a 14 pour des s\'eries r\'eelles \`a deux
+\CDM{} par jour (s\'equences compl\'et\'ees par \textit{padding} et masqu\'ees). On
+conserve \textbf{tous} les \'etats cach\'es de la seconde couche, projet\'es en
+dimension 128 :
+\begin{align}
+  \vect{h}_t, \vect{c}_t &= \text{LSTM}_1(\vect{x}_t, \vect{h}_{t-1}, \vect{c}_{t-1}) \\
+  \vect{h}_t', \vect{c}_t' &= \text{LSTM}_2(\vect{h}_t, \vect{h}_{t-1}', \vect{c}_{t-1}') \\
+  \vect{H}_{CDM} &= \left[\vect{W}_{proj}\,\vect{h}_1', \ldots, \vect{W}_{proj}\,\vect{h}_T'\right]
+    \in \mathbb{R}^{T \times 128}
+\end{align}
+
+\subsection{Branche optique -- CNN (module~M6)}
+
+Le ResNet-50 pr\'e-entra\^in\'e sur ImageNet re\c{c}oit l'image recadr\'ee par YOLOv8n
+($224 \times 224$~px). On conserve la carte de features de \texttt{layer4}
+($7 \times 7 \times 2048$) \textbf{sans} \textit{Global Average Pooling}, aplatie en
+49 vecteurs projet\'es en dimension 128 :
+\begin{equation}
+  \vect{H}_{img} = \vect{W}_{img} \cdot \text{flatten}(\text{ResNet50}(\mathcal{I}))
+    \in \mathbb{R}^{49 \times 128}
+\end{equation}
+
+Le fine-tuning d\'ebloque uniquement les couches \texttt{layer3} et \texttt{layer4}.
+Un ViT-B/16 (196 patchs) peut remplacer le ResNet-50 sans changer le reste de
+l'architecture~; il n'est envisag\'e qu'en variante.
+
+\subsection{Module de Cross-Attention}
+
+\begin{definition}[Cross-Attention]
+  Dans un m\'ecanisme de cross-attention, les requ\^etes (\textit{queries} $\vect{Q}$)
+  proviennent d'une modalit\'e, tandis que les cl\'es (\textit{keys} $\vect{K}$) et
+  valeurs (\textit{values} $\vect{V}$) proviennent de l'autre modalit\'e.
+  Cela permet \`a chaque modalit\'e d'interroger l'autre.
+\end{definition}
+
+La fusion est bidirectionnelle. Dans le sens \CDM{} $\to$ image, chaque \CDM{}
+interroge les 49 r\'egions de l'image :
+\begin{align}
+  \vect{Q}_1 &= \vect{H}_{CDM}\vect{W}_Q, \;
+  \vect{K}_1 = \vect{H}_{img}\vect{W}_K, \;
+  \vect{V}_1 = \vect{H}_{img}\vect{W}_V \\
+  \vect{A}_1 &= \text{softmax}\!\left(\frac{\vect{Q}_1 \vect{K}_1^\top}{\sqrt{d_k}}\right) \vect{V}_1
+    \in \mathbb{R}^{T \times 128}
+\end{align}
+Le sens image $\to$ \CDM{} est sym\'etrique (requ\^etes issues de $\vect{H}_{img}$,
+cl\'es et valeurs issues de $\vect{H}_{CDM}$, poids distincts) et produit
+$\vect{A}_2 \in \mathbb{R}^{49 \times 128}$. Les s\'equences sont ensuite moyenn\'ees
+(not\'e par une barre) puis combin\'ees avec une connexion r\'esiduelle et une
+\textit{layer normalization} :
+\begin{equation}
+  \vect{h}_{fused} = \text{LN}\left(\overline{\vect{A}}_1 + \overline{\vect{A}}_2
+    + \overline{\vect{H}}_{CDM} + \overline{\vect{H}}_{img}\right) \in \mathbb{R}^{128}
+\end{equation}
+
+\noindent avec 4~t\^etes d'attention de dimension $d_k = 32$ chacune.
+
+\begin{alertbox}[title=Pourquoi des s\'equences et non deux vecteurs]
+  Si chaque modalit\'e \'etait r\'esum\'ee par un seul vecteur de 128 dimensions, le
+  softmax porterait sur une seule cl\'e et vaudrait toujours 1 : la
+  \og cross-attention \fg{} se r\'eduirait \`a une projection lin\'eaire, sans aucun
+  m\'ecanisme de s\'election. C'est pourquoi on conserve les $T$ \'etats du LSTM et les
+  49 positions spatiales du ResNet-50.
+\end{alertbox}
+
+\subsection{T\^ete de pr\'ediction MLP et fonction de perte}
+
+\begin{equation}
+  \hat{P}_c = \sigma\!\left(\vect{W}_3 \cdot \text{ReLU}(\vect{W}_2 \cdot
+    \text{ReLU}(\vect{W}_1 \cdot \vect{h}_{fused} + \vect{b}_1) + \vect{b}_2) + \vect{b}_3\right)
+\end{equation}
+
+Du fait du fort d\'es\'equilibre des classes ($\approx$2\% de conjonctions \`a haute \Pc{}
+dans le dataset Kelvins), la fonction de perte est une \textbf{Focal Loss} :
+
+\begin{equation}
+  \mathcal{L} = -\alpha (1 - \hat{P}_c)^\gamma y \log(\hat{P}_c)
+    - (1-\alpha) \hat{P}_c^\gamma (1-y) \log(1 - \hat{P}_c)
+  \label{eq:focal_loss}
+\end{equation}
+
+\noindent avec $\alpha = 0{,}75$ et $\gamma = 2$ (Lin et al., ICCV 2017).
+
+\section{M\'etriques d'\'evaluation}
+
+\begin{table}[H]
+\centering
+\caption{M\'etriques de performance du module de fusion}
+\label{tab:metriques}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{M\'etrique} & \textbf{Description} & \textbf{Objectif} \\
+\midrule
+AUC-ROC & Aire sous la courbe ROC (classif.\ high/low-risk) & $> 0{,}90$ \\
+F2-Score & $F_\beta$ avec $\beta=2$ (p\'enalise plus les FN) & $> 0{,}85$ \\
+ECE & Expected Calibration Error (calibration des probabilit\'es) & $< 0{,}05$ \\
+RMSE position & Erreur quadratique moyenne sur la miss distance & $< 500$~m \\
+Taux FN & Proportion de conjonctions dangereuses manqu\'ees & $< 1\%$ \\
+AUC vs.\ baselines & Gain AUC sur Foster analytique et sur \og dernier \CDM{} \fg{} & $> +5$~points \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Man\oe uvre autonome d'\'evitement par apprentissage par renforcement}
+\label{chap:rl}
+
+\section{Formulation MDP}
+
+L'\'evitement de collision est formul\'e comme un \textbf{Processus de D\'ecision Markovien}
+(MDP) :
+
+\begin{description}[leftmargin=2.5cm]
+  \item[\'Etat $\vect{s}_t$] Position relative $\Delta\vect{r}$, vitesse relative
+    $\Delta\vect{v}$ (3 composantes chacune, en RTN), temps avant \TCA{} $\tau$,
+    estimation courante $\hat{P}_c$ issue du mod\`ele de fusion (en $\log_{10}$),
+    budget $\deltav$ restant : $\vect{s}_t \in \mathbb{R}^{9}$.
+  \item[Action $\vect{a}_t$] Impulsion de vitesse $\deltav$ dans le rep\`ere RTN.
+    $\vect{a}_t \in [-a_{max}, +a_{max}]^3$, avec $a_{max} = 0{,}05$~m/s (5~cm/s),
+    coh\'erent avec l'ordre de grandeur des man\oe uvres d'\'evitement r\'eelles
+    (0,5 \`a 5~cm/s).
+  \item[R\'ecompense $R$] Fonction composite :
+    \begin{equation}
+      R = w_1 (1 - \hat{P}_c^{apr\grave{e}s}) - w_2 \norm{\deltav}
+            - w_3 \mathbf{1}_{collision} - w_4 \mathbf{1}_{budget\_d\acute{e}pass\acute{e}}
+    \end{equation}
+    avec des poids tous positifs : $w_1=10$, $w_2=0{,}1$, $w_3=1\,000$, $w_4=50$.
+    Les signes \og moins \fg{} de la formule portent la p\'enalit\'e : une collision
+    co\^ute $-1\,000$, un d\'epassement de budget $-50$.
+\end{description}
+
+\section{Algorithme PPO}
+
+PPO (Schulman et al., 2017) optimise la politique $\pi_\theta$ en maximisant un
+objectif avec contrainte de clipping :
+
+\begin{equation}
+  \mathcal{L}^{CLIP}(\theta) = \mathbb{E}_t \left[
+    \min\!\left( r_t(\theta) \hat{A}_t,\;
+      \text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon) \hat{A}_t \right)
+  \right]
+  \label{eq:ppo}
+\end{equation}
+
+\noindent o\`u $r_t(\theta) = \pi_\theta(a_t|s_t) / \pi_{\theta_{old}}(a_t|s_t)$ et
+$\epsilon = 0{,}2$.
+
+\begin{lstlisting}[language=Python, caption=Configuration PPO avec Stable-Baselines3]
+from stable_baselines3 import PPO
+from stable_baselines3.common.env_util import make_vec_env
+
+env = make_vec_env("OrbitalAvoidance-v0", n_envs=8)
+
+model = PPO(
+    policy="MlpPolicy", env=env,
+    learning_rate=3e-4,
+    n_steps=2048,        # Horizon de rollout
+    batch_size=64,
+    n_epochs=10,
+    gamma=0.99,          # Facteur d'actualisation
+    gae_lambda=0.95,     # Generalised Advantage Estimation
+    clip_range=0.2,      # Epsilon du clipping
+    ent_coef=0.01,       # Regularisation entropique
+    verbose=1,
+    tensorboard_log="./ppo_logs/"
+)
+model.learn(total_timesteps=500_000)
+model.save("ppo_orbital_avoidance_v1")
+\end{lstlisting}
+
+\section{Logique de d\'eclenchement}
+
+Les seuils sont align\'es sur les pratiques NASA/ESA ($10^{-4}$) et sont les
+m\^emes que ceux du code couleur de l'interface VR (table~\ref{tab:codage_couleur}) :
+
+\begin{itemize}
+  \item \textbf{CRITIQUE} si $\hat{P}_c > 10^{-3}$ : man\oe uvre d\'eclench\'ee
+    automatiquement, avec alerte sonore~;
+  \item \textbf{DANGER} si $10^{-4} \leq \hat{P}_c \leq 10^{-3}$ et $\tau < 72$~h :
+    man\oe uvre propos\'ee, \`a valider par l'op\'erateur~;
+  \item \textbf{SURVEILLANCE} si $10^{-5} \leq \hat{P}_c < 10^{-4}$ : alerte
+    op\'erateur, sans man\oe uvre~;
+  \item \textbf{NOMINAL} si $\hat{P}_c < 10^{-5}$ : aucune action.
+\end{itemize}
+
+\noindent Dans les deux premiers cas, le vecteur $\deltav$ est celui recommand\'e par
+l'agent PPO.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\part{Simulation, g\'en\'eration de donn\'ees et r\'ealit\'e virtuelle}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\chapter{Pipeline de simulation et g\'en\'eration de donn\'ees}
+\label{chap:simulation}
+
+\section{GMAT : General Mission Analysis Tool}
+\label{sec:gmat}
+
+\subsection{Pr\'esentation et capacit\'es}
+
+Le GMAT (NASA Goddard Space Flight Center, licence Apache~2.0) est un logiciel
+open-source de dynamique des vols spatiaux utilis\'e en op\'erations r\'eelles (missions
+LRO, MMS, TESS). Il mod\'elise avec haute fid\'elit\'e les forces orbitales :
+
+\begin{itemize}
+  \item \textbf{Gravit\'e harmonique} jusqu'\`a l'ordre 360 (JGM-3/EGM96) ;
+  \item \textbf{Drag atmosph\'erique} (NRLMSISE-2000 ou Jacchia-Bowman 2008) ;
+  \item \textbf{Pression de radiation solaire} (ombres cylindriques Terre/Lune) ;
+  \item \textbf{Mar\'ees terrestres et oc\'eaniques} (IERS 2010) ;
+  \item \textbf{Corrections relativistes} (Schwarzschild, Lense-Thirring).
+\end{itemize}
+
+L'int\'egrateur principal est un Runge-Kutta d'ordre 8(9) (\textit{RungeKutta89})
+\`a pas adaptatif. La pr\'ecision positionnelle r\'esultante est meilleure que
+\textbf{10~m/jour} pour une LEO \`a 700~km, contre 1 \`a 3~km/jour pour SGP4.
+
+\subsection{Workflow de g\'en\'eration de conjonctions synth\'etiques (module~M1)}
+
+Le module~M1, \textbf{termin\'e}, est impl\'ement\'e avec \textbf{Orekit} pilot\'e
+depuis Python (notebook \texttt{modules/m1\_cdm\_orekit/module1.ipynb})~; GMAT n'intervient qu'en
+validation crois\'ee des trajectoires. Les \'etapes sont :
+
+\begin{enumerate}
+  \item \textbf{Initialiser des paires d'objets} en orbites SSO crois\'ees
+    (altitude 700~km, inclinaison 98,6°, d\'ecalages de RAAN choisis pour provoquer
+    une conjonction) ;
+  \item \textbf{Propager les trajectoires} avec le propagateur num\'erique d'Orekit
+    (gravit\'e, tra\^in\'ee, pression de radiation solaire) ;
+  \item \textbf{D\'eterminer le \TCA{} et la miss distance} de chaque passage proche ;
+  \item \textbf{Bruiter les \'etats} dans le rep\`ere RTN ($\sigma_r = 100$~m,
+    $\sigma_t = 500$~m, $\sigma_n = 200$~m), l'incertitude augmentant avec
+    l'\'eloignement du \TCA{} ;
+  \item \textbf{Calculer \Pc{}} par la m\'ethode de Foster et \'ecrire une s\'erie de
+    7~\CDM{} par \'ev\'enement (de J$-$7 \`a J$-$1).
+\end{enumerate}
+
+Le jeu de donn\'ees produit compte \textbf{10\,000 \'ev\'enements, soit 70\,000 \CDM{}}.
+Le listing ci-dessous illustre le principe du bruitage (version simplifi\'ee~; le
+code de r\'ef\'erence est celui du notebook).
+
+\begin{lstlisting}[language=Python, caption=Principe de g\'en\'eration des \CDM{} synth\'etiques (simplifi\'e)]
+import numpy as np, json
+
+def add_radar_noise(state_m, sigma_r=100, sigma_t=500, sigma_n=200):
+    """Bruit gaussien RTN sur le vecteur d'etat (m, m/s)."""
+    noise = np.array([
+        np.random.normal(0, sigma_r),
+        np.random.normal(0, sigma_t),
+        np.random.normal(0, sigma_n),
+        np.random.normal(0, sigma_r / 100),
+        np.random.normal(0, sigma_t / 100),
+        np.random.normal(0, sigma_n / 100),
+    ])
+    return state_m + noise
+
+def generate_cdm_series(miss_dist_m, n_cdm=7,
+                         sigma_r=100, sigma_t=500, sigma_n=200):
+    """
+    Genere une serie de n_cdm CDM sur les n_cdm jours
+    precedant le TCA, avec bruit log-normal sur Pc.
+    """
+    series = []
+    for i in range(n_cdm, 0, -1):
+        Pc_noise = max(0, np.random.lognormal(
+            mean=np.log(max(1e-9, 1e-5 * (n_cdm - i + 1))),
+            sigma=0.5))
+        scale = 1 + 0.1 * i          # covariance grandit en remontant
+        cdm = {
+            "TIME_TO_TCA_SEC": i * 86400,
+            "MISS_DISTANCE_M": miss_dist_m + np.random.normal(0, 50),
+            "COLLISION_PROBABILITY": Pc_noise,
+            "SIGMA_R_OBJ1_M": sigma_r * scale,
+            "SIGMA_T_OBJ1_M": sigma_t * scale,
+            "SIGMA_N_OBJ1_M": sigma_n * scale,
+            "SIGMA_R_OBJ2_M": sigma_r * 1.2 * scale,
+            "SIGMA_T_OBJ2_M": sigma_t * 0.9 * scale,
+            "SIGMA_N_OBJ2_M": sigma_n * 1.1 * scale,
+            "RELATIVE_VELOCITY_MS": 11700 + np.random.normal(0, 50),
+        }
+        series.append(cdm)
+    return series
+\end{lstlisting}
+
+\section{Blender pour la g\'en\'eration d'images synth\'etiques}
+\label{sec:blender}
+
+\subsection{Architecture du pipeline de rendu}
+
+Blender (version 4.x, moteur Cycles path-tracing) permet de g\'en\'erer des images
+photo\-r\'ealistes de satellites et de d\'ebris sous conditions d'\'eclairage spatial. Le
+pipeline propos\'e repose sur cinq \'etapes :
+
+\begin{description}[leftmargin=3cm]
+  \item[\'Etape 1 : Mod\`eles 3D] Import de mod\`eles OBJ/GLTF de satellites types
+    (CubeSat 3U, Envisat simplifi\'e, panneaux solaires d\'eploy\'es) et de d\'ebris
+    (fragments m\'etalliques, morceaux de propulseur, boulons d'interface).
+  \item[\'Etape 2 : Mat\'eriaux PBR] Albedo m\'etallique (0,6--0,85), roughness
+    (0,05--0,4), normal maps pour les surfaces d\'egrad\'ees par le bombardement ionique
+    en orbite.
+  \item[\'Etape 3 : Sc\`ene spatiale] Lumi\`ere directionnelle infinie (Soleil,
+    irradiance $1\,361$~W/m², constante solaire)~; fond HDRI du ciel \'etoil\'e
+    (catalogue Tycho-2)~; fond Terre partiel (albedo $\approx 0{,}30$) en
+    arri\`ere-plan selon la configuration orbitale.
+  \item[\'Etape 4 : Randomisation] Rotation al\'eatoire uniforme sur $SO(3)$
+    via quaternions~; distance cam\'era-objet log-normale (50~m \`a 5~km)~;
+    angle solaire vari\'e.
+  \item[\'Etape 5 : Export batch] Rendu PNG 512$\times$512~px via l'API Python
+    \texttt{bpy}, annotation automatique JSON (bounding box, quaternion de pose).
+\end{description}
+
+\begin{lstlisting}[language=Python, caption=G\'en\'eration batch de 5\,000 images sous Blender (\texttt{bpy})]
+import bpy, numpy as np, json, os
+
+def random_rotation_so3(obj):
+    """Rotation isotrope uniforme sur SO(3)."""
+    u1, u2, u3 = np.random.uniform(size=3)
+    q = [np.sqrt(1-u1)*np.sin(2*np.pi*u2),
+         np.sqrt(1-u1)*np.cos(2*np.pi*u2),
+         np.sqrt(u1)  *np.sin(2*np.pi*u3),
+         np.sqrt(u1)  *np.cos(2*np.pi*u3)]
+    obj.rotation_mode = 'QUATERNION'
+    obj.rotation_quaternion = q
+    return q
+
+scene   = bpy.context.scene
+sat     = bpy.data.objects['Satellite_3U']
+cam     = bpy.data.objects['Camera']
+out_dir = "/output/blender_dataset/"
+os.makedirs(out_dir, exist_ok=True)
+
+annotations = []
+for i in range(5000):
+    q     = random_rotation_so3(sat)
+    dist  = float(np.random.lognormal(mean=np.log(500), sigma=1.2))
+    cam.location.z = dist
+    scene.render.filepath = f"{out_dir}sat_{i:05d}.png"
+    bpy.ops.render.render(write_still=True)
+    annotations.append({"id": i, "quat": q, "dist_m": dist,
+                         "label": "satellite"})
+
+with open(f"{out_dir}annotations.json","w") as f:
+    json.dump(annotations, f, indent=2)
+\end{lstlisting}
+
+\subsection{Strat\'egie de domain adaptation sim-to-real}
+
+Le \textbf{domain gap} entre images Blender et images r\'eelles d'un capteur spatial
+est la principale source de d\'egradation de performance lors du d\'eploiement. Les
+strat\'egies compl\'ementaires retenues sont :
+
+\begin{enumerate}
+  \item \textbf{Domain Randomization} (Tobin et al., 2017) : varier al\'eatoirement
+    l'\'eclairage, la texturation, le bruit d'image et l'arri\`ere-plan \`a chaque rendu.
+  \item \textbf{Fine-tuning sur SPEED+} (dataset HIL r\'eel disponible) : adapter les
+    derniers blocs du r\'eseau CNN sur les 9\,531 images Hardware-In-the-Loop.
+  \item \textbf{Test-time augmentation} : \`a l'inf\'erence, appliquer des augmentations
+    al\'eatoires et moyenner les pr\'edictions.
+\end{enumerate}
+
+\section{Unreal Engine~5 comme simulateur spatial photoréaliste}
+\label{sec:ue5}
+
+\subsection{\'Ecosyst\`eme de plugins}
+
+Unreal Engine~5.4 dispose d'un \'ecosyst\`eme de plugins permettant de construire
+un simulateur spatial complet :
+
+\begin{description}[leftmargin=3.5cm]
+  \item[Cesium for Unreal] (Apache~2.0, gratuit) Globe Terre WGS84 stream\'e depuis
+    Cesium ion, avec textures satellitaires haute r\'esolution (Bing Maps) et mod\`ele
+    d'\'el\'evation. Les satellites y sont anim\'es \`a partir des positions envoy\'ees
+    par le pipeline Python (ou propag\'ees depuis des \TLE{}).
+  \item[Solar System \& Astronomy] (Marketplace, $\approx$30\,\texteuro{}) Positions
+    pr\'ecises des corps c\'elestes (Soleil, Lune, plan\`etes), calcul de l'angle
+    d'\'eclairage solaire correct pour tout point de la LEO.
+  \item[Nanite + Lumen] Technologies de rendu avanc\'ees : g\'eom\'etries tr\`es d\'etaill\'ees
+    (Nanite) et \'eclairage global indirect photo\-r\'ealiste (Lumen). Pour la VR, Lumen
+    doit \^etre r\'egl\'e en mode \textit{Software Lumen} (moins co\^uteux).
+  \item[OpenXR Plugin] Support natif OpenXR pour tous les casques VR principaux.
+\end{description}
+
+\subsection{Architecture de la sc\`ene spatiale}
+
+La sc\`ene UE5 est structur\'ee en cinq couches logiques :
+
+\begin{enumerate}
+  \item \textbf{Globe Terre} (plugin Cesium) + ciel \'etoil\'e HDR Milky Way~;
+  \item \textbf{Satellites primaires} : acteurs Blueprint avec propagation SGP4
+    ou socket Python~; mod\`eles 3D haute r\'esolution~;
+  \item \textbf{D\'ebris catalogu\'es} : sph\`eres color\'ees selon la taille estim\'ee
+    et le risque associ\'e~;
+  \item \textbf{Ellipso\"ides de covariance} : maillages proc\'eduraux g\'en\'er\'es
+    dynamiquement, color\'es selon le niveau de risque (\texttt{SuccessGreen /
+    WarningOrange / AlertRed})~;
+  \item \textbf{HUD VR} (panel Blueprint UI attach\'e \`a la main droite) :
+    compteur \TCA{}, valeur de $\hat{P}_c$, bouton de d\'eclenchement man\oe uvre.
+\end{enumerate}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Interface de r\'ealit\'e virtuelle}
+\label{chap:vr}
+
+\section{Architecture VR et stack technologique}
+
+\subsection{Protocole OpenXR}
+
+OpenXR est le standard ouvert de l'industrie VR/XR, d\'evelopp\'e par le Khronos Group.
+Il abstrait les diff\'erences entre casques (HTC Vive, Meta Quest, Valve Index,
+PlayStation VR) derri\`ere une API unifi\'ee. UE5 supporte nativement OpenXR via
+les plugins \texttt{OpenXRHandTracking} et \texttt{OpenXR}.
+
+\begin{table}[H]
+\centering
+\caption{Compatibilit\'e des casques VR avec UE5 + OpenXR}
+\label{tab:casques_vr}
+\begin{tabular}{lllll}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Casque} & \textbf{R\'esolution} & \textbf{Taux} & \textbf{Tracking} & \textbf{Prix} \\
+\midrule
+Meta Quest 3 & $2064 \times 2208$ & 120~Hz & 6DoF inside-out & $\approx$500\,\texteuro{} \\
+HTC Vive Pro 2 & $2448 \times 2448$ & 120~Hz & 6DoF lighthouses & $\approx$800\,\texteuro{} \\
+Valve Index & $1440 \times 1600$ & 144~Hz & 6DoF lighthouses & $\approx$999\,\texteuro{} \\
+Oculus Rift S & $1280 \times 1440$ & 80~Hz & 6DoF inside-out & Discontinu\'e \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{successbox}
+  \textbf{Recommandation} : Meta Quest~3 offre le meilleur rapport co\^ut/performance
+  pour un projet acad\'emique, avec connexion filaire (USB-C) ou sans fil (Air Link)
+  au poste de travail ex\'ecutant UE5.
+\end{successbox}
+
+\section{Interface op\'erateur en r\'ealit\'e virtuelle}
+
+\subsection{\'El\'ements visuels de la sc\`ene VR}
+
+L'interface op\'erateur en VR comprend les \'el\'ements suivants, dans un espace de
+travail orbital \`a 400~km au-dessus de la Terre :
+
+\begin{enumerate}
+  \item \textbf{Globe Terre} en arri\`ere-plan, textur\'e haute r\'esolution, tournant
+    en temps r\'eel \`a la vitesse angulaire r\'eelle~;
+  \item \textbf{Satellites primaires} : mod\`eles 3D d\'etaill\'es (panneaux solaires
+    anim\'es), trajectoire orbitale trac\'ee~;
+  \item \textbf{D\'ebris catalogu\'es} : sph\`eres color\'ees selon leur taille estim\'ee
+    et le risque associ\'e~;
+  \item \textbf{Ellipso\"ides de covariance} ($3\sigma$) autour de chaque objet,
+    color\'es selon la confiance du mod\`ele de fusion~;
+  \item \textbf{Vecteur de miss distance} : fl\`eche 3D reliant les positions
+    pr\'edites au \TCA{}, avec annotation de la distance en m\`etres~;
+  \item \textbf{Panneau HUD} (attach\'e \`a la main droite) :
+    \begin{itemize}
+      \item Valeur de $\hat{P}_c$ en affichage logarithmique avec jauge color\'ee~;
+      \item Temps avant \TCA{} (hh:mm:ss) en compte \`a rebours~;
+      \item Bouton \texttt{D\'ECLENCHER MAN\OE UVRE} (appui + confirmation haptic)~;
+      \item Vecteur $\deltav$ recommand\'e par l'agent PPO.
+    \end{itemize}
+  \item \textbf{Time-slider} : curseur temporel de $-7$~j \`a $+1$~j autour du \TCA{},
+    permettant de rejouer la trajectoire simul\'ee.
+\end{enumerate}
+
+\subsection{Sch\'ema de codage couleur des niveaux de risque}
+
+\begin{table}[H]
+\centering
+\caption{Code couleur des niveaux de risque en VR}
+\label{tab:codage_couleur}
+\begin{tabular}{lllp{5cm}}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Niveau} & \textbf{Couleur} & \textbf{Seuil $\hat{P}_c$} & \textbf{Action recommand\'ee} \\
+\midrule
+Nominal & Vert fixe & $< 10^{-5}$ & Aucune \\
+Surveillance & Jaune fixe & $10^{-5}$ \`a $10^{-4}$ & Alerte op\'erateur \\
+Danger & Orange pulse & $10^{-4}$ \`a $10^{-3}$ & Validation man\oe uvre \\
+\rowcolor{AlertRed!10}
+Critique & Rouge clignotant & $> 10^{-3}$ & D\'eclenchement auto + alerte sonore \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Int\'egration temps r\'eel Python $\leftrightarrow$ UE5}
+\label{sec:bridge}
+
+La communication entre le pipeline Python (filtre Kalman, mod\`ele de fusion, agent PPO)
+et l'environnement Unreal Engine~5 se fait via un protocole \textbf{WebSocket JSON
+asynchrone} :
+
+\begin{lstlisting}[language=Python, caption=Serveur WebSocket SSA Bridge (Python $\to$ UE5)]
+import asyncio, websockets, json
+import numpy as np
+from fusion_model import FusionModel
+from kalman_filter import UKFOrbitalTracker
+
+model   = FusionModel.load("checkpoints/fusion_v1.pth")
+tracker = UKFOrbitalTracker()
+
+async def handler(websocket):
+    async for message in websocket:
+        data = json.loads(message)
+        cdm_seq  = data["cdm_sequence"]      # liste de dicts CDM
+        opt_feat = data["optical_features"]  # vecteur features YOLOv8
+
+        # Mise a jour UKF
+        state, cov = tracker.update(cdm_seq[-1])
+
+        # Prediction Pc par le modele de fusion
+        Pc_hat = float(model.predict(cdm_seq, opt_feat))
+
+        # Niveau de risque
+        if   Pc_hat > 1e-3:  risk = "critical"
+        elif Pc_hat > 1e-4:  risk = "danger"
+        elif Pc_hat > 1e-5:  risk = "watch"
+        else:                risk = "nominal"
+
+        response = {
+            "Pc": Pc_hat,
+            "miss_dist_m": cdm_seq[-1]["MISS_DISTANCE_M"],
+            "t_to_tca_s":  cdm_seq[-1]["TIME_TO_TCA_SEC"],
+            "cov_ellipsoid": cov.diagonal().tolist(),
+            "risk_level": risk,
+        }
+        await websocket.send(json.dumps(response))
+
+async def main():
+    async with websockets.serve(handler, "localhost", 8765):
+        print("[SSA Bridge] WebSocket actif sur ws://localhost:8765")
+        await asyncio.Future()   # run forever
+
+asyncio.run(main())
+\end{lstlisting}
+
+Du c\^ot\'e UE5, un Blueprint \texttt{WebSocketClient} se connecte en
+\texttt{BeginPlay}, envoie les donn\'ees \CDM{} courantes toutes les 500~ms,
+et met \`a jour les mat\'eriaux et le HUD en fonction de la r\'eponse re\c{c}ue~; entre
+deux messages, le mouvement des objets est interpol\'e. La latence vis\'ee pour un
+aller-retour en local est inf\'erieure \`a 10~ms (\`a mesurer une fois le module~M11
+r\'ealis\'e). Le rendu VR \`a 90~Hz est d\'ecoupl\'e de cet \'echange : un retard du
+pipeline Python ne d\'egrade pas la fr\'equence d'affichage.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\part{Architecture syst\`eme et plan de travail}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\chapter{Architecture syst\`eme globale}
+\label{chap:architecture}
+
+\section{Vue d'ensemble du pipeline end-to-end}
+\label{sec:pipeline}
+
+L'architecture syst\`eme compl\`ete est organis\'ee en quatre couches fonctionnelles
+superpos\'ees. Chaque couche produit des sorties bien d\'efinies, consomm\'ees par la
+couche suivante, ce qui facilite le d\'eveloppement it\'eratif et la validation
+module par module.
+
+\begin{description}[leftmargin=3cm]
+  \item[Couche~1 : G\'en\'eration] Orekit pour les trajectoires orbitales et les
+    \CDM{} bruit\'es servant de proxy radar (M1)~; Blender pour les images optiques
+    synth\'etiques (M2).
+  \item[Couche~2 : Pr\'etraitement] UKF pour le filtrage des mesures radar (M3)~;
+    YOLOv8n pour la d\'etection et le recadrage des objets dans les images (M4).
+  \item[Couche~3 : Intelligence artificielle] LSTM (M5) et ResNet-50 (M6)
+    fusionn\'es par attention crois\'ee (M7), t\^ete MLP $\to \hat{P}_c$ (M8)~;
+    agent PPO $\to \deltav$ recommand\'e (M9).
+  \item[Couche~4 : Visualisation] UE~5.4 + Cesium + OpenXR $\to$ interface VR
+    op\'erateur sur Meta Quest~3 (M10), aliment\'ee par le pont WebSocket (M11).
+\end{description}
+
+\begin{table}[H]
+\centering
+\caption{Les onze modules d'Asamaan et leur \'etat (novembre 2026)}
+\label{tab:modules}
+\begin{tabularx}{\textwidth}{clXl}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Module} & \textbf{Couche} & \textbf{R\^ole} & \textbf{\'Etat} \\
+\midrule
+M1 & 1 & G\'en\'eration de \CDM{} synth\'etiques (Orekit) & Termin\'e \\
+M2 & 1 & Rendu d'images de satellites et de d\'ebris (Blender) & \`A faire \\
+M3 & 2 & Filtre de Kalman (UKF) & \`A faire \\
+M4 & 2 & D\'etection (YOLOv8n) & \`A faire \\
+M5 & 3 & Encodage des s\'eries de \CDM{} (LSTM) & \`A faire \\
+M6 & 3 & Extraction visuelle (ResNet-50) & \`A faire \\
+M7 & 3 & Fusion par attention crois\'ee & \`A faire \\
+M8 & 3 & T\^ete MLP avec Focal Loss & \`A faire \\
+M9 & 3 & D\'ecision de man\oe uvre (PPO) & \`A faire \\
+M10 & 4 & Visualisation UE~5.4, Cesium, OpenXR (Meta Quest~3) & \`A faire \\
+M11 & 4 & Pont WebSocket Python $\leftrightarrow$ UE5 & \`A faire \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Diagramme de flux du syst\`eme complet}
+\label{sec:flux}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.5cm and 1.4cm,
+  genbox/.style={draw=EPTGold, fill=EPTGold!12, rounded corners=4pt,
+                 text width=3cm, align=center, minimum height=1cm, font=\small},
+  prepbox/.style={draw=EPTBlue!70, fill=EPTBlue!10, rounded corners=4pt,
+                  text width=3cm, align=center, minimum height=1cm, font=\small},
+  iabox/.style={draw=EPTBlue, fill=EPTBlue!20, rounded corners=6pt,
+                text width=3.2cm, align=center, minimum height=1.1cm,
+                font=\small\bfseries},
+  vrbox/.style={draw=SuccessGreen, fill=SuccessGreen!10, rounded corners=4pt,
+                text width=3cm, align=center, minimum height=1cm, font=\small},
+  arr/.style={->, thick, EPTBlue},
+]
+  % Couche 1 - Generation
+  \node[genbox] (gmat)   {Orekit (M1)\\ trajectoires + CDM};
+  \node[genbox, right=1.2cm of gmat] (blender) {Blender\\ images synth.};
+  \node[above=0.3cm of gmat, font=\bfseries\small\color{EPTGold}]
+    {Couche 1 -- G\'en\'eration};
+
+  % Couche 2 - Pretraitement
+  \node[prepbox, below=1.0cm of gmat]   (ukf)  {UKF\\ normalisation CDM};
+  \node[prepbox, below=1.0cm of blender] (yolo) {YOLOv8\\ d\'etection + crop};
+  \node[left=0.3cm of ukf, font=\bfseries\small\color{EPTBlue!70}, rotate=90]
+    {Pr\'etraitement};
+
+  % Couche 3 - IA
+  \node[iabox, below=1.0cm of ukf]   (lstm) {Branche LSTM\\ (2L x 64u)};
+  \node[iabox, below=1.0cm of yolo]  (cnn)  {Branche CNN\\ ResNet-50};
+  \node[iabox, below=0.8cm of lstm, xshift=2.7cm] (attn)
+    {Cross-Attention\\ (4 t\^etes, 128d)};
+  \node[iabox, below=0.8cm of attn] (ppo) {Agent PPO\\ Stable-Baselines3};
+  \node[left=0.3cm of lstm, font=\bfseries\small\color{EPTBlue}, rotate=90]
+    {IA};
+
+  % Couche 4 - VR
+  \node[vrbox, below=0.8cm of ppo] (ue5)
+    {UE5 + Cesium\\ + OpenXR / HMD};
+  \node[left=0.3cm of ue5, font=\bfseries\small\color{SuccessGreen}, rotate=90]
+    {Visualisation};
+
+  % Arrows
+  \draw[arr] (gmat)   -- (ukf);
+  \draw[arr] (blender) -- (yolo);
+  \draw[arr] (ukf)  -- (lstm);
+  \draw[arr] (yolo) -- (cnn);
+  \draw[arr] (lstm) -- (attn);
+  \draw[arr] (cnn)  -- (attn);
+  \draw[arr] (attn) -- node[right,font=\scriptsize]{$\hat{P}_c$} (ppo);
+  \draw[arr] (ppo)  -- node[right,font=\scriptsize]{$\deltav$}  (ue5);
+\end{tikzpicture}
+\caption{Diagramme de flux du syst\`eme complet de pr\'evention de collisions}
+\label{fig:flux_systeme}
+\end{figure}
+
+\section{Choix de stack technique}
+\label{sec:stack}
+
+\begin{table}[H]
+\centering
+\caption{Stack technique retenu pour le prototype}
+\label{tab:stack}
+\begin{tabularx}{\textwidth}{llXl}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Composant} & \textbf{Outil} & \textbf{Justification} & \textbf{Licence} \\
+\midrule
+Simulation orbitale & Orekit (+ GMAT en validation) & Fid\'elit\'e op\'erationnelle, open-source & Apache~2.0 \\
+Rendu images & Blender 4.x Cycles & Path-tracing, scripting Python & GPL \\
+Sim photoréaliste & Unreal Engine 5.4 & VR native + Cesium + OpenXR & EULA Epic (propri\'etaire, gratuit) \\
+ML framework & PyTorch 2.x & Flexibilit\'e recherche, CUDA 12 & BSD \\
+RL & Stable-Baselines3 + PPO & Impl.\ PPO robuste, Gymnasium & MIT \\
+Tracking orbital & filterpy + Orekit & UKF, int\'egration SGP4/RK8 & MIT/Apache \\
+D\'etection optique & Ultralytics YOLOv8n & L\'eger, fine-tuning facile & AGPL-3.0 \\
+Gestion exp\'eriences & Hydra + Weights \& Biases & Config + tracking exp\'erimental & MIT/SaaS \\
+Containerisation & Docker + CUDA~12.x & Reproductibilit\'e & Apache~2.0 \\
+Communication & WebSocket (asyncio) & Faible latence UE5 $\leftrightarrow$ Python & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Analyse de faisabilit\'e temps r\'eel}
+
+\begin{table}[H]
+\centering
+\caption{Budget de latence du pipeline complet}
+\label{tab:latence}
+\begin{tabular}{lrrl}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Composant} & \textbf{Latence cible} & \textbf{Mat\'eriel type} & \textbf{R\'ealisable ?} \\
+\midrule
+Inf\'erence fusion (batch=1) & $< 50$~ms & GPU RTX~3060+ & \textcolor{SuccessGreen}{\textbf{Oui}} \\
+UKF Python (filterpy) & $< 5$~ms & CPU i7/Ryzen~7 & \textcolor{SuccessGreen}{\textbf{Oui}} \\
+D\'etection YOLOv8n & $< 20$~ms & GPU RTX~3060+ & \textcolor{SuccessGreen}{\textbf{Oui}} \\
+Inf\'erence PPO & $< 5$~ms & CPU ou GPU & \textcolor{SuccessGreen}{\textbf{Oui}} \\
+Rendu VR @ 90~Hz & $< 11$~ms/frame & GPU RTX~3080+ & \textcolor{WarningOrange}{\textbf{Conditionnel}} \\
+Communication WebSocket & $< 10$~ms & Loopback localhost & \textcolor{SuccessGreen}{\textbf{Oui}} \\
+\midrule
+\textbf{Total pipeline} & $\mathbf{< 100}$~\textbf{ms} & & \textcolor{SuccessGreen}{\textbf{Oui}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Plan de travail, jalons et points de pivot}
+\label{chap:planning}
+
+\section{D\'ecomposition en phases}
+\label{sec:phases}
+
+Le projet repr\'esente 4~mois de d\'eveloppement (16~semaines), organis\'es en quatre
+phases successives, avec une \textbf{pr\'esoutenance \`a l'issue de la phase~2}
+(mod\`ele de fusion entra\^in\'e et \'evalu\'e). Le plan est exprim\'e en semaines
+relatives : en novembre 2026, la partie \CDM{} de la phase~1 est achev\'ee (module~M1,
+table~\ref{tab:modules}) et le calendrier court \`a partir de la reprise des travaux
+sur le module~M2.
+
+\subsection{Phase~1 : Cadrage et g\'en\'eration de donn\'ees (Semaines 1--3)}
+
+La phase~1 a pour objectif de constituer le dataset synth\'etique complet avant
+tout entra\^inement. Ses \'etapes sont :
+
+\begin{enumerate}
+  \item \textbf{[Fait : M1]} Geler le p\'erim\`etre des sc\'enarios : orbites SSO
+    crois\'ees (700~km, inclinaison~98,6°, d\'ecalages de RAAN contrôl\'es)~;
+  \item \textbf{[Fait : M1]} Installer et configurer Orekit pilot\'e depuis Python~;
+  \item \textbf{[Fait : M1]} G\'en\'erer 10\,000~\'ev\'enements de conjonction :
+    bruitage gaussien en RTN ($\sigma_r=100$~m, $\sigma_t=500$~m, $\sigma_n=200$~m),
+    \Pc{} par Foster, s\'eries de 7~\CDM{} (70\,000~lignes)~;
+  \item Brancher le dataset Kelvins ESA comme source \CDM{} compl\'ementaire~;
+  \item Blender (M2) : pipeline de g\'en\'eration de 5\,000~images de satellites
+    (SPEED+ comme r\'ef\'erence) + 5\,000~images de d\'ebris, chaque image \'etant
+    associ\'ee \`a un \'ev\'enement de conjonction de M1.
+\end{enumerate}
+
+\noindent\textbf{Livrable Phase~1} : Dataset complet document\'e (CDM + images
+annot\'ees) + README de reproduction de l'environnement.
+
+\subsection{Phase~2 : Mod\`eles IA (Semaines 4--8)}
+
+\begin{enumerate}
+  \item Entra\^iner YOLOv8n sur SPEED+ + dataset Blender~; \'evaluer mAP@0,5
+    (objectif : $> 0{,}80$)~;
+  \item Impl\'ementer l'UKF orbital (filterpy) sur les \CDM{} bruit\'es~;
+    valider la propagation contre Orekit~;
+  \item Branche LSTM (2~couches, 64~unit\'es, dropout~0,3) sur features \CDM{}
+    normalis\'ees~; \'etablir la baseline mono-modal~;
+  \item Branche CNN (ResNet-50 fine-tun\'e, \texttt{layer3} et \texttt{layer4}
+    d\'ebloqu\'es) : carte $7\times 7$ projet\'ee en 49~vecteurs de dimension~128~;
+  \item Module Cross-Attention bidirectionnel (4~t\^etes, dim~128) + MLP + Focal Loss~;
+  \item Entra\^iner pendant 50~\'epoques sur GPU, suivi Weights \& Biases~;
+  \item \'Evaluer : AUC-ROC, F2, ECE vs.\ baselines (Foster analytique, dernier
+    \CDM{}, LSTM seul).
+\end{enumerate}
+
+\noindent\textbf{Livrable Phase~2} : Mod\`ele de fusion entra\^in\'e (checkpoint
+PyTorch) + rapport d'\'evaluation comparative sur jeu de test isol\'e.
+
+\subsection{Phase~3 : RL et VR (Semaines 9--12)}
+
+\begin{enumerate}
+  \item Configurer ColAvGym (Kazemi~2024) + Stable-Baselines3 PPO~;
+  \item D\'efinir espace d'\'etats (9D), espace d'actions ($\deltav$ RTN, $\pm 5$~cm/s),
+    et fonction de r\'ecompense~;
+  \item Entra\^iner PPO (500\,000 timesteps), \'evaluer le taux de collisions
+    \'evit\'ees vs.\ strat\'egie baseline (man\oe uvre tangentielle 24~h avant \TCA{})~;
+  \item Installer UE5.4 + Cesium for Unreal + plugin Astronomy~;
+  \item Construire la sc\`ene spatiale : globe, satellites, d\'ebris,
+    ellipso\"ides de covariance~;
+  \item Impl\'ementer le bridge WebSocket Python $\leftrightarrow$ UE5~;
+  \item Configurer OpenXR pour Meta Quest~3 (ou HTC Vive si disponible).
+\end{enumerate}
+
+\noindent\textbf{Livrable Phase~3} : Agent PPO entra\^in\'e + d\'emonstrateur VR
+fonctionnel (sc\`ene interactive, mise \`a jour en quasi-temps r\'eel).
+
+\subsection{Phase~4 : Int\'egration, \'evaluation et soutenance (Semaines 13--16)}
+
+\begin{enumerate}
+  \item Int\'egration end-to-end : CDM/images $\to$ fusion $\to$ PPO $\to$
+    VR en boucle ferm\'ee~;
+  \item Benchmark comparatif sur un jeu de test isol\'e (10\% des \'ev\'enements de
+    M1, s\'epar\'es par \'ev\'enement)~: fusion multimodale vs.\ LSTM seul vs.\ Foster
+    analytique~;
+  \item R\'ealisation d'une vid\'eo de d\'emo VR (5~min) pour la soutenance~;
+  \item R\'edaction du rapport final (structure conforme \`a la norme \'EPT)~;
+  \item Pr\'eparation des slides de soutenance (20~min + 10~min questions).
+\end{enumerate}
+
+\section{Points de pivot et alternatives de repli}
+\label{sec:pivot}
+
+\begin{table}[H]
+\centering
+\caption{Crit\`eres de pivot et alternatives en cas de blocage}
+\label{tab:pivot}
+\begin{tabularx}{\textwidth}{p{4cm}p{3cm}X}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Sc\'enario de risque} & \textbf{Seuil de pivot} & \textbf{Alternative} \\
+\midrule
+Fusion ne bat pas LSTM seul & Gain AUC $<$ 5~points & Conserver LSTM-only, investir dans VR \\
+YOLOv8 insuffisant & mAP@0,5 $<$ 0,50 & Utiliser SPARK pr\'e-existant uniquement \\
+UE5 trop chronophage & $>$ 3~semaines bloqu\'ees & Fallback Cesium.js WebGL + WebXR \\
+RL ne converge pas & Reward stagnant $>$ 100k steps & Remplacer PPO par baseline MPC simple \\
+GPU insuffisant & VRAM $<$ 8~GB & R\'eduire batch size, ResNet-18 \\
+Kelvins inaccessible & Acc\`es bloqu\'e & S'appuyer \`a 100\% sur les CDM synth\'etiques de M1 (Orekit) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Positionnement scientifique et contribution}
+\label{chap:contribution}
+
+\section{\'Etat des lieux bibliographique}
+\label{sec:bilan_biblio}
+
+Une analyse syst\'ematique de la litt\'erature (Scopus, arXiv, IEEE Xplore, AIAA
+Digital Library, p\'eriode 2015--2026) r\'ev\`ele une distribution tr\`es in\'egale
+des travaux publi\'es par sous-domaine.
+
+\begin{table}[H]
+\centering
+\caption{Couverture bibliographique par sous-domaine du projet}
+\label{tab:biblio_gaps}
+\begin{tabularx}{\textwidth}{p{5.5cm}lp{2cm}p{4cm}}
+\toprule
+\rowcolor{EPTBlue!15}
+\textbf{Sous-domaine} & \textbf{Nb papers} & \textbf{Maturit\'e} & \textbf{Gap cl\'e} \\
+\midrule
+Estimation \Pc{} analytique & $> 50$ & Mature & Aucun \\
+ML sur \CDM{} seuls pour \Pc{} & 15--20 & Croissant & Calibration absente \\
+Vision artificielle satellites & $> 30$ & Croissant & Domain gap r\'eel \\
+Fusion radar+optique pour SSA & $< 3$ & Embryonnaire & \textbf{Gap principal} \\
+RL pour CAM orbital & 10--15 & \'Emergent & Boucle ferm\'ee absente \\
+VR pour SSA op\'erationnelle & $< 5$ & Quasi-inexistant & \textbf{Gap fort} \\
+Boucle ferm\'ee fusion $\to$ RL $\to$ CAM & 0 & Inexistant & \textbf{Innovation majeure} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contributions originales}
+\label{sec:contributions}
+
+Ce projet apporte trois contributions originales identifiables et d\'efendables
+en soutenance :
+
+\begin{enumerate}[label=\textbf{C\arabic*.}, leftmargin=2.2cm]
+  \item \textbf{Fusion radar+optique end-to-end pour \Pc{}} : premier d\'emonstrateur
+    public combinant s\'eries \CDM{} et imagerie spatiale synth\'etique dans un
+    mod\`ele multimodal unifi\'e \`a base de cross-attention. Toutes les approches
+    publi\'ees (Kelvins 2019, Manhattan-LSTM, Bayesian DL) restent mono-modales.
+
+  \item \textbf{Boucle ferm\'ee fusion $\to$ RL} : int\'egration de la pr\'ediction
+    ML de $\hat{P}_c$ comme entr\'ee de l'espace d'\'etat de l'agent PPO, permettant
+    des d\'ecisions de man\oe uvre contextuellement inform\'ees plut\^ot que fond\'ees
+    sur un simple seuil analytique.
+
+  \item \textbf{Interface VR pour la SSA op\'erationnelle} : premier d\'emonstrateur
+    acad\'emique d'interface op\'erateur en r\'ealit\'e virtuelle pour la visualisation
+    temps r\'eel des conjonctions et le d\'eclenchement interactif des man\oe uvres
+    d'\'evitement.
+\end{enumerate}
+
+\section{Limites et mise en garde}
+\label{sec:limites}
+
+\begin{alertbox}[title=Limitations critiques \`a mentionner en soutenance]
+  \begin{itemize}[noitemsep]
+    \item L'\textbf{int\'egralit\'e des donn\'ees est synth\'etique} : validation sur
+      donn\'ees r\'eelles (CDM r\'eels + images optiques r\'eelles) non r\'ealis\'ee.
+      Ne pas promettre de performances op\'erationnelles.
+    \item Le \textbf{domain gap} entre images Blender et images d'un vrai capteur
+      spatial est significatif~: les performances YOLOv8 en conditions r\'eelles
+      seront inf\'erieures aux r\'esultats sur donn\'ees synth\'etiques.
+    \item La \textbf{calibration des \CDM{}} Kelvins (covariances potentiellement
+      sur/sous-estim\'ees) affecte la qualit\'e de la supervision.
+    \item Les \textbf{man\oe uvres non signal\'ees} (60--70\% des satellites actifs)
+      ne sont pas mod\'elis\'ees, cr\'eant des erreurs de propagation non g\'er\'ees.
+    \item Tout d\'eploiement op\'erationnel r\'eel n\'ecessiterait une certification de
+      type \textbf{ECSS-Q-ST-80} et une validation exhaustive sur plusieurs ann\'ees
+      de donn\'ees historiques.
+    \item Les CDM Kelvins \'etant \textbf{anonymis\'es}, ils ne sont pas couplables
+      directement avec une image optique d'un satellite identifi\'e~: la fusion
+      utilise un dataset enti\`erement synth\'etique pour ce couplage.
+    \item Les \CDM{} synth\'etiques sont un \textbf{proxy} des mesures radar : aucun
+      signal radar brut (\'echos, Range-Doppler, ISAR) n'est trait\'e. Le terme
+      \og fusion radar/optique \fg{} d\'esigne donc la fusion de produits d\'eriv\'es
+      du radar (\CDM{}) et d'images optiques.
+    \item L'apport r\'eel de l'image \`a l'estimation de \Pc{} d\'epend de la fa\c{c}on
+      dont les images Blender sont \textbf{coupl\'ees} aux \'ev\'enements (taille et
+      forme de l'objet, donc $r_{HB}$) : ce couplage doit \^etre explicit\'e et
+      justifi\'e, sans quoi la branche optique n'apporte aucune information.
+  \end{itemize}
+\end{alertbox}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter*{Conclusion g\'en\'erale}
+\addcontentsline{toc}{chapter}{Conclusion g\'en\'erale}
+\markboth{Conclusion g\'en\'erale}{Conclusion g\'en\'erale}
+% ─────────────────────────────────────────────────────────────────────────────
+
+Ce rapport a \'etabli les fondements scientifiques, techniques et m\'ethodologiques
+d'Asamaan, projet transversal de fusion radar/optique par apprentissage automatique pour
+la pr\'ediction et l'\'evitement de collisions spatiales en \LEO{}.
+
+\medskip
+L'\textbf{\'etat de l'art} r\'ev\`ele un environnement orbital en crise persistante :
+plus de 40\,000 objets catalogu\'es, des incidents r\'ecents (Resurs-P1 juin 2024,
+LM-6A ao\^ut 2024, quasi-accident TIMED/Cosmos~2221 f\'evrier 2024) qui
+d\'emontrent l'inad\'equation des approches purement analytiques \`a l'\'echelle des
+constellations modernes, et une demande industrielle croissante illustr\'ee par
+les 144\,404 man\oe uvres semi-annuelles de Starlink.
+
+\medskip
+L'\textbf{architecture propos\'ee}, articulant la fusion multimodale
+(LSTM + ResNet-50 + Cross-Attention), un agent PPO pour la planification de
+man\oe uvres, et une interface VR Unreal Engine~5, constitue un d\'emonstrateur
+complet et innovant, r\'ealisable dans le cadre d'un projet de 4~mois. La stack
+technique retenue est accessible sans co\^ut de licence : PyTorch,
+Stable-Baselines3, Orekit et Blender sont open-source~; Unreal Engine~5 est
+propri\'etaire mais gratuit pour cet usage (EULA Epic)~; Ultralytics YOLOv8 est
+sous licence AGPL-3.0, ce qui impose de publier le code qui l'int\`egre.
+
+\medskip
+Le \textbf{gap bibliographique central} est clair et d\'efendable : \`a notre
+connaissance, aucun travail publi\'e ne propose \`a ce jour une fusion radar+optique
+de bout en bout pour l'estimation de \Pc{} en \LEO{}. Ce projet se positionne donc \`a la fronti\`ere
+de la recherche active, avec trois contributions originales identifiables
+(C1~: fusion multimodale, C2~: boucle ferm\'ee fusion $\to$ RL, C3~: interface VR).
+
+\medskip
+Le module~M1 \'etant termin\'e, les \textbf{\'etapes imm\'ediates} sont :
+\begin{enumerate}[noitemsep]
+  \item M2 : valider le pipeline de g\'en\'eration Blender sur 100 images de test,
+    puis d\'efinir le couplage image $\leftrightarrow$ \'ev\'enement de conjonction~;
+  \item M3 : impl\'ementer l'UKF (\texttt{filterpy}) sur les s\'eries de \CDM{} de M1~;
+  \item M5 : entra\^iner le LSTM seul sur les 70\,000 \CDM{} de M1 pour \'etablir la
+    baseline mono-modale, compar\'ee \`a Foster et au \og dernier \CDM{} \fg{}~;
+  \item T\'el\'echarger le dataset Kelvins depuis
+    \url{https://kelvins.esa.int/collision-avoidance-challenge/data/}~;
+  \item Configurer l'environnement Conda (PyTorch~2.x, Ultralytics, SB3, filterpy)~;
+  \item Examiner le d\'ep\^ot \texttt{yandexdataschool/satellite-collision-avoidance}
+    comme base possible pour l'environnement RL de M9.
+\end{enumerate}
+
+% ─── BIBLIOGRAPHIE ────────────────────────────────────────────────────────────
+\bibliographystyle{plainnat}
+\begin{thebibliography}{30}
+
+\bibitem{esa2025}
+ESA Space Debris Office (2025).
+\textit{ESA Space Environment Report 2025}.
+European Space Agency, ESOC, Darmstadt.
+
+\bibitem{leolabs2026}
+LeoLabs Inc.\ (2026).
+\textit{Radars : LeoLabs Persistent Orbital Intelligence}.
+\url{https://leolabs.space/radars/}
+
+\bibitem{tira2019}
+Fraunhofer FHR (2019).
+\textit{Space Debris under the Spotlight: High-Precision Orbit Determination with TIRA}.
+Fraunhofer Institute for High Frequency Physics and Radar Techniques, Wachtberg.
+
+\bibitem{kessler1978}
+Kessler, D.~J. et Cour-Palais, B.~G. (1978).
+Collision Frequency of Artificial Satellites: The Creation of a Debris Belt.
+\textit{Journal of Geophysical Research}, 83(A6), 2637--2646.
+DOI: 10.1029/JA083iA06p02637.
+
+\bibitem{uriot2022}
+Uriot, T., Izzo, D., Sim\~oes, L.~F., Abay, R., Einecke, N., Rebhan, S.,
+Martinez-Heras, J., Letizia, F., Siminski, J. \& Merz, K. (2022).
+Spacecraft collision avoidance challenge: Design and results of a machine
+learning competition.
+\textit{Astrodynamics}, 6(2), 121--140. DOI: 10.1007/s42064-021-0101-5.
+
+\bibitem{abay2020}
+Abay, R. (2020).
+Predicting Collision Risk from Historical CDMs using Machine Learning.
+\textit{Futurifai Blog}. \url{https://rasitabay.github.io}
+
+\bibitem{baydin2020}
+Pinto, F., Acciarini, G., Metz, S., Boufelja, S., Kaczmarek, S., Merz, K.,
+Martinez-Heras, J.~A., Letizia, F., Bridges, C. \& Baydin, A.~G. (2020).
+Towards Automated Satellite Conjunction Management with Bayesian Deep Learning.
+\textit{arXiv preprint} 2012.12450.
+
+\bibitem{yang2023}
+Yang, Y. et al.\ (2023).
+Square-Root Higher-Order Unscented Estimators for Robust Orbit Determination.
+\textit{arXiv preprint} 2311.10452.
+
+\bibitem{foster1992}
+Foster, J.~L. \& Estes, H.~S. (1992).
+A Parametric Analysis of Orbital Debris Collision Probability and Maneuver Rate
+for Space Vehicles.
+\textit{NASA Technical Memorandum} 104495.
+
+\bibitem{chan2008}
+Chan, F.~K. (2008).
+\textit{Spacecraft Collision Probability}.
+Aerospace Press / AIAA, El Segundo, CA. ISBN 978-1-884989-20-4.
+
+\bibitem{serra2015}
+Serra, R., Arzelier, D., Joldes, M., Lasserre, J.~B., Rondepierre, A. \&
+Salvy, B. (2015).
+Fast and Accurate Computation of Orbital Collision Probability.
+HAL Science. \url{https://hal.science/hal-01132149v1/document}
+
+\bibitem{park2022}
+Park, T.~H. et al.\ (2022).
+SPEED+: Next-Generation Dataset for Spacecraft Pose Estimation across Domain Gap.
+\textit{IEEE Aerospace Conference}, Big Sky, MT.
+
+\bibitem{massimi2024}
+Massimi, V. et al.\ (2024).
+Deep Learning-based Space Debris Detection for Space Situational Awareness.
+\textit{IET Radar, Sonar \& Navigation}. DOI: 10.1049/rsn2.12547.
+
+\bibitem{yolodynamic2024}
+Authors collective (2024).
+YOLO-Dynamic: A Detection Algorithm for Spaceborne Dynamic Objects.
+\textit{Sensors} (MDPI), 24(23):7684.
+
+\bibitem{bandyopadhyay2026}
+Bandyopadhyay, A. \& Waxenegger-Wilfing, G. (2026).
+Optimizing Mission Planning for Multi-Debris Rendezvous Using Reinforcement Learning.
+\textit{arXiv preprint} 2602.05075.
+
+\bibitem{kazemi2024}
+Kazemi, L. et al.\ (2024).
+ColAvGym: An Orbital Collision Avoidance Gym Environment.
+\textit{AIAA SciTech Forum}.
+
+\bibitem{schulman2017}
+Schulman, J. et al.\ (2017).
+Proximal Policy Optimization Algorithms.
+\textit{arXiv preprint} 1707.06347.
+
+\bibitem{lin2017}
+Lin, T.-Y. et al.\ (2017).
+Focal Loss for Dense Object Detection.
+\textit{IEEE ICCV 2017}, Venice. DOI: 10.1109/ICCV.2017.324.
+
+\bibitem{dosovitskiy2021}
+Dosovitskiy, A. et al.\ (2021).
+An Image is Worth 16$\times$16 Words: Transformers for Image Recognition at Scale.
+\textit{ICLR 2021}, Vienna.
+
+\bibitem{julier1997}
+Julier, S.~J. \& Uhlmann, J.~K. (1997).
+A New Extension of the Kalman Filter to Nonlinear Systems.
+\textit{Proceedings SPIE AeroSense Symposium}, Orlando.
+
+\bibitem{wilson2022}
+Wilson, C. (2022).
+18~SDS Small Satellite Support.
+\textit{36th Annual Small Satellite Conference}, SSC22-XI-03, Logan, UT.
+
+\bibitem{gmat2026}
+NASA Goddard Space Flight Center (2026).
+\textit{General Mission Analysis Tool (GMAT) : User Guide R2026a}.
+\url{https://software.nasa.gov/software/GSC-17177-1}
+
+\bibitem{starlink2025}
+SpaceX Inc.\ (2025).
+\textit{Starlink Constellation Status Report : Dec 2024 -- May 2025}.
+FCC Filing IBFS File No.\ SAT-MOD-20241202-00099.
+
+\bibitem{pardini2017}
+Pardini, C. \& Anselmo, L. (2017).
+Revisiting the Collision Risk with Cataloged Objects for the Iridium and
+COSMO-SkyMed Satellite Constellations.
+\textit{Acta Astronautica}, 134, 23--32.
+
+\bibitem{tobin2017}
+Tobin, J. et al.\ (2017).
+Domain Randomization for Transferring Deep Neural Networks from Simulation to the
+Real World.
+\textit{IEEE/RSJ IROS 2017}, Vancouver.
+
+\bibitem{hou2024}
+Hou, X. et al.\ (2024).
+Autonomous Spacecraft Collision Avoidance with a Variable Number of Space Debris
+Based on Safe Reinforcement Learning.
+\textit{Aerospace Science and Technology}. DOI: 10.1016/j.ast.2024.109200.
+
+\bibitem{orbitzoo2025}
+Authors collective (2025).
+OrbitZoo: Real Orbital Systems Challenges for Reinforcement Learning.
+\textit{arXiv preprint} 2504.04160.
+
+\bibitem{ncstp2025}
+Authors collective (2025).
+A Large-Scale Synthetic Benchmark Dataset for Non-Cooperative Space Target
+Perception.
+\textit{Nature Scientific Data}.
+DOI: 10.1038/s41597-025-06056-8.
+
+\bibitem{resursP1wiki}
+Wikip\'edia (2024). Resurs-P No.1.
+\url{https://en.wikipedia.org/wiki/Resurs-P_No.1}
+
+\bibitem{longmarch6a2024}
+SpaceNews (2024). Chinese Rocket Stage Breaks Up into Cloud of More Than 700
+Pieces of Space Debris.
+\url{https://spacenews.com/chinese-rocket-stage-breaks-up-into-cloud-of-more-than-700-pieces-of-space-debris/}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,8 +1,8 @@
-# SORA, module 3 : filtrage de Kalman des mesures radar
+# ASAMAAN, module 3 : filtrage de Kalman des mesures radar
 
 Ce module estime l'**état orbital** de chaque objet (position et vitesse en 3D, soit 6 grandeurs) et son **incertitude** (matrice de covariance 6 × 6), à partir de mesures radar bruitées. Il utilise un filtre de Kalman non parfumé (UKF, bibliothèque `filterpy`).
 
-Sa sortie respecte le contrat `OrbitalState` de l'API SORA (`backend/models.py`). Elle sert ensuite :
+Sa sortie respecte le contrat `OrbitalState` de l'API ASAMAAN (`backend/models.py`). Elle sert ensuite :
 - au module 6, qui fusionne radar et optique ;
 - au calcul des probabilités de collision de référence qui étiquettent l'apprentissage du module 7.
 

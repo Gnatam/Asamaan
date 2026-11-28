@@ -1,0 +1,10 @@
+orekit-jpype==12.2.1.2
+orekitdata @ git+https://gitlab.orekit.org/orekit/orekit-data.git
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+tqdm
+openpyxl
+jupyter

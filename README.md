@@ -1,18 +1,84 @@
-# ASAMAAN — Mission Control (React + TypeScript + FastAPI + WebSocket)
+# ASAMAAN
 
-*La clairvoyance au service de l’orbite.* « Asamaan » signifie « ciel » en wolof (projet anciennement nommé SORA).
+*La clairvoyance au service de l’orbite.* « Asamaan » signifie « ciel » en wolof.
+
+Fusion radar et optique par apprentissage automatique pour l'évitement autonome de collisions en orbite basse (LEO).
+
+Projet de l'École Polytechnique de Thiès, Département Génie Informatique et Télécommunications.
+
+Auteurs : Mouhamadoul Moustapha DIAGNE, Gnatam GAYE.
+
+## Chaîne de traitement
+
+| Module | Rôle | État |
+| --- | --- | --- |
+| M1 | Génération de CDM synthétiques (Orekit) | Fait, voir `modules/m1_cdm_orekit/` |
+| M2 | Rendu d'images de satellites (Blender) | Fait pour un modèle de satellite, voir `modules/m2_images_blender/` |
+| M3 | Filtre de Kalman (UKF) | Fait, voir `modules/m3_kalman/` |
+| M4 | Détection (YOLOv8n) | Entraîné sur 500 images, voir `modules/m4_detection_yolov8/` |
+| M5 | Prédiction de trajectoire (LSTM) | À faire |
+| M6 | Extraction visuelle (ResNet-50) | À faire |
+| M7 | Fusion par attention croisée | À faire |
+| M8 | Tête MLP avec Focal Loss | À faire |
+| M9 | Décision par PPO | À faire |
+| M10 | Visualisation UE5.4, Cesium, OpenXR (Meta Quest 3) | À faire |
+| M11 | Pont WebSocket | À faire |
+
+## Contenu du dépôt
+
+- `modules/` : un dossier par module scientifique ; l'index et l'état de chacun sont dans `modules/README.md`.
+- `backend/` et `frontend/` : l'application web de supervision (données fictives).
+- `docs/pdf/` : documents du projet (concepts théoriques, modélisation UML, explication du module 1, dimensionnement des ressources).
+- `docs/latex/` : sources LaTeX de ces documents.
+
+> **Révision de novembre 2026.** Les sources `concepts_theoriques.tex` et
+> `rapport_fusion_radar_optique.tex` (v1.1) ont été corrigées et harmonisées.
+> Le 28 novembre 2026, `module1_explication.tex` a été mis à jour pour suivre le
+> notebook (wrapper `orekit-jpype`, conjonction planifiée, détection affinée,
+> export Excel et export vers le module 3). Dans les cinq sources, l'ancien nom
+> du projet a été remplacé par Asamaan et les tirets cadratins ont été retirés.
+> Les PDF de `docs/pdf/` datent d'avant ces révisions et doivent être recompilés
+> (deux passes `pdflatex`, ou Overleaf).
+
+## Valeurs de référence du projet
+
+Ces valeurs sont communes à tous les documents ; toute modification doit être
+répercutée partout.
+
+| Sujet | Valeur retenue |
+| --- | --- |
+| LEO | 160 à 2 000 km |
+| Scénarios M1 | SSO 700 km, inclinaison 98,6°, 10 000 événements × 7 CDM |
+| Bruit RTN | σr = 100 m, σt = 500 m, σn = 200 m |
+| Pc analytique (baseline) | Foster, r_HB = 10 m ; Chan en alternative rapide |
+| Branche radar | LSTM 2 × 64, 12 features par CDM, T = 7 (jusqu'à 14) |
+| Branche optique | YOLOv8n puis ResNet-50, carte 7 × 7 → 49 vecteurs de dimension 128 |
+| Fusion | Attention croisée bidirectionnelle sur séquences, 4 têtes |
+| Seuils de Pc | 10⁻⁵ surveillance, 10⁻⁴ validation opérateur, 10⁻³ automatique |
+| Agent RL | PPO, état 9D, Δv RTN borné à ±5 cm/s, poids de récompense positifs |
+| Pont Python ↔ UE5 | WebSocket JSON, un message toutes les 500 ms |
+
+## Datasets prévus
+
+SPEED+, SPEED-UE-Cube, NCSTP, Kelvins CDM, SpaceTrack-TimeSeries, VCM. Les données ne sont pas versionnées dans ce dépôt (voir `.gitignore`).
+
+## Lancer les modules
+
+Chaque module a son mode d'emploi dans son dossier : voir `modules/README.md`.
+
+## Application web : Mission Control (React + TypeScript + FastAPI + WebSocket)
 
 **Prototype full-stack d’ASAMAAN.** Centre de mission spatial avec authentification par rôle, globe orbital 3D, frise des approches, plan de rencontre, circuit de décision des manœuvres et journal d'audit.
 
 > **Important :** télémétrie, probabilités de collision, covariances, sorties de modèles et manœuvres sont **fictives**. Kalman, Orekit, YOLOv8, Cross-Attention, PPO et Unreal Engine ne sont **pas encore raccordés**. Aucune action ne commande un satellite réel.
 
-## Prérequis
+### Prérequis
 
 - Node.js 20+, npm ; Python 3.11+ ; VS Code recommandé.
 
-## Démarrage sous Windows (PowerShell)
+### Démarrage sous Windows (PowerShell)
 
-**Terminal 1 — Backend FastAPI**
+**Terminal 1 : Backend FastAPI**
 
 ```powershell
 python -m venv .venv
@@ -21,9 +87,10 @@ pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-**Terminal 2 — Front-End React**
+**Terminal 2 : Front-End React** (dossier `frontend/`)
 
 ```powershell
+cd frontend
 npm install
 npm run dev
 ```
@@ -32,7 +99,7 @@ Ouvrir **http://localhost:5173**. Documentation API : **http://127.0.0.1:8000/do
 
 Sans backend lancé, le front bascule automatiquement en **scénario local** : mêmes règles métier, données conservées dans le navigateur (bouton de réinitialisation dans Administration).
 
-## Parcours d'accès
+### Parcours d'accès
 
 - **Accueil** (`/#/accueil`) : présentation du projet, boutons « Se connecter » et « Créer un compte ».
 - **Connexion** (`/#/login`) : e-mail et mot de passe, « Se souvenir de moi » (session conservée après fermeture du navigateur), comptes de démonstration en un clic.
@@ -40,7 +107,7 @@ Sans backend lancé, le front bascule automatiquement en **scénario local** : m
 
 Les comptes créés via l'API sont gardés en mémoire : ils disparaissent au redémarrage du backend. En scénario local, ils sont conservés dans le navigateur (mot de passe haché en SHA-256).
 
-## Comptes de démonstration
+### Comptes de démonstration
 
 Mot de passe commun : `asamaan-demo` (modifiable avec la variable `ASAMAAN_DEMO_PASSWORD`).
 
@@ -52,7 +119,7 @@ Mot de passe commun : `asamaan-demo` (modifiable avec la variable `ASAMAAN_DEMO_
 | Directeur de mission | directeur@asamaan.space | **Approuve ou rejette** (motif obligatoire pour un rejet), rapports, audit |
 | Administrateur | admin@asamaan.space | Comptes, matrice des droits, état des modules M1–M10, audit |
 
-### Scénario de démonstration conseillé (jury)
+#### Scénario de démonstration conseillé (jury)
 
 1. **Analyste** : vue d'ensemble, puis « Transmettre » sur SAT-001 / DEB-042.
 2. **Ingénieur** : « Préparer une manœuvre », puis « Simuler la manœuvre », puis « Soumettre à la direction ».
@@ -60,10 +127,10 @@ Mot de passe commun : `asamaan-demo` (modifiable avec la variable `ASAMAAN_DEMO_
 4. **Opérateur** : « Exécuter ». La conjonction passe en « Traitée » et ses alertes sont closes.
 5. **Administrateur** ou **Directeur** : le journal d'audit retrace tout le circuit.
 
-## Architecture
+### Architecture
 
 ```text
-React + TypeScript (Vite)
+React + TypeScript (Vite), dans frontend/src/
   ├─ state/session.tsx   connexion, jeton, choix API / scénario local
   ├─ state/mission.tsx   chargement, actions métier, WebSocket + reconnexion, notifications
   ├─ lib/backend.ts      contrat MissionBackend : HttpBackend (FastAPI) | LocalBackend (navigateur)
@@ -97,7 +164,7 @@ Circuit d'une manœuvre : `simulated → submitted → approved | rejected → e
 
 Événements WebSocket : `connection.ready`, `simulation.tick` (5 s), `alert.updated`, `conjunction.updated`, `maneuver.evaluated`, `maneuver.updated`.
 
-## Contrats pour les modules scientifiques
+### Contrats pour les modules scientifiques
 
 Le modèle `OrbitalState` (`backend/models.py`) :
 
@@ -108,7 +175,7 @@ Le modèle `OrbitalState` (`backend/models.py`) :
 
 `SpaceObject` porte aussi `raan_deg` et `phase_deg`, utilisés par la vue 3D.
 
-### Étapes suivantes
+#### Étapes suivantes
 
 1. Remplacer `backend/demo_data.py` par les trajectoires Orekit du module 1.
 2. Brancher la sortie du module 3 (état + covariance + horodatage).
@@ -117,14 +184,14 @@ Le modèle `OrbitalState` (`backend/models.py`) :
 5. Remplacer **uniquement** `MissionService.simulate()` par PPO / ColAvGym / Orekit (module 8).
 6. Connecter Unreal Engine / OpenXR au flux `/ws/events` (modules 9 et 10).
 
-## Vérification
+### Vérification
 
 ```bash
-npm run build
+npm --prefix frontend run build
 python -m pytest backend/tests -q
 ```
 
-## Sécurité et déploiement
+### Sécurité et déploiement
 
 - Définir `ASAMAAN_SECRET` (sinon un secret aléatoire est généré à chaque démarrage et les sessions sont invalidées).
 - Les comptes sont en mémoire : pour un vrai déploiement, prévoir une base de données ou un fournisseur d'identité (OIDC), HTTPS/WSS et un CORS restreint.

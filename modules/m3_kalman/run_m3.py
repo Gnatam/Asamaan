@@ -1,4 +1,4 @@
-"""SORA, module 3 : chaîne complète vérité -> mesures radar -> UKF -> validation -> export.
+"""ASAMAAN, module 3 : chaîne complète vérité -> mesures radar -> UKF -> validation -> export.
 
 Exemples :
     python run_m3.py                                  # SAT-001, 12 h
@@ -15,13 +15,13 @@ import time
 
 import numpy as np
 
-from sora_kalman.dynamics import density
-from sora_kalman.export import orbital_states, write_json
-from sora_kalman.filter import initial_guess, run_ukf
-from sora_kalman.metrics import convergence_index, summarize
-from sora_kalman.plots import plot_nees, plot_raw_vs_filtered, plot_rsw
-from sora_kalman.radar import DEFAULT_STATIONS
-from sora_kalman.simulate import OBJECTS, generate_truth, load_truth_csv, save_truth_csv, simulate_measurements
+from asamaan_kalman.dynamics import density
+from asamaan_kalman.export import orbital_states, write_json
+from asamaan_kalman.filter import initial_guess, run_ukf
+from asamaan_kalman.metrics import convergence_index, summarize
+from asamaan_kalman.plots import plot_nees, plot_raw_vs_filtered, plot_rsw
+from asamaan_kalman.radar import DEFAULT_STATIONS
+from asamaan_kalman.simulate import OBJECTS, generate_truth, load_truth_csv, save_truth_csv, simulate_measurements
 
 
 def default_q(object_id: str) -> float:
@@ -66,7 +66,7 @@ def run_one(object_id: str, args, truth=None) -> dict:
 
 
 def main():
-    p = argparse.ArgumentParser(description="SORA module 3 : filtre de Kalman (UKF) sur mesures radar simulées")
+    p = argparse.ArgumentParser(description="ASAMAAN module 3 : filtre de Kalman (UKF) sur mesures radar simulées")
     p.add_argument("--object", default="SAT-001", choices=sorted(OBJECTS))
     p.add_argument("--all", action="store_true", help="traiter les 8 objets du scénario")
     p.add_argument("--hours", type=float, default=12.0)

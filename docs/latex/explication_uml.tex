@@ -1,0 +1,1420 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[top=2.4cm,bottom=2.4cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage[colorlinks=true,linkcolor=EPTBlue,urlcolor=EPTBlue]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{graphicx}
+\onehalfspacing
+
+% ─── COULEURS ─────────────────────────────────────────────────────────────────
+\definecolor{EPTBlue}{RGB}{0,51,102}
+\definecolor{EPTGold}{RGB}{204,153,0}
+\definecolor{BoxGreen}{RGB}{0,110,60}
+\definecolor{BoxOrange}{RGB}{170,80,0}
+\definecolor{BoxPurple}{RGB}{80,0,120}
+\definecolor{BoxRed}{RGB}{150,0,0}
+\definecolor{LightBlue}{RGB}{232,242,255}
+\definecolor{LightGreen}{RGB}{232,250,238}
+\definecolor{LightOrange}{RGB}{255,245,225}
+\definecolor{LightPurple}{RGB}{248,235,255}
+\definecolor{LightRed}{RGB}{255,235,235}
+\definecolor{LightYellow}{RGB}{255,252,220}
+\definecolor{ClassHdr}{RGB}{0,51,102}
+\definecolor{ClassBody}{RGB}{235,242,255}
+\definecolor{MethodBody}{RGB}{245,248,255}
+\definecolor{CodeBg}{RGB}{248,248,252}
+
+% ─── BOÎTES PÉDAGOGIQUES ──────────────────────────────────────────────────────
+\newtcolorbox{defbox}[1][Définition]{
+  colback=LightBlue, colframe=EPTBlue, breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=EPTBlue},
+  title=#1, left=4pt, right=4pt, top=6pt, bottom=6pt
+}
+\newtcolorbox{analogiebox}[1][Analogie]{
+  colback=LightGreen, colframe=BoxGreen, breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxGreen},
+  title=#1, left=4pt, right=4pt
+}
+\newtcolorbox{exemplebox}[1][Exemple concret]{
+  colback=LightOrange, colframe=BoxOrange, breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxOrange},
+  title=#1, left=4pt, right=4pt
+}
+\newtcolorbox{importantbox}[1][Point important]{
+  colback=LightRed, colframe=BoxRed, breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxRed},
+  title=#1, left=4pt, right=4pt
+}
+\newtcolorbox{notebox}[1][Note]{
+  colback=LightYellow, colframe=EPTGold, breakable,
+  fonttitle=\bfseries\small\color{black},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=EPTGold},
+  title=#1, left=4pt, right=4pt
+}
+\newtcolorbox{classbox}[1][Classe]{
+  colback=ClassBody, colframe=ClassHdr, breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=ClassHdr},
+  title=#1, left=4pt, right=4pt
+}
+
+% ─── LISTINGS ─────────────────────────────────────────────────────────────────
+\lstset{
+  backgroundcolor=\color{CodeBg},
+  basicstyle=\ttfamily\small,
+  breaklines=true, frame=single,
+  rulecolor=\color{gray!30},
+  numbers=left, numberstyle=\tiny\color{gray},
+  tabsize=2, showstringspaces=false,
+  keywordstyle=\color{EPTBlue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{BoxOrange}
+}
+
+% ─── EN-TÊTES ─────────────────────────────────────────────────────────────────
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{EPTBlue}\leftmark}
+\fancyhead[R]{\small\color{EPTBlue}Explication UML -- Projet GIT}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1.4}
+
+% ─── COMMANDES ────────────────────────────────────────────────────────────────
+\newcommand{\Pc}{\ensuremath{\hat{P}_c}}
+\newcommand{\dvec}[1]{\ensuremath{\mathbf{#1}}}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\begin{document}
+
+% ─── PAGE DE TITRE ────────────────────────────────────────────────────────────
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[EPTBlue](current page.north west)
+    rectangle([yshift=-5cm]current page.north east);
+  \fill[EPTGold]([yshift=-5cm]current page.north west)
+    rectangle([yshift=-5.35cm]current page.north east);
+  \fill[EPTBlue!8](current page.south west)
+    rectangle([yshift=3cm]current page.south east);
+\end{tikzpicture}
+\vspace*{0.6cm}
+{\color{white}\centering
+  {\Large\bfseries École Polytechnique de Thiès}\par\smallskip
+  {\large Département Génie Informatique et Télécommunications}\par
+}
+\vspace{3.0cm}
+\begin{center}
+\begin{tcolorbox}[colback=white,colframe=EPTBlue,width=0.95\linewidth,
+    arc=5pt,boxrule=1.5pt,shadow={4pt}{-4pt}{0pt}{black!20}]
+  \centering\vspace{0.5cm}
+  {\color{EPTBlue}\LARGE\bfseries
+    Explication Complète de la Modélisation UML\\[0.4em]}
+  {\color{EPTGold}\large\bfseries
+    Classes, Relations et Lecture du Diagramme\\[0.3em]}
+  {\color{gray}\normalsize
+    Du concept de base UML à l'architecture complète\\
+    du système COLAV -- Fusion Radar/Optique LEO\\
+    Accessible à tout lecteur sans prérequis UML
+  }
+  \vspace{0.6cm}
+\end{tcolorbox}
+\end{center}
+\vspace{1.2cm}
+\begin{center}
+\begin{tabular}{rl}
+  \color{EPTBlue}\bfseries Projet : &
+    Fusion Radar/Optique par IA -- Prévention collisions LEO \\[0.3em]
+  \color{EPTBlue}\bfseries Filière : &
+    Génie Informatique et Télécommunications (GIT) \\[0.3em]
+  \color{EPTBlue}\bfseries Niveau cible : &
+    Accessible sans prérequis UML \\[0.3em]
+  \color{EPTBlue}\bfseries Année : & 2025--2026 \\
+\end{tabular}
+\end{center}
+\vfill
+{\centering\color{EPTBlue!60}\small
+  \rule{0.45\linewidth}{0.4pt}\\[0.3em]
+  Document pédagogique, ÉPT, Thiès, Sénégal
+}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter*{Avant-propos : Comment lire ce document}
+\addcontentsline{toc}{chapter}{Avant-propos}
+\markboth{Avant-propos}{Avant-propos}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ce document explique \textbf{de zéro} la modélisation UML du projet de fusion
+radar/optique pour l'évitement de collisions satellitaires. Il ne suppose aucune
+connaissance préalable en UML.
+
+\medskip
+Vous trouverez tout au long du document des encadrés colorés avec les significations
+suivantes :
+
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+\textbf{Couleur} & \textbf{Type de contenu} \\
+\midrule
+\cellcolor{LightBlue} Bleu & Définition rigoureuse d'un concept \\
+\cellcolor{LightGreen} Vert & Analogie du quotidien pour comprendre intuitivement \\
+\cellcolor{LightOrange} Orange & Exemple concret tiré du projet \\
+\cellcolor{LightRed} Rouge & Point critique à ne pas manquer \\
+\cellcolor{LightYellow} Jaune & Remarque ou information complémentaire \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\part{Les fondements de l'UML}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\chapter{Qu'est-ce que l'UML ?}
+
+\section{Le problème que l'UML résout}
+
+Imaginez que vous devez construire une maison. Avant de poser la première brique,
+vous dessinez des plans : la vue de face, la vue de côté, le plan électrique, le plan
+de plomberie. Ces plans permettent à l'architecte, à l'électricien et au plombier de
+comprendre exactement ce qu'ils doivent faire, \textbf{sans ambiguïté}, même s'ils
+ne se parlent pas directement.
+
+En génie logiciel, le même problème se pose : comment expliquer à un développeur,
+un chef de projet ou un client \emph{ce que fait le logiciel} et \emph{comment il
+est structuré}, sans que chacun l'interprète différemment ?
+
+\begin{defbox}[Définition -- UML]
+\textbf{UML} (Unified Modeling Language, Langage de Modélisation Unifié) est un langage
+graphique standardisé (norme ISO/IEC 19501) utilisé pour \textbf{visualiser},
+\textbf{spécifier}, \textbf{construire} et \textbf{documenter} les systèmes logiciels.
+Il ne s'agit pas d'un langage de programmation : on ne l'exécute pas sur un ordinateur.
+C'est un \textbf{langage de communication} entre humains.
+\end{defbox}
+
+\begin{analogiebox}
+L'UML, c'est le plan d'architecte du logiciel. Tout comme le plan d'une maison montre
+les murs, les portes et les câbles sans être la maison elle-même, le diagramme UML
+montre la structure et le comportement du logiciel sans être le code lui-même.
+\end{analogiebox}
+
+\section{Les principaux types de diagrammes UML}
+
+UML propose 14 types de diagrammes regroupés en deux familles.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Famille} & \textbf{Diagramme} & \textbf{Question à laquelle il répond} \\
+\midrule
+\multirow{4}{*}{\textbf{Structure}} 
+  & Diagramme de classes & Comment le système est-il organisé ? \\
+  & Diagramme d'objets & Quels sont les états à un instant $t$ ? \\
+  & Diagramme de composants & Quels sont les modules logiciels ? \\
+  & Diagramme de déploiement & Sur quelles machines tourne le système ? \\
+\midrule
+\multirow{4}{*}{\textbf{Comportement}}
+  & Diagramme de cas d'utilisation & Qui fait quoi ? \\
+  & Diagramme de séquence & Dans quel ordre les messages s'échangent-ils ? \\
+  & Diagramme d'états & Comment un objet évolue-t-il ? \\
+  & Diagramme d'activités & Comment un processus se déroule-t-il ? \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+Dans ce projet, nous utilisons \textbf{deux diagrammes} :
+\begin{enumerate}
+  \item Le \textbf{diagramme des cas d'utilisation} (qui fait quoi)
+  \item Le \textbf{diagramme de classes} (comment le système est structuré)
+\end{enumerate}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Les concepts fondamentaux du diagramme de classes}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{La classe : le concept central}
+
+\begin{defbox}[Définition -- Classe]
+Une \textbf{classe} est un modèle (un \og moule \fg{}) qui décrit un ensemble
+d'objets partageant les mêmes caractéristiques et comportements. Elle regroupe :
+\begin{itemize}[noitemsep]
+  \item Des \textbf{attributs} : les données que possède chaque objet de cette classe
+  \item Des \textbf{méthodes} : les actions que peut réaliser chaque objet
+\end{itemize}
+En UML, une classe est représentée par un rectangle à 3 compartiments.
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+  % Classe exemple
+  \draw[EPTBlue, thick] (0,0) rectangle (6,-3.5);
+  \draw[EPTBlue, thick] (0,-0.8) -- (6,-0.8);
+  \draw[EPTBlue, thick] (0,-2.2) -- (6,-2.2);
+  \fill[EPTBlue] (0,0) rectangle (6,-0.8);
+  \node[white, font=\bfseries] at (3,-0.4) {NomDeLaClasse};
+  \node[EPTBlue, font=\small, anchor=west] at (0.2,-1.1)
+    {$+$ attribut1 : TypeDeDonnée};
+  \node[EPTBlue, font=\small, anchor=west] at (0.2,-1.6)
+    {$-$ attribut2 : TypeDeDonnée};
+  \node[EPTBlue, font=\small, anchor=west] at (0.2,-2.5)
+    {$+$ méthode1() : TypeRetour};
+  \node[EPTBlue, font=\small, anchor=west] at (0.2,-3.0)
+    {$-$ méthode2(param) : void};
+
+  % Annotations
+  \draw[BoxOrange, ->, thick] (6.2,-0.4) -- (8,-0.4)
+    node[right, BoxOrange, font=\small\bfseries] {Compartiment 1 : Nom};
+  \draw[BoxOrange, ->, thick] (6.2,-1.6) -- (8,-1.6)
+    node[right, BoxOrange, font=\small\bfseries] {Compartiment 2 : Attributs};
+  \draw[BoxOrange, ->, thick] (6.2,-2.8) -- (8,-2.8)
+    node[right, BoxOrange, font=\small\bfseries] {Compartiment 3 : Méthodes};
+\end{tikzpicture}
+\end{center}
+
+\begin{analogiebox}
+Une classe, c'est comme la fiche de description d'un modèle de voiture dans un catalogue.
+La fiche décrit la Peugeot 208 en général : couleur (attribut), kilométrage (attribut),
+démarrer() (méthode), freiner() (méthode). Chaque 208 réelle vendue est un
+\textbf{objet} (une instance) de cette classe.
+\end{analogiebox}
+
+\section{Les attributs}
+
+Un attribut est une \textbf{caractéristique} d'un objet. Il a trois composantes :
+
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+\rowcolor{EPTBlue!10}
+\textbf{Composante} & \textbf{Signification} & \textbf{Exemple} \\
+\midrule
+Visibilité & Qui peut accéder à cette donnée ? & \texttt{+}, \texttt{-}, \texttt{\#} \\
+Nom & L'identifiant de la donnée & \texttt{missDistance} \\
+Type & La nature de la donnée & \texttt{float}, \texttt{String}, \texttt{boolean} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Les symboles de visibilité}
+
+\begin{defbox}[Visibilité des attributs et méthodes]
+\begin{itemize}[noitemsep]
+  \item \texttt{+} \textbf{Public} : accessible par n'importe quelle autre classe.
+    C'est comme une fenêtre ouverte sur la rue : tout le monde peut voir dedans.
+  \item \texttt{-} \textbf{Privé} : accessible uniquement à l'intérieur de la classe
+    elle-même. C'est comme un coffre-fort personnel : personne d'autre n'y a accès.
+  \item \texttt{\#} \textbf{Protégé} : accessible par la classe et ses sous-classes
+    (via héritage). C'est comme un document de famille accessible aux enfants mais
+    pas aux étrangers.
+\end{itemize}
+\end{defbox}
+
+\begin{exemplebox}
+Dans la classe \texttt{FusionModel} du projet :
+\begin{itemize}[noitemsep]
+  \item \texttt{+ predict(cdm{,}image) : float} est \textbf{public} car tout le
+    système doit pouvoir demander au modèle de prédire $\hat{P}_c$.
+  \item \texttt{- weights : Tensor} serait \textbf{privé} car les poids internes
+    du réseau de neurones ne doivent être modifiés que par les méthodes
+    d'entraînement internes.
+\end{itemize}
+\end{exemplebox}
+
+\section{Les méthodes}
+
+Une méthode est une \textbf{action} que peut effectuer un objet. Sa signature indique :
+\begin{itemize}[noitemsep]
+  \item Son \textbf{nom} : ce qu'elle fait
+  \item Ses \textbf{paramètres} (entre parenthèses) : ce dont elle a besoin pour
+    travailler
+  \item Son \textbf{type de retour} (après le `:`) : ce qu'elle produit en résultat.
+    \texttt{void} signifie qu'elle ne retourne rien.
+\end{itemize}
+
+\begin{exemplebox}
+\texttt{+ detect(image : OpticalImage) : List<Detection>}
+
+Cette signature se lit : méthode publique nommée \texttt{detect}, qui prend une image
+optique en entrée, et retourne une liste d'objets détectés. C'est la signature de
+la méthode principale de \texttt{YOLOv8Detector}.
+\end{exemplebox}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Les relations entre classes}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Pourquoi des relations ?}
+
+Dans un système logiciel, les classes ne vivent pas en isolation. Une classe
+\og parle \fg{} à une autre, une classe \og contient \fg{} une autre, une classe
+\og hérite \fg{} d'une autre. Ces liens entre classes s'appellent des
+\textbf{relations} et sont représentés par des lignes avec des symboles spéciaux.
+
+Il existe \textbf{5 types de relations} en UML. Chacun exprime un lien différent.
+
+\section{L'association : le lien de base}
+
+\begin{defbox}[Association]
+Une \textbf{association} indique que deux classes sont \textbf{liées fonctionnellement} :
+l'une utilise l'autre ou interagit avec elle. Elle est représentée par une simple
+\textbf{ligne continue}.
+
+La \textbf{multiplicité} aux extrémités précise combien d'objets peuvent participer
+à la relation :
+\begin{itemize}[noitemsep]
+  \item \texttt{1} : exactement un
+  \item \texttt{*} : zéro ou plusieurs (illimité)
+  \item \texttt{1..*} : un ou plusieurs (au moins un)
+  \item \texttt{0..1} : zéro ou un (optionnel)
+\end{itemize}
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[EPTBlue,thick] (0,0) rectangle (3,-1.5);
+  \fill[EPTBlue] (0,0) rectangle (3,-0.5);
+  \node[white,font=\small\bfseries] at (1.5,-0.25) {Satellite};
+  \node[EPTBlue,font=\small] at (1.5,-1.0) {\texttt{+ nom : String}};
+
+  \draw[EPTBlue,thick] (7,0) rectangle (10,-1.5);
+  \fill[EPTBlue] (7,0) rectangle (10,-0.5);
+  \node[white,font=\small\bfseries] at (8.5,-0.25) {CDM};
+  \node[EPTBlue,font=\small] at (8.5,-1.0) {\texttt{+ Pc : float}};
+
+  \draw[thick,EPTBlue!70] (3,-0.75) -- (7,-0.75);
+  \node[font=\small,EPTBlue] at (3.3,-0.55) {1};
+  \node[font=\small,EPTBlue] at (6.7,-0.55) {*};
+  \node[font=\small,EPTBlue!80] at (5,-0.5) {reçoit};
+\end{tikzpicture}
+\end{center}
+
+\begin{analogiebox}
+Un professeur \textbf{enseigne} à des étudiants. La ligne entre les classes
+\texttt{Professeur} et \texttt{Étudiant} modélise ce lien. La multiplicité
+\texttt{1..*} côté étudiant signifie qu'un professeur enseigne à au moins un
+étudiant. La multiplicité \texttt{1..*} côté professeur signifie qu'un étudiant
+a au moins un professeur.
+\end{analogiebox}
+
+\section{La dépendance : le lien d'utilisation ponctuelle}
+
+\begin{defbox}[Dépendance]
+Une \textbf{dépendance} indique qu'une classe \textbf{utilise temporairement}
+une autre classe, par exemple, en la recevant en paramètre d'une méthode ou
+en créant un objet de ce type localement. Elle est représentée par une
+\textbf{flèche pointillée}.
+
+Si la classe cible change, la classe source devra peut-être s'adapter.
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[EPTBlue,thick] (0,0) rectangle (3.5,-1.5);
+  \fill[EPTBlue] (0,0) rectangle (3.5,-0.5);
+  \node[white,font=\small\bfseries] at (1.75,-0.25) {YOLOv8Detector};
+
+  \draw[EPTBlue,thick] (7,0) rectangle (10,-1.5);
+  \fill[EPTBlue] (7,0) rectangle (10,-0.5);
+  \node[white,font=\small\bfseries] at (8.5,-0.25) {OpticalImage};
+
+  \draw[->,dashed,thick,EPTBlue!70] (3.5,-0.75) -- (7,-0.75);
+  \node[font=\small,EPTBlue!80] at (5.3,-0.5) {«use»};
+\end{tikzpicture}
+\end{center}
+
+\begin{exemplebox}
+\texttt{YOLOv8Detector} \textbf{dépend} de \texttt{OpticalImage} car sa méthode
+\texttt{detect(image)} reçoit une image en paramètre. Le détecteur ne possède
+pas l'image : il l'utilise juste le temps de l'analyser.
+\end{exemplebox}
+
+\section{L'agrégation : le \og contient \fg{} faible}
+
+\begin{defbox}[Agrégation]
+L'\textbf{agrégation} exprime une relation de type \og tout / parties \fg{} où
+les parties \textbf{peuvent exister indépendamment} du tout. Représentée par un
+\textbf{losange vide} du côté du \og tout \fg{}.
+
+Si le \og tout \fg{} est détruit, les \og parties \fg{} survivent.
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[EPTBlue,thick] (0,0) rectangle (3,-1.5);
+  \fill[EPTBlue] (0,0) rectangle (3,-0.5);
+  \node[white,font=\small\bfseries] at (1.5,-0.25) {CDMSeries};
+
+  \draw[EPTBlue,thick] (7,0) rectangle (10,-1.5);
+  \fill[EPTBlue] (7,0) rectangle (10,-0.5);
+  \node[white,font=\small\bfseries] at (8.5,-0.25) {CDM};
+
+  \draw[thick,EPTBlue!70]
+    (3,-0.75) -- node[above,font=\small]{1 \hspace{2.8cm} 1..*} (7,-0.75);
+  \draw[thick,EPTBlue] (3,-0.75) -- +(-0.3,0.15) -- +(-0.6,0) -- +(-0.3,-0.15)
+    -- cycle;
+\end{tikzpicture}
+\end{center}
+
+\begin{analogiebox}
+Une \textbf{bibliothèque} agrège des \textbf{livres}. Si la bibliothèque ferme,
+les livres ne disparaissent pas : ils peuvent être transférés ailleurs.
+Le losange vide est du côté de la bibliothèque (le \og tout \fg{}).
+\end{analogiebox}
+
+\begin{exemplebox}
+\texttt{CDMSeries} agrège des \texttt{ConjunctionDataMessage} avec la multiplicité
+\texttt{1..*} (au moins un CDM par série). Un CDM individuel pourrait théoriquement
+exister sans appartenir à une série (par exemple, un CDM reçu en dehors de tout
+suivi de conjonction).
+\end{exemplebox}
+
+\section{La composition : le \og contient \fg{} fort}
+
+\begin{defbox}[Composition]
+La \textbf{composition} est une agrégation \textbf{forte} : les parties
+\textbf{ne peuvent pas exister sans le tout}. Si le tout est détruit, les parties
+sont automatiquement détruites aussi. Représentée par un \textbf{losange plein noir}
+du côté du \og tout \fg{}.
+
+C'est une relation de \textbf{propriété exclusive}.
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[EPTBlue,thick] (0,0) rectangle (3.2,-1.5);
+  \fill[EPTBlue] (0,0) rectangle (3.2,-0.5);
+  \node[white,font=\small\bfseries] at (1.6,-0.25) {FusionModel};
+
+  \draw[EPTBlue,thick] (7,0) rectangle (10.2,-1.5);
+  \fill[EPTBlue] (7,0) rectangle (10.2,-0.5);
+  \node[white,font=\small\bfseries] at (8.6,-0.25) {LSTMEncoder};
+
+  \draw[thick,EPTBlue!70]
+    (3.2,-0.75) -- node[above,font=\small]{1 \hspace{2.8cm} 1} (7,-0.75);
+  \fill[EPTBlue] (3.2,-0.75) -- +(0.35,0.18) -- +(0.7,0) -- +(0.35,-0.18) -- cycle;
+\end{tikzpicture}
+\end{center}
+
+\begin{analogiebox}
+Un \textbf{cœur} est composé d'un \textbf{être vivant}. Si l'être vivant meurt,
+le cœur cesse de fonctionner. On ne peut pas avoir un cœur \og de nulle part \fg{} :
+il appartient intrinsèquement à un organisme.
+\end{analogiebox}
+
+\begin{exemplebox}
+\texttt{FusionModel} \textbf{compose} \texttt{LSTMEncoder}, \texttt{CNNEncoder}
+et \texttt{CrossAttentionModule}. Ces trois sous-modules sont créés lorsque
+\texttt{FusionModel} est instancié, et supprimés lorsqu'il est détruit. On
+ne peut pas utiliser un \texttt{LSTMEncoder} indépendamment du \texttt{FusionModel}
+qui lui donne son sens et ses paramètres d'entraînement.
+\end{exemplebox}
+
+\begin{importantbox}[Composition vs Agrégation -- Comment choisir ?]
+Posez-vous la question : \og Si je supprime le \textbf{tout}, les parties
+ont-elles encore du sens ? \fg{}
+\begin{itemize}[noitemsep]
+  \item \textbf{Oui} $\to$ Agrégation (losange vide) : les parties survivent.
+  \item \textbf{Non} $\to$ Composition (losange plein) : les parties disparaissent.
+\end{itemize}
+Un CDM peut exister sans \texttt{CDMSeries} $\to$ agrégation.\\
+Un \texttt{LSTMEncoder} sans \texttt{FusionModel} $\to$ inutile $\to$ composition.
+\end{importantbox}
+
+\section{L'héritage : la relation \og est un \fg{}}
+
+\begin{defbox}[Héritage (Généralisation)]
+L'\textbf{héritage} (ou généralisation) exprime qu'une classe
+\textbf{est un type spécialisé} d'une autre classe. La sous-classe hérite de
+tous les attributs et méthodes de la super-classe et peut en ajouter d'autres.
+Représenté par une \textbf{flèche triangulaire vide} pointant vers la super-classe.
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[EPTBlue,thick] (3,0) rectangle (7,-1.5);
+  \fill[EPTBlue] (3,0) rectangle (7,-0.5);
+  \node[white,font=\small\bfseries] at (5,-0.25) {«interface» IEncoder};
+  \node[EPTBlue,font=\small] at (5,-1.0) {\texttt{+ encode() : Tensor}};
+
+  \draw[EPTBlue,thick] (0,-3) rectangle (3.5,-4.5);
+  \fill[EPTBlue] (0,-3) rectangle (3.5,-3.5);
+  \node[white,font=\small\bfseries] at (1.75,-3.25) {LSTMEncoder};
+
+  \draw[EPTBlue,thick] (6.5,-3) rectangle (10,-4.5);
+  \fill[EPTBlue] (6.5,-3) rectangle (10,-3.5);
+  \node[white,font=\small\bfseries] at (8.25,-3.25) {CNNEncoder};
+
+  % Flèches d'héritage
+  \draw[-{Triangle[open,length=8pt,width=7pt]},thick,EPTBlue]
+    (1.75,-3) -- (1.75,-1.8) -- (5,-1.8) -- (5,-1.5);
+  \draw[-{Triangle[open,length=8pt,width=7pt]},thick,EPTBlue]
+    (8.25,-3) -- (8.25,-1.8) -- (5,-1.8);
+\end{tikzpicture}
+\end{center}
+
+\begin{analogiebox}
+Un \textbf{chien} est un \textbf{animal}. Un \textbf{chat} est aussi un
+\textbf{animal}. Chien et Chat héritent tous deux d'Animal (ils ont tous les deux
+\texttt{nom}, \texttt{age}, \texttt{respirer()}), mais Chien ajoute
+\texttt{aboyer()} et Chat ajoute \texttt{miauler()}.
+\end{analogiebox}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\part{Les classes du projet expliquées couche par couche}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\chapter{Couche 1 : Données orbitales}
+
+\begin{notebox}[Rôle de cette couche]
+Cette couche modélise les \textbf{objets du monde physique réel} : les positions
+de satellites, les formats standards de l'industrie spatiale, et les données de
+conjonction. Elle ne contient aucune intelligence artificielle. C'est le socle
+sur lequel tout le reste s'appuie. Si cette couche est mal conçue, toutes les
+couches supérieures fonctionneront sur des données fausses.
+\end{notebox}
+
+\section{Classe OrbitalState : L'état physique d'un satellite}
+
+\begin{classbox}[OrbitalState]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (7,-1.7);
+  \fill[ClassHdr] (0,0) rectangle (7,-0.55);
+  \node[white,font=\bfseries] at (3.5,-0.28) {OrbitalState};
+
+  \draw[ClassHdr,thick] (0,-1.7) rectangle (7,-3.4);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.0)
+    {\texttt{+ position : Vector3D}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.5)
+    {\texttt{+ velocity : Vector3D}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.0)
+    {\texttt{+ epoch : AbsoluteDate}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.5)
+    {\texttt{+ frame : ReferenceFrame}};
+
+  \draw[ClassHdr,thick] (0,-3.4) rectangle (7,-5.0);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.8)
+    {\texttt{+ toRTN() : Vector3D[]}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.3)
+    {\texttt{+ propagate(dt : float) : OrbitalState}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\subsection{Explication des attributs}
+
+\textbf{\texttt{position : Vector3D}} : C'est l'endroit exact où se trouve le
+satellite dans l'espace, exprimé en mètres selon trois axes cartésiens $(x, y, z)$
+dans le repère ECI (Earth-Centered Inertial, centré sur la Terre, axes fixes
+par rapport aux étoiles lointaines). Ce n'est pas une latitude/longitude : c'est
+un vecteur en 3D dans l'espace absolu. Pour un satellite à 700 km d'altitude,
+la norme de ce vecteur est $\approx 7\,071\,000$ m (rayon terrestre + altitude).
+
+\textbf{\texttt{velocity : Vector3D}} : La vitesse instantanée du satellite,
+en m/s, selon les mêmes trois axes. Pour une orbite circulaire à 700 km, la norme
+est $\approx 7\,504$ m/s. C'est environ 22 fois la vitesse du son.
+
+\textbf{\texttt{epoch : AbsoluteDate}} : La date et l'heure précises auxquelles
+cet état est valide, au centième de seconde. \textbf{Critique} : en mécanique
+orbitale, un état sans sa date est inutile car le satellite se déplace de 7,5 km
+par seconde.
+
+\textbf{\texttt{frame : ReferenceFrame}} : Précise dans quel repère de référence
+sont exprimés position et vitesse (ECI, ECEF, RTN...). Changer de repère sans
+le noter est une source classique d'erreurs catastrophiques.
+
+\subsection{Explication des méthodes}
+
+\textbf{\texttt{toRTN()}} : Convertit le vecteur d'état du repère ECI (axes fixes
+dans l'espace) vers le repère RTN (Radial-Tangentiel-Normal, centré sur le satellite,
+tournant avec lui). La direction Radiale pointe vers le zénith, la Tangentielle dans
+le sens du mouvement, la Normale perpendiculairement au plan orbital. Les matrices
+de covariance des CDM sont exprimées en RTN.
+
+\textbf{\texttt{propagate(dt)}} : Calcule où sera le satellite $dt$ secondes plus
+tard, en appliquant les lois de la mécanique orbitale. Retourne un nouvel
+\texttt{OrbitalState}. C'est l'étape de prédiction du filtre de Kalman.
+
+\section{Classe ConjunctionDataMessage : Le \og bulletin d'alerte \fg{}}
+
+\begin{classbox}[ConjunctionDataMessage -- La classe la plus centrale du projet]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (8.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (8.5,-0.55);
+  \node[white,font=\bfseries] at (4.25,-0.28) {ConjunctionDataMessage (CDM)};
+
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (8.5,-4.2);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ objectId1 : String}  \quad \small\textit{-- NORAD ID du satellite}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ objectId2 : String}  \quad \small\textit{-- NORAD ID du débris}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ tca : AbsoluteDate}  \quad \small\textit{-- instant du plus proche passage}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.45)
+    {\texttt{+ missDistance : float}  \quad \small\textit{-- distance minimale (mètres)}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.95)
+    {\texttt{+ relativeVelocity : float}  \quad \small\textit{-- vitesse relative (m/s)}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.45)
+    {\texttt{+ covarianceMatrix : Matrix6x6}  \quad \small\textit{-- ellipsoïde d'incertitude}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.95)
+    {\texttt{+ collisionProbability : float}  \quad \small\textit{-- Pc calculé analytiquement}};
+
+  \draw[ClassHdr,thick] (0,-4.2) rectangle (8.5,-5.5);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.6)
+    {\texttt{+ getFeatureVector() : float[]}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-5.1)
+    {\texttt{+ normalize() : float[]}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\subsection{Explication détaillée de chaque attribut}
+
+\textbf{\texttt{objectId1, objectId2 : String}} : Les numéros de catalogue NORAD
+des deux objets impliqués dans la conjonction. Par exemple, \texttt{25544} pour
+l'ISS, \texttt{46826} pour un Starlink. Ils permettent d'identifier de quels objets
+il s'agit et de récupérer leurs historiques.
+
+\textbf{\texttt{tca : AbsoluteDate}} : Le \textit{Time of Closest Approach},
+l'instant précis prédit où les deux objets passeront à la distance minimale. Le CDM
+est émis jusqu'à 7 jours avant ce moment.
+
+\textbf{\texttt{missDistance : float}} : La distance en mètres qui séparera les
+deux objets au TCA, selon la trajectoire prédite. À 180 mètres, la situation est
+critique ; à 5\,000 mètres, elle est surveillée.
+
+\textbf{\texttt{relativeVelocity : float}} : La vitesse à laquelle les deux objets
+se déplacent l'un par rapport à l'autre, en m/s. Typiquement 10\,000 à 15\,000 m/s
+pour des orbites croisées. Elle détermine l'énergie cinétique d'un impact potentiel.
+
+\textbf{\texttt{covarianceMatrix : Matrix6x6}} : Une matrice $6\times 6$ qui
+représente l'\textbf{ellipsoïde d'incertitude} de la position et de la vitesse de
+l'objet. Sa diagonale contient les variances : $P_{11} = \sigma_x^2$ (incertitude
+en $x$), $P_{22} = \sigma_y^2$, etc. Sans cette matrice, on ne peut pas calculer
+$P_c$ rigoureusement car on ignore \og à quel point on se trompe \fg{} sur la position.
+
+\textbf{\texttt{collisionProbability : float}} : La probabilité de collision $P_c$
+calculée analytiquement (méthode Foster ou Chan) à partir de la miss distance et
+des covariances. C'est un nombre entre 0 et 1 (ou $10^{-12}$ et $10^{-1}$ en pratique).
+
+\subsection{Explication des méthodes}
+
+\textbf{\texttt{getFeatureVector()}} : Extrait les 14 valeurs numériques
+normalisées qui seront utilisées comme entrée du LSTM : miss distance en
+$\log_{10}$, $P_c$ en $\log_{10}$, les 3 composantes de covariance de chaque objet,
+la vitesse relative, et le temps avant TCA. Cette méthode fait le pont entre la
+donnée brute CDM et le format attendu par le réseau de neurones.
+
+\section{Classe CDMSeries : La série temporelle}
+
+\begin{classbox}[CDMSeries]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (6.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (6.5,-0.55);
+  \node[white,font=\bfseries] at (3.25,-0.28) {CDMSeries};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (6.5,-2.6);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ cdmList : List<CDM>}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ eventId : String}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ finalLabel : boolean}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.45)
+    {\texttt{+ timeToTCA : float}};
+  \draw[ClassHdr,thick] (0,-2.6) rectangle (6.5,-3.95);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.0)
+    {\texttt{+ addCDM(cdm) : void}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.5)
+    {\texttt{+ getSequence() : Tensor}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+Un événement de conjonction est suivi pendant 7 jours. Chaque jour, un nouveau CDM
+est émis avec la prédiction mise à jour. \texttt{CDMSeries} agrège ces CDM successifs
+en une \textbf{série temporelle}. C'est exactement ce que le LSTM va consommer :
+la \textbf{tendance} de la conjonction dans le temps.
+
+\textbf{\texttt{finalLabel : boolean}} : C'est le label de supervision pour
+l'entraînement : \texttt{true} si la conjonction a abouti à une collision dans
+la simulation, \texttt{false} sinon. C'est grâce à ce label que le modèle de
+fusion apprend à distinguer les conjonctions dangereuses des fausses alarmes.
+
+\textbf{\texttt{getSequence() : Tensor}} : Construit le tenseur PyTorch de
+forme $[T \times 14]$ (T CDM × 14 features chacun) prêt à être injecté dans
+le LSTM.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Couche 2 : Prétraitement}
+
+\begin{notebox}[Rôle de cette couche]
+Cette couche \textbf{transforme les données brutes en représentations exploitables}
+par les modules IA. Le bruit radar est filtré (UKF), les objets sont détectés dans
+les images (YOLOv8), et les features visuelles sont extraites. C'est la couche
+qui \og nettoie et prépare \fg{} la matière première avant transformation.
+\end{notebox}
+
+\section{Classe UKFOrbitalTracker : Le filtre intelligent}
+
+\begin{classbox}[UKFOrbitalTracker -- Filtre de Kalman Unscented]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (7.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (7.5,-0.55);
+  \node[white,font=\bfseries] at (3.75,-0.28) {UKFOrbitalTracker};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (7.5,-3.6);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ stateEstimate : Vector}
+    \quad\textit{\small-- état estimé $\hat{\mathbf{x}}$}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ covarianceP : Matrix}
+    \quad\textit{\small-- ellipsoïde d'incertitude $\mathbf{P}$}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ processNoiseQ : Matrix}
+    \quad\textit{\small-- incertitude du modèle dynamique}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.45)
+    {\texttt{+ measurementNoiseR : Matrix}
+    \quad\textit{\small-- incertitude des mesures radar}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.95)
+    {\texttt{+ sigmaPoints : Matrix}
+    \quad\textit{\small-- 13 points de calcul UKF}};
+  \draw[ClassHdr,thick] (0,-3.6) rectangle (7.5,-5.2);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.0)
+    {\texttt{+ predict(dt : float) : void}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.5)
+    {\texttt{+ update(meas : RadarMeasurement) : void}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-5.0)
+    {\texttt{+ getState() : (Vector, Matrix)}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\subsection{Pourquoi un filtre est-il nécessaire ?}
+
+Un radar au sol ne voit un satellite LEO que $\approx$4 à 8 fois par jour, pendant
+des fenêtres de 1 à 8 minutes. Entre ces observations, on ne sait pas exactement
+où est le satellite. Le filtre de Kalman Unscented (UKF) gère ce problème en :
+
+\begin{enumerate}
+  \item \textbf{Prédisant} l'état futur à partir du modèle physique (la trajectoire
+    orbitale) : \og Si le satellite était là à $t_0$, il devrait être là à $t_1$ \fg{}
+  \item \textbf{Corrigeant} cette prédiction lorsqu'une mesure radar arrive :
+    \og La mesure dit qu'il est légèrement décalé, donc je corrige \fg{}
+\end{enumerate}
+
+\subsection{Explication des attributs clés}
+
+\textbf{\texttt{covarianceP}} : Cette matrice $6\times 6$ est l'\textbf{indicateur
+d'incertitude} du filtre. Elle grandit pendant la prédiction (on s'éloigne de la
+dernière observation) et se réduit lors des mises à jour (une nouvelle mesure
+apporte de l'information). Sa diagonale donne les variances : $P_{11} = \sigma_x^2$,
+$P_{44} = \sigma_{\dot{x}}^2$, etc.
+
+\textbf{\texttt{processNoiseQ}} : Modélise ce que le filtre \textbf{ne sait pas
+modéliser} : la traînée atmosphérique variable avec l'activité solaire, les
+manœuvres non annoncées des satellites actifs. Si $Q$ est trop petit, le filtre
+est trop confiant et diverge ; trop grand, il devient trop réactif au bruit.
+
+\textbf{\texttt{sigmaPoints}} : L'UKF utilise $2n+1 = 13$ points sigma
+déterministes (pour $n=6$ dimensions d'état) propagés à travers le modèle
+dynamique non-linéaire \textbf{exact}, sans approximation linéaire.
+C'est son avantage sur l'EKF classique.
+
+\section{Classe YOLOv8Detector : Le détecteur d'objets}
+
+\begin{classbox}[YOLOv8Detector -- Détection d'objets dans les images spatiales]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (7,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (7,-0.55);
+  \node[white,font=\bfseries] at (3.5,-0.28) {YOLOv8Detector};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (7,-2.8);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ modelPath : String}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ confidenceThreshold : float}
+    \quad\textit{\small-- seuil = 0.5}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ imageSize : int}
+    \quad\textit{\small-- 512 px}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.45)
+    {\texttt{+ model : YOLO}
+    \quad\textit{\small-- modèle chargé en GPU}};
+  \draw[ClassHdr,thick] (0,-2.8) rectangle (7,-4.8);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.2)
+    {\texttt{+ detect(image) : List<Detection>}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.7)
+    {\texttt{+ extractFeatures(image) : Tensor[128]}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.2)
+    {\texttt{+ loadModel(path : String) : void}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\subsection{Rôle dans le pipeline}
+
+YOLOv8Detector joue un double rôle :
+\begin{enumerate}
+  \item Il \textbf{détecte} les objets (bounding box + score de confiance + classe
+    satellite/débris), résultat visible en VR.
+  \item Il \textbf{extrait des features visuelles} depuis les couches intermédiaires
+    du réseau (neck PANet), un vecteur de 128 dimensions qui encode la forme,
+    la taille apparente et la texture de l'objet : ce vecteur alimente le
+    module de cross-attention.
+\end{enumerate}
+
+\subsection{Attribut \texttt{confidenceThreshold}}
+
+Si le score de confiance d'une détection est inférieur à 0,5 (l'objet est dans
+l'ombre, trop petit, ou le fond est trop lumineux), la détection est rejetée.
+La méthode \texttt{isObscured()} de \texttt{OpticalImage} retourne alors
+\texttt{true} et le système bascule en mode dégradé : seule la branche LSTM
+(radar) est utilisée pour estimer $\hat{P}_c$.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Couche 3 : Intelligence artificielle (Fusion + Prédiction)}
+
+\begin{notebox}[Rôle de cette couche]
+C'est le \textbf{cœur du projet} et sa contribution scientifique principale. Elle
+prend les sorties des deux branches (vecteur 128D du LSTM sur CDM, vecteur 128D
+du CNN sur image) et les fusionne pour produire une estimation de $\hat{P}_c$ plus
+précise qu'une approche mono-modale. C'est ici que réside l'originalité du travail.
+\end{notebox}
+
+\section{Classe LSTMEncoder : Encodeur de séries temporelles}
+
+\begin{classbox}[LSTMEncoder -- Branche radar du modèle de fusion]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (6.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (6.5,-0.55);
+  \node[white,font=\bfseries] at (3.25,-0.28) {LSTMEncoder};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (6.5,-2.6);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ hiddenSize : int = 64}
+    \quad\textit{\small-- 64 unités par couche}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ numLayers : int = 2}
+    \quad\textit{\small-- 2 couches empilées}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ dropout : float = 0.3}
+    \quad\textit{\small-- régularisation 30\%}};
+  \draw[ClassHdr,thick] (0,-2.6) rectangle (6.5,-4.0);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.0)
+    {\texttt{+ forward(seq : Tensor) : Tensor}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.5)
+    {\texttt{+ encode(cdm : CDMSeries) : Tensor[128]}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\subsection{Ce que fait le LSTM concrètement}
+
+Le LSTM reçoit la séquence des 7 à 14 CDM d'une conjonction, dans l'ordre
+chronologique. À chaque pas de temps (chaque CDM), il met à jour son \textbf{état
+caché} $\mathbf{h}_t$ (la mémoire courante) et son \textbf{état cellulaire} $\mathbf{c}_t$
+(la mémoire à long terme). La sortie finale $\mathbf{h}_T$ (état caché au dernier CDM)
+résume \textbf{toute l'histoire de la conjonction} en un vecteur de 128 dimensions.
+
+\subsection{Pourquoi 2 couches ?}
+
+La première couche LSTM extrait des \textbf{patterns bas niveau} : la tendance
+de $P_c$ (monte-t-elle ? descend-elle ?), l'évolution de la miss distance,
+la variabilité des covariances. La deuxième couche synthétise ces patterns en une
+\textbf{représentation sémantique de plus haut niveau} : \og cette conjonction
+est en train de devenir dangereuse \fg{} vs \og la situation se stabilise \fg{}.
+
+\section{Classe CNNEncoder : Encodeur d'images}
+
+\begin{classbox}[CNNEncoder -- Branche optique du modèle de fusion]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (6.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (6.5,-0.55);
+  \node[white,font=\bfseries] at (3.25,-0.28) {CNNEncoder};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (6.5,-2.6);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ backbone : ResNet50}
+    \quad\textit{\small-- pré-entraîné ImageNet}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ projectionDim : int = 128}
+    \quad\textit{\small-- sortie 2048$\to$128}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ frozenLayers : List}
+    \quad\textit{\small-- layer1 et layer2 gelés}};
+  \draw[ClassHdr,thick] (0,-2.6) rectangle (6.5,-4.0);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.0)
+    {\texttt{+ forward(img : Tensor) : Tensor}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.5)
+    {\texttt{+ encode(img : OpticalImage) : Tensor[128]}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\subsection{Apport de la branche optique}
+
+Le CDM modélise chaque objet par une \textbf{sphère équivalente} de rayon $r_{HB}$
+(hard-body radius). Mais un panneau solaire arraché (objet allongé, 2m $\times$ 0,2m)
+et un boulon compact (sphère de 2 cm) ont des risques de collision très différents
+pour une même miss distance. L'image optique permet au CNN de \textbf{voir la forme
+réelle} et de corriger l'estimation de $P_c$ en conséquence.
+
+\section{Classe CrossAttentionModule : Le module de fusion}
+
+\begin{classbox}[CrossAttentionModule -- Cœur de la fusion multimodale]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (7.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (7.5,-0.55);
+  \node[white,font=\bfseries] at (3.75,-0.28) {CrossAttentionModule};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (7.5,-2.6);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ numHeads : int = 4}
+    \quad\textit{\small-- 4 têtes parallèles}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ embedDim : int = 128}
+    \quad\textit{\small-- dimension des embeddings}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ Wq, Wk, Wv : Tensor}
+    \quad\textit{\small-- matrices de projection}};
+  \draw[ClassHdr,thick] (0,-2.6) rectangle (7.5,-4.3);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.0)
+    {\texttt{+ forward(h\_cdm{,}h\_img) : Tensor[128]}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.5)
+    {\texttt{+ computeAttention(Q{,}K{,}V) : Tensor}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\subsection{Fonctionnement de la cross-attention}
+
+La cross-attention fonctionne comme un dialogue entre deux experts :
+\begin{itemize}
+  \item L'\textbf{expert radar} (vecteur LSTM $\mathbf{h}_{CDM}$) pose des questions :
+    \og Qu'est-ce que tu vois visuellement qui pourrait confirmer ou infirmer
+    ma mesure de vitesse/proximité ? \fg{}
+  \item L'\textbf{expert optique} (vecteur CNN $\mathbf{h}_{img}$) pose les siennes :
+    \og Tes données de covariance suggèrent un objet de grande taille : est-ce
+    cohérent avec la forme que je vois ? \fg{}
+\end{itemize}
+Mathématiquement, la \textbf{query} ($\mathbf{Q}$) vient d'une modalité,
+les \textbf{keys} ($\mathbf{K}$) et \textbf{values} ($\mathbf{V}$) de l'autre.
+Le résultat est un vecteur fusionné $\mathbf{h}_{fusion} \in \mathbb{R}^{128}$
+enrichi des deux points de vue.
+
+\section{Classe FusionModel : L'orchestrateur}
+
+\begin{classbox}[FusionModel -- La classe que l'on entraîne et déploie]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (7,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (7,-0.55);
+  \node[white,font=\bfseries] at (3.5,-0.28) {FusionModel};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (7,-3.6);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ lstmEncoder : LSTMEncoder}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ cnnEncoder : CNNEncoder}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ crossAttention : CrossAttentionModule}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.45)
+    {\texttt{+ mlpHead : Sequential}
+    \quad\textit{\small-- MLP 128$\to$64$\to$1 + Sigmoid}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.95)
+    {\texttt{+ focalLossAlpha : float = 0.75}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.45)
+    {\texttt{+ focalLossGamma : float = 2.0}};
+  \draw[ClassHdr,thick] (0,-3.6) rectangle (7,-5.5);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.0)
+    {\texttt{+ predict(cdm{,}image) : float}
+    \quad\textit{\small-- retourne $\hat{P}_c \in [0,1]$}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.5)
+    {\texttt{+ train(dataset) : History}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-5.0)
+    {\texttt{+ save(path) / load(path)}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\texttt{FusionModel} est la \textbf{classe conteneur principale de la couche IA}.
+Elle compose (losanges pleins dans le diagramme) les trois sous-modules :
+\texttt{LSTMEncoder}, \texttt{CNNEncoder} et \texttt{CrossAttentionModule}.
+C'est elle qu'on entraîne, sauvegarde dans un fichier \texttt{.pth} et charge
+pour l'inférence en production.
+
+Le \textbf{mlpHead} est un réseau dense simple (Multi-Layer Perceptron) :
+$128 \to 64 \to 1$ avec des activations ReLU et une fonction Sigmoid finale
+qui force la sortie dans $[0,1]$, interprétable comme une probabilité.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Couche 4 : RL, Interface et Communication}
+
+\begin{notebox}[Rôle de cette couche]
+Cette couche transforme la prédiction $\hat{P}_c$ en \textbf{décisions concrètes}
+(manœuvre $\Delta v$) et les rend visibles à l'opérateur humain via une interface
+VR. C'est la couche qui \og boucle \fg{} le système sur le monde réel.
+\end{notebox}
+
+\section{Classe PPOAgent : L'agent de décision}
+
+\begin{classbox}[PPOAgent -- Agent d'apprentissage par renforcement]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (6.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (6.5,-0.55);
+  \node[white,font=\bfseries] at (3.25,-0.28) {PPOAgent};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (6.5,-2.6);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ policy : ActorCriticNet}
+    \quad\textit{\small-- réseau à deux têtes}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ epsilon : float = 0.2}
+    \quad\textit{\small-- paramètre de clipping}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ gamma : float = 0.99}
+    \quad\textit{\small-- facteur d'actualisation}};
+  \draw[ClassHdr,thick] (0,-2.6) rectangle (6.5,-4.2);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.0)
+    {\texttt{+ selectAction(state) : DeltaV}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.5)
+    {\texttt{+ train(env{,}steps) : void}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.0)
+    {\texttt{+ save(path) / load(path)}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+L'agent PPO reçoit l'état du système (position relative, $\hat{P}_c$, temps avant
+TCA, budget $\Delta v$ restant) et décide de l'impulsion $\Delta v$ optimale à
+appliquer. Il a été entraîné sur 500\,000 épisodes simulés à maximiser la récompense
+cumulée :
+$$r = -\lambda_1 \|\Delta v\| - \lambda_2 \log\hat{P}_c - \lambda_3 \cdot \mathbf{1}_{\text{collision}}$$
+
+\section{Classe COLAVSystem : La façade du système}
+
+\begin{classbox}[COLAVSystem -- Point d'entrée unique du système]
+\begin{center}
+\begin{tikzpicture}
+  \draw[ClassHdr,thick] (0,0) rectangle (7.5,-0.55);
+  \fill[ClassHdr] (0,0) rectangle (7.5,-0.55);
+  \node[white,font=\bfseries] at (3.75,-0.28) {COLAVSystem};
+  \draw[ClassHdr,thick] (0,-0.55) rectangle (7.5,-3.1);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-0.95)
+    {\texttt{+ assessor : CollisionRiskAssessor}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.45)
+    {\texttt{+ planner : ManeuverPlanner}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-1.95)
+    {\texttt{+ bridge : WebSocketBridge}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.45)
+    {\texttt{+ vrEngine : VRVisualizationEngine}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-2.95)
+    {\texttt{+ running : boolean}};
+  \draw[ClassHdr,thick] (0,-3.1) rectangle (7.5,-5.3);
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-3.5)
+    {\texttt{+ processNewCDM(cdm) : void}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.0)
+    {\texttt{+ processNewImage(img) : void}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-4.5)
+    {\texttt{+ start() / stop() : void}};
+  \node[ClassHdr,font=\small,anchor=west] at (0.2,-5.0)
+    {\texttt{+ getSystemStatus() : Status}};
+\end{tikzpicture}
+\end{center}
+\end{classbox}
+
+\texttt{COLAVSystem} est la \textbf{classe façade} du système entier. C'est le
+\og chef d'orchestre \fg{} : aucun autre système externe ne connaît les détails
+internes (LSTM, CNN, UKF...). Quand un nouveau CDM arrive du réseau SSN, un seul
+appel suffit : \texttt{processNewCDM(cdm)}, et la chaîne complète s'exécute
+automatiquement.
+
+Elle compose (losanges pleins) tous les sous-systèmes : si \texttt{COLAVSystem}
+est arrêté, tous ses composants s'arrêtent avec lui.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\part{Lecture globale du diagramme de classes}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\chapter{Comment lire le diagramme de classes complet}
+
+\section{La structure en 4 lignes horizontales}
+
+\begin{defbox}[Principe de lecture du diagramme]
+Le diagramme de classes du projet se lit \textbf{de haut en bas}, comme un fleuve
+qui coule de sa source (les données brutes) jusqu'à son embouchure (la décision
+finale et la visualisation). Chaque ligne horizontale est une couche fonctionnelle.
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+  % Flèche principale
+  \draw[->, very thick, EPTBlue!40, line width=4pt]
+    (5.5, 0) -- (5.5, -12)
+    node[right, EPTBlue, font=\bfseries, midway, xshift=10pt]
+      {Flux de données};
+
+  % Couche 1
+  \fill[EPTGold!20, rounded corners=5pt] (0,0) rectangle (11,-2.2);
+  \draw[EPTGold, rounded corners=5pt, thick] (0,0) rectangle (11,-2.2);
+  \node[EPTGold!80, font=\bfseries] at (5.5,-0.35)
+    {COUCHE 1 : Données orbitales};
+  \node[EPTBlue, font=\small] at (5.5,-1.0)
+    {\texttt{OrbitalState} \quad \texttt{TLE}};
+  \node[EPTBlue, font=\small] at (5.5,-1.6)
+    {\texttt{ConjunctionDataMessage} \quad \texttt{CDMSeries}};
+
+  % Couche 2
+  \fill[BoxGreen!10, rounded corners=5pt] (0,-2.6) rectangle (11,-4.8);
+  \draw[BoxGreen, rounded corners=5pt, thick] (0,-2.6) rectangle (11,-4.8);
+  \node[BoxGreen, font=\bfseries] at (5.5,-2.95)
+    {COUCHE 2 : Prétraitement};
+  \node[EPTBlue, font=\small] at (5.5,-3.6)
+    {\texttt{RadarMeasurement} \quad \texttt{UKFOrbitalTracker}};
+  \node[EPTBlue, font=\small] at (5.5,-4.2)
+    {\texttt{OpticalImage} \quad \texttt{YOLOv8Detector}};
+
+  % Couche 3
+  \fill[EPTBlue!10, rounded corners=5pt] (0,-5.2) rectangle (11,-7.8);
+  \draw[EPTBlue, rounded corners=5pt, thick] (0,-5.2) rectangle (11,-7.8);
+  \node[EPTBlue, font=\bfseries] at (5.5,-5.55)
+    {COUCHE 3 : Intelligence artificielle};
+  \node[EPTBlue, font=\small] at (5.5,-6.3)
+    {\texttt{LSTMEncoder} \quad \texttt{CNNEncoder}};
+  \node[EPTBlue, font=\small] at (5.5,-6.9)
+    {\texttt{CrossAttentionModule} \quad \texttt{FusionModel}};
+  \node[EPTBlue, font=\small] at (5.5,-7.5)
+    {\texttt{CollisionRiskAssessor}};
+
+  % Couche 4
+  \fill[BoxOrange!10, rounded corners=5pt] (0,-8.2) rectangle (11,-10.4);
+  \draw[BoxOrange, rounded corners=5pt, thick] (0,-8.2) rectangle (11,-10.4);
+  \node[BoxOrange, font=\bfseries] at (5.5,-8.55)
+    {COUCHE 4 : RL, Interface et Communication};
+  \node[EPTBlue, font=\small] at (5.5,-9.3)
+    {\texttt{PPOAgent} \quad \texttt{DeltaV} \quad \texttt{ManeuverPlanner}};
+  \node[EPTBlue, font=\small] at (5.5,-9.9)
+    {\texttt{WebSocketBridge} \quad \texttt{COLAVSystem}};
+
+  % Flèches entre couches
+  \draw[->, thick, EPTBlue!60] (11.5,-1.1) -- (11.5,-3.7)
+    node[right,font=\tiny,EPTBlue]{CDMSeries};
+  \draw[->, thick, EPTBlue!60] (11.5,-3.7) -- (11.5,-6.4)
+    node[right,font=\tiny,EPTBlue]{Tensor[128]};
+  \draw[->, thick, EPTBlue!60] (11.5,-6.4) -- (11.5,-9.3)
+    node[right,font=\tiny,EPTBlue]{$\hat{P}_c$};
+\end{tikzpicture}
+\end{center}
+
+\section{Les 3 grandes zones de relations}
+
+\subsection{Zone de compositions (losanges pleins) : les relations \og propriété \fg{}}
+
+Les compositions sont \textbf{localisées dans la couche 3 et dans la couche 4}.
+Elles traduisent une décision architecturale importante : les modules IA
+(\texttt{LSTMEncoder}, \texttt{CNNEncoder}, \texttt{CrossAttentionModule}) sont
+la \textbf{propriété exclusive} de \texttt{FusionModel}. De même, \texttt{ManeuverPlanner}
+possède \texttt{PPOAgent}, et \texttt{COLAVSystem} possède tout le reste.
+
+\begin{importantbox}[Pourquoi des compositions dans la couche IA ?]
+En PyTorch, quand une classe \texttt{nn.Module} déclare un attribut de type
+\texttt{nn.Module}, elle en devient automatiquement propriétaire. Ses paramètres
+sont inclus dans \texttt{model.parameters()}, donc dans l'optimiseur.
+Déclarer \texttt{lstmEncoder} comme attribut de \texttt{FusionModel} avec une
+composition UML traduit exactement cette sémantique PyTorch.
+\end{importantbox}
+
+\subsection{Zone d'agrégation (losange vide) : la relation \og contient sans posséder \fg{}}
+
+Une seule agrégation dans le diagramme : \texttt{CDMSeries} agrège des
+\texttt{ConjunctionDataMessage}. Un CDM reçu du réseau SSN peut être utilisé
+indépendamment (pour calculer $P_c$ ponctuellement) sans appartenir à une série
+de suivi. L'agrégation capture cette liberté.
+
+\subsection{Zone de dépendances (flèches pointillées) : les flux de données}
+
+Les dépendances sont les \textbf{relations inter-couches}. Elles représentent les
+flux de données qui traversent les frontières entre couches :
+\begin{itemize}
+  \item \texttt{CDMSeries} $\to$ \texttt{UKFOrbitalTracker} :
+    les séries CDM alimentent le filtre radar
+  \item \texttt{CDMSeries} $\to$ \texttt{LSTMEncoder} :
+    les séries alimentent aussi directement l'encodeur LSTM
+  \item \texttt{OpticalImage} $\to$ \texttt{YOLOv8Detector} :
+    les images sont consommées par le détecteur
+  \item \texttt{YOLOv8Detector} $\to$ \texttt{CNNEncoder} :
+    les features extraites alimentent l'encodeur CNN
+  \item \texttt{PPOAgent} $\to$ \texttt{DeltaV} :
+    l'agent produit des objets \texttt{DeltaV}
+\end{itemize}
+
+\begin{analogiebox}
+Imaginez une chaîne de production alimentaire. Les dépendances entre couches
+sont les \textbf{convoyeurs} qui transportent les matières d'une station
+à l'autre. Les compositions à l'intérieur d'une couche sont les \textbf{machines}
+de chaque station, qui appartiennent à la station. Si la station s'arrête,
+ses machines s'arrêtent. Mais si un convoyeur change, seules les deux stations
+qu'il relie s'adaptent.
+\end{analogiebox}
+
+\section{La \og colonne vertébrale \fg{} du diagramme}
+
+En lisant le diagramme de gauche à droite et de haut en bas, on repère une
+\textbf{colonne vertébrale fonctionnelle} :
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.7cm,
+  box/.style={draw=EPTBlue,fill=EPTBlue!10,rounded corners=3pt,
+    text width=4.5cm,align=center,font=\small,minimum height=0.7cm}
+]
+  \node[box] (cdm) {CDMSeries};
+  \node[box,below=of cdm] (ukf) {UKFOrbitalTracker};
+  \node[box,below=of ukf] (lstm) {LSTMEncoder};
+  \node[box,below=of lstm] (ca) {CrossAttentionModule};
+  \node[box,below=of ca] (fm) {FusionModel};
+  \node[box,below=of fm] (cra) {CollisionRiskAssessor};
+  \node[box,below=of cra] (mp) {ManeuverPlanner};
+  \node[box,below=of mp] (ppo) {PPOAgent};
+  \node[box,below=of ppo] (dv) {DeltaV};
+
+  \draw[->,thick,EPTBlue] (cdm) -- (ukf);
+  \draw[->,thick,EPTBlue] (ukf) -- (lstm);
+  \draw[->,thick,EPTBlue] (lstm) -- (ca);
+  \draw[->,thick,EPTBlue] (ca) -- (fm);
+  \draw[->,thick,EPTBlue] (fm) -- (cra);
+  \draw[->,thick,EPTBlue] (cra) -- (mp);
+  \draw[->,thick,EPTBlue] (mp) -- (ppo);
+  \draw[->,thick,EPTBlue] (ppo) -- (dv);
+
+  % Annotations droite
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of cdm] {données brutes};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of ukf] {filtrage};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of lstm] {encodage};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of ca] {fusion};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of fm] {prédiction $\hat{P}_c$};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of cra] {évaluation};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of mp] {planification};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of ppo] {décision RL};
+  \node[BoxOrange,font=\scriptsize,right=0.5cm of dv] {\textbf{commande $\Delta v$}};
+\end{tikzpicture}
+\end{center}
+
+\section{Ce que le diagramme révèle sur le couplage}
+
+\begin{defbox}[Couplage fort vs couplage faible]
+\textbf{Couplage fort} : une classe dépend étroitement d'une autre. Si l'une change,
+l'autre doit changer aussi. \textbf{Mauvais} en conception logicielle.\\
+\textbf{Couplage faible} : les classes interagissent via des interfaces minimales.
+On peut changer l'implémentation sans affecter le reste. \textbf{Bon} en conception.
+\end{defbox}
+
+La lecture du diagramme révèle trois propriétés architecturales importantes :
+
+\begin{enumerate}
+  \item \textbf{Couplages forts internes aux couches} (compositions) : c'est inévitable
+    et voulu. \texttt{FusionModel} doit contrôler exactement les dimensions des
+    tenseurs entre ses sous-modules. Une incohérence de dimension (ex.~sortie
+    LSTM 64D au lieu de 128D) planterait toute la chaîne.
+
+  \item \textbf{Couplages faibles entre couches} (dépendances) : si demain on remplace
+    Blender par un autre générateur d'images, seule \texttt{OpticalImage} change.
+    \texttt{YOLOv8Detector}, \texttt{CNNEncoder} et \texttt{FusionModel} ne voient rien.
+
+  \item \textbf{Point de substitution PPO $\to$ SAC} : si PPO ne converge pas,
+    remplacer \texttt{PPOAgent} par \texttt{SACAgent} (avec la même interface
+    \texttt{selectAction(state) : DeltaV}) ne requiert aucun changement dans
+    \texttt{ManeuverPlanner} ni dans \texttt{COLAVSystem}. C'est le bénéfice du
+    découplage par dépendance.
+\end{enumerate}
+
+\section{Tableau récapitulatif de toutes les relations}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{llXl}
+\toprule
+\rowcolor{EPTBlue!12}
+\textbf{Classe source} & \textbf{Type} & \textbf{Classe cible} & \textbf{Multiplicité} \\
+\midrule
+\texttt{CDMSeries} & Agrégation $\diamond$ & \texttt{CDM} & $1 \to 1..*$ \\
+\texttt{FusionModel} & Composition $\blacklozenge$ & \texttt{LSTMEncoder} & $1 \to 1$ \\
+\texttt{FusionModel} & Composition $\blacklozenge$ & \texttt{CNNEncoder} & $1 \to 1$ \\
+\texttt{FusionModel} & Composition $\blacklozenge$ & \texttt{CrossAttentionModule} & $1 \to 1$ \\
+\texttt{ManeuverPlanner} & Composition $\blacklozenge$ & \texttt{PPOAgent} & $1 \to 1$ \\
+\texttt{COLAVSystem} & Composition $\blacklozenge$ & \texttt{FusionModel} & $1 \to 1$ \\
+\texttt{COLAVSystem} & Composition $\blacklozenge$ & \texttt{ManeuverPlanner} & $1 \to 1$ \\
+\texttt{COLAVSystem} & Composition $\blacklozenge$ & \texttt{WebSocketBridge} & $1 \to 1$ \\
+\texttt{UKFOrbitalTracker} & Dépendance $\dashrightarrow$ & \texttt{RadarMeasurement} & $1 \to *$ \\
+\texttt{UKFOrbitalTracker} & Dépendance $\dashrightarrow$ & \texttt{OrbitalState} & produit 1 \\
+\texttt{YOLOv8Detector} & Dépendance $\dashrightarrow$ & \texttt{OpticalImage} & consomme 1 \\
+\texttt{PPOAgent} & Dépendance $\dashrightarrow$ & \texttt{DeltaV} & produit 1 \\
+\texttt{LSTMEncoder} & Dépendance $\dashrightarrow$ & \texttt{CDMSeries} & consomme 1 \\
+\texttt{CNNEncoder} & Dépendance $\dashrightarrow$ & \texttt{OpticalImage} & consomme 1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+\markboth{Conclusion}{Conclusion}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\begin{tcolorbox}[colback=EPTGold!10,colframe=EPTGold,title=\bfseries Synthèse finale]
+Le diagramme de classes du système COLAV modélise un pipeline de traitement en
+4 couches :
+\begin{enumerate}[noitemsep]
+  \item \textbf{Couche données} : \texttt{OrbitalState}{,} \texttt{CDM}{,}
+    \texttt{CDMSeries} : le monde physique représenté en objets
+  \item \textbf{Couche prétraitement} : \texttt{UKFOrbitalTracker}{,}
+    \texttt{YOLOv8Detector} : nettoyage et extraction de features
+  \item \textbf{Couche IA} : \texttt{LSTMEncoder}{,} \texttt{CNNEncoder}{,}
+    \texttt{CrossAttentionModule}{,} \texttt{FusionModel} : l'innovation du projet
+  \item \textbf{Couche décision} : \texttt{PPOAgent}{,} \texttt{ManeuverPlanner}{,}
+    \texttt{COLAVSystem} : l'action dans le monde réel
+\end{enumerate}
+
+Les \textbf{compositions} (losanges pleins) traduisent les propriétés exclusives
+entre modules liés. Les \textbf{agrégations} (losanges vides) traduisent les
+\og contient sans posséder \fg{}. Les \textbf{dépendances} (pointillées) sont
+les flux de données entre couches.
+
+Le tout forme un système dont le couplage est \textbf{fort à l'intérieur des couches}
+(nécessaire pour la cohérence des tenseurs IA) et \textbf{faible entre les couches}
+(substituabilité, maintenabilité, testabilité).
+\end{tcolorbox}
+
+\end{document}

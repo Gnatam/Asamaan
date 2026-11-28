@@ -1,0 +1,1111 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[top=2.3cm,bottom=2.3cm,left=2.6cm,right=2.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=AsamaanBlue,urlcolor=AsamaanBlue]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\onehalfspacing
+
+% ─── COULEURS ─────────────────────────────────────────────────────────────────
+\definecolor{AsamaanBlue}{RGB}{12,44,92}
+\definecolor{AsamaanGold}{RGB}{210,150,20}
+\definecolor{BoxGreen}{RGB}{0,110,60}
+\definecolor{BoxOrange}{RGB}{175,80,0}
+\definecolor{BoxPurple}{RGB}{85,30,125}
+\definecolor{BoxRed}{RGB}{155,15,15}
+\definecolor{LightBlue}{RGB}{232,240,252}
+\definecolor{LightGreen}{RGB}{230,248,237}
+\definecolor{LightOrange}{RGB}{255,244,224}
+\definecolor{LightPurple}{RGB}{245,236,252}
+\definecolor{LightRed}{RGB}{253,234,234}
+\definecolor{LightYellow}{RGB}{255,251,225}
+\definecolor{CodeBg}{RGB}{246,248,250}
+\definecolor{CodeKeyword}{RGB}{0,90,160}
+\definecolor{CodeComment}{RGB}{100,120,110}
+\definecolor{CodeString}{RGB}{170,70,30}
+
+% ─── BOÎTES ───────────────────────────────────────────────────────────────────
+\newtcolorbox{defbox}[1][Definition]{
+  colback=LightBlue,colframe=AsamaanBlue,breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=AsamaanBlue},title=#1,
+  left=4pt,right=4pt,top=6pt,bottom=6pt
+}
+\newtcolorbox{analogie}[1][Analogie]{
+  colback=LightGreen,colframe=BoxGreen,breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxGreen},title=#1,left=4pt,right=4pt
+}
+\newtcolorbox{pourquoi}[1][Pourquoi ?]{
+  colback=LightOrange,colframe=BoxOrange,breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxOrange},title=#1,left=4pt,right=4pt
+}
+\newtcolorbox{attention}[1][A retenir]{
+  colback=LightRed,colframe=BoxRed,breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxRed},title=#1,left=4pt,right=4pt
+}
+\newtcolorbox{note}[1][Note]{
+  colback=LightYellow,colframe=AsamaanGold,breakable,
+  fonttitle=\bfseries\small\color{black},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=AsamaanGold},title=#1,left=4pt,right=4pt
+}
+\newtcolorbox{formule}[1][Formule cle]{
+  colback=LightPurple,colframe=BoxPurple,breakable,
+  fonttitle=\bfseries\small\color{white},
+  attach boxed title to top left={yshift=-2mm,xshift=6mm},
+  boxed title style={colback=BoxPurple},title=#1,left=4pt,right=4pt
+}
+
+% ─── LISTINGS PYTHON ──────────────────────────────────────────────────────────
+\lstdefinestyle{python}{
+  language=Python,
+  backgroundcolor=\color{CodeBg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{CodeKeyword}\bfseries,
+  commentstyle=\color{CodeComment}\itshape,
+  stringstyle=\color{CodeString},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!30},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  tabsize=2,
+  showstringspaces=false,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  literate=%
+    {é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1
+    {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1
+}
+
+% ─── EN-TÊTES ─────────────────────────────────────────────────────────────────
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{AsamaanBlue}\leftmark}
+\fancyhead[R]{\small\color{AsamaanBlue}Module 1 -- Projet Asamaan}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1.35}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\begin{document}
+
+% ─── PAGE DE TITRE ────────────────────────────────────────────────────────────
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[AsamaanBlue](current page.north west)
+    rectangle([yshift=-5cm]current page.north east);
+  \fill[AsamaanGold]([yshift=-5cm]current page.north west)
+    rectangle([yshift=-5.35cm]current page.north east);
+  \fill[AsamaanBlue!7](current page.south west)
+    rectangle([yshift=3cm]current page.south east);
+  % Petits points facon etoiles
+  \foreach \i in {1,...,40}{
+    \fill[white,opacity=0.5]
+      ($(current page.north west)+(rand*7+8,-rand*2-1.5)$) circle (0.02);
+  }
+\end{tikzpicture}
+\vspace*{0.7cm}
+{\color{white}\centering
+  {\Large\bfseries Ecole Polytechnique de Thies}\par\smallskip
+  {\large Departement Genie Informatique et Telecommunications}\par
+}
+\vspace{2.8cm}
+\begin{center}
+\begin{tcolorbox}[colback=white,colframe=AsamaanBlue,width=0.95\linewidth,
+    arc=6pt,boxrule=1.5pt,shadow={5pt}{-5pt}{0pt}{black!25}]
+  \centering\vspace{0.4cm}
+  {\color{AsamaanBlue}\Huge\bfseries Projet Asamaan\par}
+  \vspace{0.2cm}
+  {\color{AsamaanGold}\large\bfseries Fusion radar et optique pour l'evitement de collisions en orbite basse\par}
+  \vspace{0.5cm}
+  {\color{AsamaanBlue}\LARGE\bfseries Module 1 explique de A a Z\par}
+  \vspace{0.3cm}
+  {\color{gray}\normalsize
+    Generation de donnees orbitales et de CDM synthetiques\\
+    Comprendre chaque ligne de code, chaque concept,\\
+    chaque choix technique, pour pouvoir tout reexpliquer\par}
+  \vspace{0.5cm}
+\end{tcolorbox}
+\end{center}
+\vfill
+{\centering\color{AsamaanBlue!60}\small
+  \rule{0.4\linewidth}{0.4pt}\\[0.3em]
+  Document pedagogique de reference, Annee 2025--2026
+}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Vue d'ensemble : qu'avons-nous construit ?}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{L'objectif du Module 1 en une phrase}
+
+\begin{defbox}[L'objectif fondamental]
+Le Module 1 a pour but de \textbf{fabriquer artificiellement un grand jeu de
+donnees} (un \emph{dataset}) de \textbf{messages d'alerte de collision orbitale}
+(les \emph{CDM}), en simulant des satellites qui se croisent dangereusement en
+orbite basse. Ce dataset servira ensuite a \textbf{entrainer l'intelligence
+artificielle} des modules suivants.
+\end{defbox}
+
+\begin{analogie}
+Imaginez que vous vouliez entrainer un medecin a reconnaitre une maladie rare.
+Le probleme : il y a trop peu de vrais cas pour qu'il s'exerce. La solution :
+on \emph{simule} des milliers de cas realistes a partir de ce qu'on sait de la
+maladie. Le Module 1 fait exactement cela : il \emph{simule} des milliers de
+situations de quasi-collisions entre satellites, parce que les vraies donnees
+publiques (le dataset Kelvins de l'ESA) ne couvrent que la periode 2015--2019
+et sont trop limitees.
+\end{analogie}
+
+\section{Pourquoi a-t-on besoin de donnees synthetiques ?}
+
+\begin{pourquoi}
+Trois raisons justifient la generation de donnees synthetiques plutot que
+l'usage exclusif de donnees reelles :
+\begin{enumerate}[noitemsep]
+  \item \textbf{Quantite} : on peut generer autant d'evenements qu'on veut
+    (ici 10 000), la ou les vraies donnees sont rares.
+  \item \textbf{Controle} : on choisit exactement la distribution des cas
+    (95\% sans danger, 5\% dangereux), ce qui est impossible avec des
+    donnees reelles figees.
+  \item \textbf{Verite terrain} : pour chaque evenement simule, on connait
+    la \emph{vraie} reponse (collision ou non). Avec des donnees reelles,
+    on ne sait pas toujours ce qui se serait passe sans manoeuvre.
+\end{enumerate}
+\end{pourquoi}
+
+\section{Le pipeline complet en un schema}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  etape/.style={
+    draw=AsamaanBlue,fill=LightBlue,rounded corners=4pt,
+    text width=11cm,align=left,font=\small,
+    inner sep=7pt,minimum height=0.9cm
+  },
+  fleche/.style={-{Stealth[length=3mm]},AsamaanBlue,very thick}
+]
+  \node[etape] (e1) {\textbf{Etape 1 -- Initialisation.}
+    Demarrer Orekit (moteur de calcul orbital) et charger les
+    donnees physiques de la Terre.};
+  \node[etape,below=of e1] (e2) {\textbf{Etape 2 -- Propagateur.}
+    Construire le ``moteur'' qui calcule la trajectoire d'un satellite
+    soumis a la gravite, l'atmosphere et le Soleil.};
+  \node[etape,below=of e2] (e3) {\textbf{Etape 3 -- Satellites.}
+    Placer un satellite en orbite, puis construire un debris dont
+    l'orbite croisera la sienne a un instant choisi (conjonction planifiee).};
+  \node[etape,below=of e3] (e4) {\textbf{Etape 4 -- Propagation.}
+    Calculer ou se trouvent les deux objets minute par minute
+    pendant plusieurs jours.};
+  \node[etape,below=of e4] (e5) {\textbf{Etape 5 -- Detection.}
+    Trouver les instants ou les deux objets passent au plus pres
+    (les ``conjonctions'').};
+  \node[etape,below=of e5] (e6) {\textbf{Etape 6 -- Probabilite.}
+    Calculer la probabilite de collision Pc pour chaque rencontre.};
+  \node[etape,below=of e6] (e7) {\textbf{Etape 7 -- Series CDM.}
+    Generer 7 messages d'alerte (un par jour) par evenement, avec
+    du bruit realiste.};
+  \node[etape,below=of e7] (e8) {\textbf{Etape 8 -- Dataset.}
+    Repeter 10 000 fois et sauvegarder le tout (CSV et Excel), puis
+    exporter les trajectoires pour le Module 3.};
+
+  \draw[fleche](e1)--(e2); \draw[fleche](e2)--(e3);
+  \draw[fleche](e3)--(e4); \draw[fleche](e4)--(e5);
+  \draw[fleche](e5)--(e6); \draw[fleche](e6)--(e7);
+  \draw[fleche](e7)--(e8);
+\end{tikzpicture}
+\end{center}
+
+\section{Les fichiers produits a la fin}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\rowcolor{AsamaanBlue!12}
+\textbf{Fichier} & \textbf{Contenu et role} \\
+\midrule
+\texttt{synthetic\_cdm\_dataset.csv} &
+  Le dataset principal : 70 000 lignes (10 000 evenements x 7 CDM).
+  C'est la matiere premiere du Module 5 (LSTM). \\
+\texttt{synthetic\_cdm\_dataset.xlsx} &
+  Le meme dataset au format Excel (feuille \texttt{CDM}, en-tete fige),
+  pour le consulter sans programmer. \\
+\texttt{normalisation\_stats.json} &
+  Les statistiques (moyenne, ecart-type...) de chaque variable, pour
+  normaliser les entrees du reseau de neurones. \\
+\texttt{conjunction\_detection.png} &
+  Le graphique prouvant qu'une conjonction a bien ete detectee. \\
+\texttt{dataset\_analysis.png} &
+  Six graphiques analysant la distribution du dataset genere. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Les concepts physiques a maitriser}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{L'orbite et les six elements de Kepler}
+
+\begin{defbox}[Qu'est-ce qu'une orbite ?]
+Une \textbf{orbite} est la trajectoire que suit un objet (satellite, debris)
+autour de la Terre sous l'effet de la gravite. Pour decrire completement une
+orbite, il faut \textbf{six nombres}, appeles les \textbf{elements de Kepler}.
+\end{defbox}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{clX}
+\toprule
+\rowcolor{AsamaanBlue!12}
+\textbf{Symbole} & \textbf{Nom} & \textbf{Ce qu'il decrit (intuitivement)} \\
+\midrule
+$a$ & Demi-grand axe &
+  La \textbf{taille} de l'orbite. Plus $a$ est grand, plus le satellite est haut. \\
+$e$ & Excentricite &
+  La \textbf{forme}. $e=0$ : cercle parfait. $e$ proche de 1 : ellipse tres allongee. \\
+$i$ & Inclinaison &
+  L'\textbf{angle} entre le plan de l'orbite et l'equateur terrestre. \\
+$\Omega$ & RAAN &
+  L'\textbf{orientation} du plan orbital dans l'espace (ou l'orbite croise l'equateur). \\
+$\omega$ & Argument du perigee &
+  L'\textbf{orientation} de l'ellipse dans son plan. \\
+$\nu$ & Anomalie vraie &
+  La \textbf{position} du satellite sur son orbite a un instant donne. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{analogie}
+Pensez a une adresse postale. Pour localiser une maison, il faut : le pays
+(taille), la forme du quartier, l'orientation de la rue, etc. Les 5 premiers
+elements decrivent ``la route'' (fixe), et le 6\textsuperscript{e} ($\nu$) dit
+``ou est la voiture sur cette route'' a l'instant present.
+\end{analogie}
+
+\begin{note}[Le cas particulier de notre projet : l'orbite SSO]
+Nos satellites sont en orbite \textbf{heliosynchrone} (SSO, Sun-Synchronous
+Orbit) a 700 km d'altitude, avec une inclinaison de $98{,}6°$. Cette inclinaison
+particuliere (superieure a 90°, donc l'orbite est \emph{retrograde}) fait que
+l'orbite tourne exactement au meme rythme que la Terre autour du Soleil. Resultat :
+le satellite passe toujours au-dessus d'un point donne a la \textbf{meme heure
+solaire locale}. C'est ideal pour l'observation de la Terre (eclairage constant).
+\end{note}
+
+\section{La conjonction : quand deux objets se croisent}
+
+\begin{defbox}[Conjonction TCA et miss distance]
+Une \textbf{conjonction} est un evenement ou deux objets en orbite passent
+tres pres l'un de l'autre. Trois grandeurs la caracterisent :
+\begin{itemize}[noitemsep]
+  \item Le \textbf{TCA} (Time of Closest Approach) : l'instant precis du
+    passage le plus proche.
+  \item La \textbf{miss distance} : la distance minimale entre les deux objets
+    a cet instant.
+  \item La \textbf{vitesse relative} : la vitesse a laquelle ils se croisent
+    (en orbite basse, typiquement 10 a 15 km/s !).
+\end{itemize}
+\end{defbox}
+
+\begin{analogie}
+Deux voitures roulant a contresens sur l'autoroute. Le TCA est l'instant ou
+elles sont cote a cote. La miss distance est l'ecart entre elles a cet instant
+(quelques centimetres ? quelques metres ?). En orbite, les ``voitures'' vont
+a 27 000 km/h chacune, et la rencontre dure quelques millisecondes.
+\end{analogie}
+
+\section{La probabilite de collision Pc}
+
+\begin{defbox}[La probabilite de collision]
+La \textbf{probabilite de collision} $P_c$ est un nombre entre 0 et 1 qui
+mesure le risque que les deux objets se percutent reellement. On ne peut pas
+dire avec certitude ``ils vont se toucher'' car la position predite comporte
+toujours une \textbf{incertitude} (on ne connait jamais la position exacte
+a 100\%).
+\end{defbox}
+
+\begin{pourquoi}[Pourquoi une probabilite et pas une certitude ?]
+Parce que la position d'un satellite n'est jamais connue parfaitement. Le radar
+mesure ``le satellite est ici, a plus ou moins 200 metres pres''. Cette
+incertitude est representee par une \textbf{ellipsoide} (un nuage de positions
+possibles). Quand les deux nuages d'incertitude se chevauchent, il y a un risque
+de collision, qu'on quantifie par $P_c$.
+\end{pourquoi}
+
+\begin{formule}[Les seuils de decision dans l'industrie]
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Valeur de Pc} & \textbf{Decision typique} \\
+\midrule
+$P_c > 10^{-4}$ & La NASA et l'ESA declenchent une manoeuvre d'evitement \\
+$P_c > 10^{-6}$ & SpaceX (Starlink) declenche une manoeuvre automatique \\
+$P_c < 10^{-7}$ & Risque considere comme negligeable \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dans notre projet, on utilise le seuil de reference $10^{-4}$.
+\end{formule}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Les outils : Orekit et le wrapper Python}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Qu'est-ce qu'Orekit ?}
+
+\begin{defbox}[Orekit]
+\textbf{Orekit} (ORbit Extrapolation KIT) est une bibliotheque logicielle
+\textbf{de reference mondiale} pour les calculs de mecanique spatiale. Elle est
+utilisee par l'ESA, le CNES et de nombreuses agences. Elle sait propager des
+orbites, calculer des conjonctions, gerer les reperes de temps et d'espace, etc.
+\end{defbox}
+
+\begin{note}[Un detail technique important : Orekit est ecrit en Java]
+Orekit est ecrit en \textbf{Java}, pas en Python. Pour l'utiliser depuis Python,
+on passe par un \textbf{``wrapper''} (une couche de traduction). Il en existe
+deux : l'ancien, base sur JCC, qui s'installe avec conda, et
+\textbf{\texttt{orekit-jpype}}, qui s'installe avec un simple \texttt{pip}.
+Le notebook utilise \texttt{orekit-jpype} (version 12.2), ce qui evite
+d'installer Anaconda : il suffit de Python et d'un JDK. Dans les deux cas, les
+objets manipules sont en realite des objets Java ``deguises'' en Python.
+\end{note}
+
+\begin{attention}[Les trois pieges du wrapper Java-Python rencontres]
+Pendant le Module 1, nous avons rencontre trois erreurs liees a cette nature
+hybride Java/Python. Les comprendre est essentiel :
+\begin{enumerate}[noitemsep]
+  \item \textbf{Erreur de telechargement (404)} : l'URL des donnees Orekit
+    avait change de branche (\texttt{master} devenue \texttt{main}). Solution :
+    installer les donnees via \texttt{pip}.
+  \item \textbf{Erreur SolarRadiationPressure} : la nouvelle version d'Orekit
+    (12.x) attend un objet \texttt{OneAxisEllipsoid} la ou l'ancienne acceptait
+    un simple nombre.
+  \item \textbf{Erreur DormandPrince853Integrator} : avec l'ancien wrapper JCC,
+    les tableaux de tolerances devaient etre convertis avec
+    \texttt{JArray\_double.cast\_()}. Avec \texttt{orekit-jpype}, ils se passent
+    tels quels et cette conversion a disparu du notebook.
+\end{enumerate}
+Ces erreurs ne sont pas des fautes de logique : ce sont des subtilites du pont
+entre les deux langages.
+\end{attention}
+
+\section{La machine virtuelle Java (JVM)}
+
+\begin{defbox}[La JVM]
+La \textbf{JVM} (Java Virtual Machine) est le programme qui execute le code Java.
+Comme Orekit est en Java, il faut \textbf{demarrer une JVM} avant de pouvoir
+l'utiliser. C'est le role de la ligne \texttt{vm = orekit.initVM()}.
+\end{defbox}
+
+\begin{attention}[Regle d'or de la JVM]
+La JVM doit etre demarree \textbf{une seule fois par session}. Si on execute
+\texttt{orekit.initVM()} deux fois sans redemarrer le ``kernel'' Jupyter, on
+obtient une erreur. En cas de probleme : menu Jupyter $\to$ Kernel $\to$
+Restart, puis re-executer depuis la cellule~1.
+\end{attention}
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Decryptage cellule par cellule}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Cellule 0 -- Le preambule}
+
+\begin{lstlisting}[style=python]
+import os
+import sys
+
+NOTEBOOK_DIR = os.getcwd()
+WORK_DIR = os.path.join(NOTEBOOK_DIR, "module1_data")
+os.makedirs(WORK_DIR, exist_ok=True)
+\end{lstlisting}
+
+\textbf{Ligne par ligne :}
+\begin{itemize}[noitemsep]
+  \item \texttt{os.getcwd()} (\emph{get current working directory}) retourne le
+    dossier ou se trouve le notebook. On le stocke dans \texttt{NOTEBOOK\_DIR}
+    pour s'en souvenir.
+  \item \texttt{os.path.join(...)} construit proprement le chemin du
+    sous-dossier de travail, en gerant automatiquement les
+    \texttt{\textbackslash} (Windows) ou \texttt{/} (Linux).
+  \item \texttt{os.makedirs(..., exist\_ok=True)} cree le dossier.
+    \texttt{exist\_ok=True} evite une erreur si le dossier existe deja.
+\end{itemize}
+
+\begin{pourquoi}[Pourquoi memoriser NOTEBOOK\_DIR ?]
+Parce qu'Orekit, lors du chargement de ses donnees, va \emph{changer} le dossier
+de travail courant. Si on ne memorise pas le dossier de depart, on risque de
+sauvegarder nos fichiers au mauvais endroit. \texttt{NOTEBOOK\_DIR} reste notre
+point de reference fixe.
+\end{pourquoi}
+
+\section{Cellule 1 -- Demarrage d'Orekit}
+
+\begin{lstlisting}[style=python]
+import orekit_jpype as orekit
+
+orekit.initVM()
+
+# A importer APRES initVM() : ce module utilise des classes Java
+from orekit_jpype.pyhelpers import setup_orekit_data
+setup_orekit_data(from_pip_library=True)
+\end{lstlisting}
+
+\begin{itemize}[noitemsep]
+  \item \texttt{orekit.initVM()} demarre la machine virtuelle Java.
+  \item L'import de \texttt{setup\_orekit\_data} vient \textbf{apres}
+    \texttt{initVM()} : ce module charge des classes Java, ce qui echoue tant
+    que la JVM n'est pas demarree.
+  \item \texttt{setup\_orekit\_data(from\_pip\_library=True)} charge les
+    donnees physiques (rotation de la Terre, ephemerides du Soleil et de la Lune,
+    modeles de gravite...). L'option \texttt{from\_pip\_library=True} indique
+    d'utiliser le paquet \texttt{orekitdata} installe via pip, sans gerer de
+    chemin manuel.
+\end{itemize}
+
+\begin{defbox}[A quoi servent les "donnees physiques" d'Orekit ?]
+Pour calculer precisement une orbite, Orekit a besoin de donnees mesurees :
+la vitesse de rotation exacte de la Terre (qui varie legerement), la position
+du Soleil et de la Lune dans le temps, la forme detaillee du champ de gravite
+terrestre. Ces donnees sont mises a jour regulierement par les agences. Sans
+elles, Orekit refuse de fonctionner.
+\end{defbox}
+
+\section{Cellule 2 -- Les imports}
+
+Cette cellule importe tous les ``outils'' d'Orekit dont on aura besoin. On les
+regroupe en debut de notebook pour avoir une vue claire et detecter tot un
+probleme d'installation.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\rowcolor{AsamaanBlue!12}
+\textbf{Import} & \textbf{Role} \\
+\midrule
+\texttt{FramesFactory} & Fournit les reperes de reference (ECI, ITRF...). \\
+\texttt{KeplerianOrbit} & Cree une orbite a partir des 6 elements de Kepler. \\
+\texttt{NumericalPropagator} & Le moteur de calcul de trajectoire. \\
+\texttt{HolmesFeatherstone...} & Le modele de gravite terrestre detaille. \\
+\texttt{NRLMSISE00} & Le modele d'atmosphere (pour le frottement). \\
+\texttt{SolarRadiationPressure} & La poussee de la lumiere du Soleil. \\
+\texttt{DormandPrince853Integrator} & La methode de calcul numerique pas a pas. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Cellule 3 -- Le propagateur (le coeur du module)}
+
+\begin{defbox}[Qu'est-ce qu'un propagateur ?]
+Un \textbf{propagateur} est le ``moteur'' qui repond a la question : \emph{``Si le
+satellite est ici maintenant, ou sera-t-il dans 1 minute, 1 heure, 1 jour ?''}.
+Il resout les equations du mouvement en tenant compte de toutes les forces qui
+agissent sur le satellite.
+\end{defbox}
+
+\subsection{Les trois forces modelisees}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\rowcolor{AsamaanBlue!12}
+\textbf{Force} & \textbf{Effet physique} \\
+\midrule
+\textbf{Gravite (EGM96 20x20)} &
+  L'attraction de la Terre. La Terre n'est pas une sphere parfaite : elle est
+  aplatie aux poles et bosselee. Le modele ``20x20'' capture ces irregularites
+  jusqu'a un certain niveau de detail. \\
+\textbf{Trainee (NRLMSISE-00)} &
+  Meme a 700 km, il reste des traces d'atmosphere. Ce frottement infime ralentit
+  le satellite et le fait lentement descendre. Le modele depend de l'activite
+  solaire. \\
+\textbf{Pression solaire (SRP)} &
+  La lumiere du Soleil exerce une minuscule poussee sur le satellite (les photons
+  ont une quantite de mouvement). Negligeable a court terme, mais mesurable. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Le code commente}
+
+\begin{lstlisting}[style=python]
+def creer_propagateur(masse_kg=100.0, surface_drag_m2=1.0, cd=2.2,
+                      surface_srp_m2=1.0, cr=1.5):
+    # Reperes de reference
+    gcrf = FramesFactory.getGCRF()   # repere inertiel (fixe / etoiles)
+    itrf = FramesFactory.getITRF(IERSConventions.IERS_2010, True)
+    soleil = CelestialBodyFactory.getSun()
+
+    # Ellipsoide terrestre WGS84 (la "forme" de la Terre)
+    terre = OneAxisEllipsoid(
+        Constants.WGS84_EARTH_EQUATORIAL_RADIUS,
+        Constants.WGS84_EARTH_FLATTENING, itrf)
+
+    # FORCE 1 : gravite
+    fournisseur_gravite = GravityFieldFactory.getNormalizedProvider(20, 20)
+    force_gravite = HolmesFeatherstoneAttractionModel(itrf, fournisseur_gravite)
+
+    # FORCE 2 : trainee atmospherique
+    meteo = CssiSpaceWeatherData(CssiSpaceWeatherData.DEFAULT_SUPPORTED_NAMES)
+    atmosphere = NRLMSISE00(meteo, soleil, terre)
+    force_drag = DragForce(atmosphere, IsotropicDrag(surface_drag_m2, cd))
+
+    # FORCE 3 : pression solaire (CORRECTION : passer "terre", pas son rayon)
+    modele_srp = IsotropicRadiationSingleCoefficient(surface_srp_m2, cr)
+    force_srp = SolarRadiationPressure(soleil, terre, modele_srp)
+
+    # Integrateur numerique (tolerances passees telles quelles)
+    tolerances = NumericalPropagator.tolerances(1.0, orbite_ref,
+                                                OrbitType.CARTESIAN)
+    integrateur = DormandPrince853Integrator(
+        0.001, 300.0,
+        tolerances[0],     # tolerances absolues
+        tolerances[1])     # tolerances relatives
+
+    # Assemblage
+    propagateur = NumericalPropagator(integrateur)
+    propagateur.setOrbitType(OrbitType.CARTESIAN)
+    propagateur.addForceModel(force_gravite)
+    propagateur.addForceModel(force_drag)
+    propagateur.addForceModel(force_srp)
+    return propagateur
+\end{lstlisting}
+
+\begin{defbox}[Les deux reperes : GCRF et ITRF]
+\begin{itemize}[noitemsep]
+  \item \textbf{GCRF} : repere \emph{inertiel}, fixe par rapport aux etoiles
+    lointaines. Ne tourne pas avec la Terre. On y exprime les positions/vitesses.
+  \item \textbf{ITRF} : repere \emph{terrestre}, qui tourne avec la Terre. Utilise
+    pour les modeles lies a la Terre (gravite, atmosphere).
+\end{itemize}
+Orekit jongle automatiquement entre les deux.
+\end{defbox}
+
+\begin{defbox}[L'integrateur Dormand-Prince 853]
+Calculer une trajectoire revient a resoudre une equation differentielle. On ne
+peut pas la resoudre d'un coup : on avance \textbf{pas a pas} dans le temps.
+L'integrateur Dormand-Prince est une methode tres precise pour faire ces petits
+pas. Il est \textbf{adaptatif} : il prend de petits pas quand la trajectoire
+change vite, et de grands pas quand elle est calme, pour optimiser precision et
+vitesse.
+\end{defbox}
+
+\begin{attention}[Les deux points delicats de cette cellule]
+\begin{enumerate}[noitemsep]
+  \item \texttt{SolarRadiationPressure(soleil, \textbf{terre}, modele\_srp)} :
+    on passe l'objet \texttt{terre} complet (un \texttt{OneAxisEllipsoid}),
+    PAS \texttt{terre.getEquatorialRadius()} (un nombre). C'est un changement
+    impose par Orekit 12.x.
+  \item \texttt{tolerances[0]} et \texttt{tolerances[1]} sont des tableaux Java
+    \texttt{double[]}. Avec \texttt{orekit-jpype}, on les donne directement a
+    l'integrateur. L'ancien wrapper JCC exigeait
+    \texttt{JArray\_double.cast\_()} : cette conversion n'existe plus ici.
+\end{enumerate}
+\end{attention}
+
+\section{Cellule 4 -- Creer un satellite}
+
+\begin{lstlisting}[style=python]
+def creer_etat_satellite(sma_km, exc, inc_deg, raan_deg,
+                         aop_deg, anomalie_deg, date_epoch, masse_kg=100.0):
+    gcrf = FramesFactory.getGCRF()
+    orbite = KeplerianOrbit(
+        float(sma_km * 1000.0),     # km -> METRES (tres important !)
+        float(exc), float(math.radians(inc_deg)),
+        float(math.radians(aop_deg)), float(math.radians(raan_deg)),
+        float(math.radians(anomalie_deg)),
+        PositionAngleType.TRUE, gcrf, date_epoch,
+        Constants.WGS84_EARTH_MU)
+    return SpacecraftState(orbite, float(masse_kg))
+\end{lstlisting}
+
+\begin{attention}[Deux pieges a connaitre]
+\begin{enumerate}[noitemsep]
+  \item \textbf{Les unites} : Orekit travaille en \textbf{metres} et en
+    \textbf{radians}, jamais en kilometres ni en degres. D'ou les conversions
+    \texttt{* 1000.0} et \texttt{math.radians(...)}.
+  \item \textbf{Les float()} : on entoure chaque nombre de \texttt{float(...)}
+    pour eviter que NumPy passe des types \texttt{numpy.float64} que le wrapper
+    Java ne reconnait pas toujours.
+\end{enumerate}
+\end{attention}
+
+\begin{defbox}[Qu'est-ce qu'un SpacecraftState ?]
+Un \texttt{SpacecraftState} represente l'\textbf{etat complet} d'un satellite a
+un instant donne : sa position, sa vitesse, sa masse et sa date. C'est la
+``photo instantanee'' du satellite.
+\end{defbox}
+
+\section{Cellule 5 -- Planifier une conjonction et propager}
+
+\begin{pourquoi}[Pourquoi faut-il \emph{planifier} la conjonction ?]
+Deux objets places sans precaution sur des orbites croisees ne se rencontrent
+presque jamais : il faut qu'ils arrivent au point de croisement \emph{au meme
+instant}. Dans la premiere version du notebook, le debris etait place a l'oppose
+du satellite, sur une orbite de meme periode : les deux objets restaient a plus
+de 13\,000 km l'un de l'autre pendant trois jours, et aucune conjonction n'etait
+detectee. On construit donc le debris \emph{a partir} de la rencontre voulue.
+\end{pourquoi}
+
+\begin{defbox}[La methode en trois temps]
+\begin{enumerate}[noitemsep]
+  \item On propage le satellite jusqu'a l'instant de rencontre vise (environ
+    36 h apres l'epoque), au moment ou il passe en montant a 76° de latitude.
+  \item A cet instant, on construit l'etat du debris : meme point, decale de
+    350 m vers le haut (direction radiale), et meme vitesse dont on inverse la
+    composante nord. Le debris descend donc quand le satellite monte.
+  \item On \textbf{retro-propage} le debris jusqu'a l'epoque initiale : Orekit
+    sait integrer le mouvement a rebours. On obtient son etat de depart.
+\end{enumerate}
+\end{defbox}
+
+\begin{lstlisting}[style=python]
+def planifier_conjonction(etat1, tca_h=36.0, latitude_deg=76.0, miss_m=350.0):
+    # 1. r1, v1 : position et vitesse du satellite au TCA vise
+    # 2. repere local radial / est / nord
+    u_r = r1 / np.linalg.norm(r1)
+    u_e = np.cross([0.0, 0.0, 1.0], u_r); u_e /= np.linalg.norm(u_e)
+    u_n = np.cross(u_r, u_e)
+    v2 = v1 - 2.0 * np.dot(v1, u_n) * u_n   # composante nord inversee
+    r2 = r1 + miss_m * u_r                  # decalage radial = miss distance
+    orbite_tca = CartesianOrbit(PVCoordinates(Vector3D(...), Vector3D(...)),
+                                gcrf, date_tca, mu)
+    # 3. retro-propagation jusqu'a l'epoque
+    prop2.setInitialState(SpacecraftState(orbite_tca, masse_kg))
+    etat2 = prop2.propagate(date0)
+    return etat2, plan
+\end{lstlisting}
+
+\begin{note}[Pourquoi inverser la composante nord, et pourquoi 76° ?]
+Inverser la composante nord de la vitesse conserve l'inclinaison : le debris est
+donc lui aussi en orbite heliosynchrone a 98,6°, mais avec un autre RAAN
+(environ 105° contre 0°). C'est le cas reel des orbites SSO, qui se croisent
+toutes pres des poles. La latitude du croisement fixe l'angle entre les deux
+trajectoires, donc la vitesse relative : a 76°, elle vaut environ 11,8 km/s,
+tres proche des 11,7 km/s de la collision Iridium-33 / Cosmos-2251 (2009), qui
+s'est produite a 72° de latitude nord.
+\end{note}
+
+\begin{note}[Pourquoi un decalage radial ?]
+La vitesse relative est dirigee selon le nord local. Un decalage radial lui est
+perpendiculaire : la distance de passage au TCA est alors exactement le decalage
+choisi (350 m).
+\end{note}
+
+La fonction \texttt{propager\_paire} propage ensuite les deux objets pendant
+trois jours :
+
+\begin{lstlisting}[style=python]
+def propager_paire(etat1, etat2, duree_jours=3, pas_sec=60.0):
+    prop1 = creer_propagateur(); prop2 = creer_propagateur()
+    prop1.setInitialState(etat1); prop2.setInitialState(etat2)
+    n_pas = int(duree_jours * 86400.0 / pas_sec)
+    for i in range(n_pas):
+        t = float(i) * pas_sec
+        date_cible = etat1.getDate().shiftedBy(t)
+        temps[i] = t
+        pos1[i], vel1[i] = _pv_numpy(prop1.propagate(date_cible))
+        pos2[i], vel2[i] = _pv_numpy(prop2.propagate(date_cible))
+    return temps, pos1, pos2, vel1, vel2
+\end{lstlisting}
+
+\begin{itemize}[noitemsep]
+  \item On cree \textbf{deux propagateurs independants}, un par objet.
+  \item On pre-alloue des tableaux NumPy (\texttt{np.zeros}) pour la performance.
+  \item A chaque pas, \texttt{shiftedBy(t)} calcule la date $t$ secondes apres
+    le depart, et \texttt{propagate(...)} calcule l'etat a cette date.
+  \item On stocke les positions \textbf{et les vitesses} (en metres et m/s) :
+    les vitesses servent a interpoler finement la trajectoire a la cellule 6.
+\end{itemize}
+
+\begin{pourquoi}[Pourquoi un pas de 60 secondes ?]
+C'est un compromis de temps de calcul : 4\,320 points par objet pour trois jours.
+Mais a 12 km/s, les deux objets parcourent environ 700 km l'un par rapport a
+l'autre entre deux points. Le pas de 60 s ne suffit donc \textbf{pas} a mesurer
+une distance de passage de quelques centaines de metres : c'est la cellule 6 qui
+s'en charge, par interpolation.
+\end{pourquoi}
+
+\section{Cellule 6 -- Detecter les conjonctions}
+
+\begin{defbox}[Le principe : reperer, puis affiner]
+La distance entre les deux objets monte et descend au cours du temps. Une
+conjonction correspond a un \textbf{creux} (minimum local) de cette distance.
+La detection se fait en deux temps :
+\begin{enumerate}[noitemsep]
+  \item \textbf{Reperage grossier} : on cherche les points echantillonnes plus
+    proches que leurs deux voisins, sous un seuil large (1\,000 km).
+  \item \textbf{Affinage} : entre les deux points voisins, on reconstruit la
+    trajectoire relative en continu et on cherche l'instant exact du minimum.
+    On ne garde que les passages a moins de 10 km.
+\end{enumerate}
+\end{defbox}
+
+\begin{lstlisting}[style=python]
+rel = CubicHermiteSpline(temps, pos1 - pos2, vel1 - vel2, axis=0)
+for i in range(1, len(dist_km) - 1):
+    if not (dist_km[i] < dist_km[i-1] and dist_km[i] <= dist_km[i+1]
+            and dist_km[i] < seuil_grossier_km):
+        continue
+    res = minimize_scalar(lambda t: float(np.linalg.norm(rel(t))),
+                          bounds=(temps[i-1], temps[i+1]), method="bounded")
+    tca_s, miss_m = float(res.x), float(res.fun)
+    if miss_m / 1000.0 < seuil_km:
+        vrel_ms = float(np.linalg.norm(rel(tca_s, 1)))   # derivee de la spline
+\end{lstlisting}
+
+\begin{defbox}[La spline cubique d'Hermite]
+Une \textbf{spline d'Hermite} est une courbe qui passe par les points connus
+\emph{en respectant aussi la vitesse} en chacun d'eux. Comme on connait position
+et vitesse toutes les 60 s, elle reconstitue la trajectoire entre deux points
+avec une erreur inferieure au metre. C'est ce qui permet de retrouver une
+distance de passage de 351 m alors que le point echantillonne le plus proche
+peut se trouver a plusieurs centaines de kilometres du vrai minimum.
+\end{defbox}
+
+\begin{note}[Pourquoi pas une simple parabole ?]
+La premiere version ajustait une parabole sur trois valeurs de distance. Cela
+ne fonctionne pas ici : pres du TCA, la distance a la forme d'un \og V \fg{}
+tres pointu (les objets se croisent en ligne droite), pas d'une parabole.
+\end{note}
+
+\begin{note}[Pourquoi plusieurs conjonctions sont-elles detectees ?]
+Le scenario en produit une dizaine sous 10 km. Les deux orbites ont presque la
+meme periode et se coupent en deux points opposes : les objets se retrouvent
+donc pres d'un point de croisement a chaque demi-orbite, avec un decalage qui
+grandit peu a peu. La conjonction planifiee est la plus proche (351 m) ; les
+autres sont des rapprochements secondaires, phenomene bien reel pour des objets
+a la meme altitude.
+\end{note}
+
+\section{Cellule 7 -- Visualiser}
+
+Cette cellule trace deux graphiques. Le premier montre la distance entre les
+deux objets sur les trois jours, en \textbf{echelle logarithmique} (elle varie
+de quelques centaines de metres a plus de 10\,000 km), avec les seuils de 10 km
+et de 1 km et les TCA affines. Le second est un zoom de $\pm 5$ secondes autour
+de la conjonction la plus proche : on y voit le \og V \fg{} de la rencontre.
+Elle sert de \textbf{verification visuelle} : la conjonction planifiee doit
+apparaitre a l'instant et a la distance prevus.
+
+\section{Cellule 8 -- Calculer la probabilite de collision (Foster)}
+
+\begin{defbox}[La methode de Foster]
+La methode de \textbf{Foster} (NASA, 1992) calcule $P_c$ en \textbf{integrant}
+(faisant la somme continue) la densite de probabilite de presence des objets
+sur un petit disque appele le \emph{hard-body radius}. Concretement : on imagine
+un nuage de positions possibles (gaussien) et on calcule quelle fraction de ce
+nuage tombe dans la zone de collision.
+\end{defbox}
+
+\begin{formule}[L'integrale de Foster]
+\[
+P_c = \iint_{\text{disque } r_{HB}}
+  \frac{1}{2\pi\,\sigma_x\,\sigma_y}\,
+  \exp\!\left(-\frac{1}{2}\left[\frac{x^2}{\sigma_x^2}
+  + \frac{y^2}{\sigma_y^2}\right]\right) dx\,dy
+\]
+\begin{itemize}[noitemsep]
+  \item $\sigma_x, \sigma_y$ : les incertitudes (ecarts-types) combinees.
+  \item $r_{HB}$ : le rayon ``corps dur'' = somme des rayons des deux objets.
+  \item L'integrale somme la probabilite sur tout le disque de collision.
+\end{itemize}
+\end{formule}
+
+\begin{lstlisting}[style=python]
+from scipy.integrate import dblquad
+
+def calculer_pc_foster(miss_dist_m, sigma_x_m, sigma_y_m, r_hb_m=10.0):
+    C = 1.0 / (2.0 * math.pi * sigma_x_m * sigma_y_m)
+    def integrande(y, x):
+        return C * math.exp(-0.5*((x/sigma_x_m)**2 + (y/sigma_y_m)**2))
+    # bornes du disque de rayon r_hb centre sur la miss distance
+    pc, _ = dblquad(integrande, x_min, x_max, y_bas, y_haut)
+    return float(np.clip(pc, 0.0, 1.0))
+\end{lstlisting}
+
+\begin{itemize}[noitemsep]
+  \item \texttt{dblquad} est la fonction de SciPy qui calcule une integrale
+    double (sur une surface 2D).
+  \item \texttt{np.clip(pc, 0, 1)} force le resultat a rester entre 0 et 1
+    (securite numerique).
+\end{itemize}
+
+\begin{attention}[Le cas d'une miss distance nulle]
+Une miss distance de 0 m est le cas le \textbf{plus dangereux} : la fonction
+doit alors renvoyer la $P_c$ maximale. La premiere version renvoyait 0 dans ce
+cas (test \texttt{miss\_dist\_m <= 0}), ce qui donnait une probabilite nulle a
+une partie des evenements a risque. Le test est desormais
+\texttt{miss\_dist\_m < 0} : seules les valeurs negatives sont rejetees.
+\end{attention}
+
+\section{Cellule 9 -- Generer une serie de CDM}
+
+\begin{defbox}[Pourquoi une "serie" de CDM et pas un seul ?]
+Dans la realite, un evenement de conjonction n'est pas annonce par un seul
+message. L'armee de l'air americaine emet \textbf{un nouveau CDM chaque jour}
+pendant la semaine precedant le TCA, en affinant la prediction au fur et a
+mesure que de nouvelles observations radar arrivent. On simule donc une
+\textbf{serie de 7 CDM} par evenement.
+\end{defbox}
+
+\begin{defbox}[Le modele de bruit]
+Plus on est \textbf{loin} du TCA, plus l'incertitude est grande (peu
+d'observations). Plus on s'\textbf{approche}, plus l'incertitude diminue (plus
+d'observations). Le code modelise cela en faisant decroitre les ecarts-types
+$\sigma$ au fil des jours :
+\end{defbox}
+
+\begin{lstlisting}[style=python]
+for jour in range(n_cdm, 0, -1):   # de J-7 a J-1
+    # la covariance diminue en approchant du TCA
+    scale = (1.0 + 0.3 * (jour - 1)) * rng.uniform(0.85, 1.15)
+    sigma_r1 = sigma_r_base * scale
+    # ... la miss distance mesuree oscille autour de la vraie valeur
+    miss_mesuree = max(0.0, miss_dist_vraie_m + rng.normal(0, sigma_r1*0.5))
+    pc = calculer_pc_foster(miss_mesuree, sigma_x, sigma_y, r_hb_m)
+\end{lstlisting}
+
+\begin{note}[Le label de supervision]
+Chaque CDM porte un \texttt{final\_risk\_label} : 1 si la vraie miss distance est
+inferieure a 100 m (conjonction dangereuse), 0 sinon. C'est la \textbf{reponse
+correcte} que le reseau de neurones devra apprendre a predire. On la connait
+parce qu'on a simule l'evenement nous-memes.
+\end{note}
+
+\section{Cellule 10 -- Generer le dataset complet}
+
+\begin{defbox}[La strategie de distribution 95/5]
+On genere \textbf{10 000 evenements}, dont :
+\begin{itemize}[noitemsep]
+  \item \textbf{95\%} a faible risque (miss distance > 100 m) -- label 0
+  \item \textbf{5\%} a risque eleve (miss distance < 100 m) -- label 1
+\end{itemize}
+Cette proportion desequilibree reflete la realite : les vraies conjonctions
+dangereuses sont rares. Le reseau doit apprendre a reperer ces 5\% au milieu
+de 95\% de fausses alertes.
+\end{defbox}
+
+\begin{lstlisting}[style=python]
+def generer_dataset(n_evenements=10000, n_cdm=7, seed_global=2025):
+    rng = np.random.default_rng(seed_global)
+    n_positifs = int(0.05 * n_evenements)
+    # miss distances : loi log-normale (beaucoup de loin, peu de pres)
+    miss_neg = rng.lognormal(np.log(500.0), 1.0, n_negatifs)
+    miss_pos = rng.lognormal(np.log(30.0),  0.8, n_positifs)
+    # ... boucle tqdm sur les 10000 evenements
+    for i in tqdm(range(n_evenements)):
+        serie = generer_serie_cdm(...)
+        tous_cdm.extend(serie)
+    return pd.DataFrame(tous_cdm)
+\end{lstlisting}
+
+\begin{defbox}[La loi log-normale et la graine aleatoire]
+\begin{itemize}[noitemsep]
+  \item \textbf{Loi log-normale} : une distribution ou il y a beaucoup de petites
+    valeurs et quelques grandes. Parfaite pour les miss distances : beaucoup de
+    passages lointains, peu de passages tres proches.
+  \item \textbf{Graine (seed)} : \texttt{default\_rng(2025)} fixe le hasard. En
+    relancant avec la meme graine, on obtient \emph{exactement} le meme dataset.
+    C'est essentiel pour la \textbf{reproductibilite} scientifique.
+\end{itemize}
+\end{defbox}
+
+\section{Cellule 11 -- Sauvegarder}
+
+Trois fichiers sont produits :
+\begin{itemize}[noitemsep]
+  \item Le \textbf{CSV} via \texttt{df.to\_csv(...)} : les 70 000 lignes.
+  \item Le \textbf{fichier Excel} via \texttt{df.to\_excel(...)} (bibliotheque
+    \texttt{openpyxl}) : le meme contenu, dans une feuille \texttt{CDM} dont la
+    ligne d'en-tete est figee.
+  \item Le \textbf{JSON} de statistiques : pour chaque variable, on calcule la
+    moyenne, l'ecart-type, le min, le max et les percentiles. Ces valeurs
+    serviront a \textbf{normaliser} les donnees avant de les donner au reseau
+    de neurones.
+\end{itemize}
+
+\begin{defbox}[Pourquoi normaliser ?]
+Un reseau de neurones apprend mieux quand toutes ses entrees sont a la meme
+echelle (typiquement entre 0 et 1, ou centrees sur 0). Or nos variables ont des
+echelles tres differentes (une miss distance en milliers de metres, une
+probabilite entre 0 et 1...). On stocke donc les statistiques pour pouvoir
+\textbf{recentrer et reduire} chaque variable dans le Module 5.
+\end{defbox}
+
+\section{Cellule 12 -- Analyser visuellement}
+
+Six graphiques verifient que le dataset est sain : distribution des miss
+distances, distribution de $P_c$, evolution de $P_c$ dans les series, distribution
+des vitesses, covariances par label, et une matrice de correlation entre
+variables. C'est le \textbf{controle qualite} visuel du dataset.
+
+\begin{note}[L'avertissement sur les polices (Glyph missing)]
+Les avertissements \texttt{Glyph 8321 missing} rencontres ne sont PAS des
+erreurs. Ils signalent juste que la police Arial ne contient pas les petits
+chiffres en indice (comme dans ``log$_{10}$''). Le graphique est correct. On
+peut soit remplacer ``log$_{10}$'' par ``log10'', soit changer de police pour
+DejaVu Sans.
+\end{note}
+
+\section{Cellule 13 -- Rapport de validation}
+
+Cette derniere cellule fait un \textbf{controle final automatique} :
+\begin{itemize}[noitemsep]
+  \item Verifie qu'il n'y a aucune valeur manquante.
+  \item Verifie que chaque serie a bien exactement 7 CDM.
+  \item Verifie que le ratio de cas positifs est entre 2\% et 15\%.
+  \item Verifie que toutes les valeurs sont physiquement coherentes.
+  \item Liste les fichiers produits.
+\end{itemize}
+Les \texttt{assert} sont des \textbf{garde-fous} : si une condition n'est pas
+remplie, le programme s'arrete avec un message d'erreur clair, plutot que de
+laisser passer un dataset corrompu.
+
+\section{Cellule 14 -- Exporter les ephemerides pour le Module 3}
+
+Le Module 3 (filtre de Kalman UKF) simule des mesures radar a partir d'une
+trajectoire de reference. Cette cellule lui fournit celles d'Orekit, a la place
+de sa trajectoire simplifiee interne.
+
+\begin{lstlisting}[style=python]
+def exporter_ephemerides(etat_initial, chemin, debut_h, duree_h=24.0, pas_sec=10.0):
+    eme2000 = FramesFactory.getEME2000()
+    prop = creer_propagateur(); prop.setInitialState(etat_initial)
+    # en-tete : t_s, utc, x_m, y_m, z_m, vx_mps, vy_mps, vz_mps
+    for k in range(n_pts):
+        t  = debut_h * 3600.0 + k * pas_sec
+        pv = prop.propagate(date0.shiftedBy(t)).getPVCoordinates(eme2000)
+        # ... une ligne par instant
+\end{lstlisting}
+
+\begin{itemize}[noitemsep]
+  \item Un fichier CSV \textbf{par objet} : \texttt{ephemerides\_sat1.csv} et
+    \texttt{ephemerides\_debris.csv}.
+  \item Le format est celui que le Module 3 sait lire : temps en secondes, date
+    UTC, position en metres et vitesse en m/s, dans le repere inertiel EME2000,
+    avec un point toutes les 10 secondes.
+  \item La fenetre couvre \textbf{24 heures centrees sur la conjonction} : le
+    filtre a ainsi le temps de converger (plusieurs passages radar) avant le TCA.
+  \item Un controle final relit les deux fichiers et verifie qu'ils redonnent
+    bien la distance de passage au TCA.
+\end{itemize}
+
+Cote Module 3, la commande est :
+\texttt{python run\_m3.py -{}-truth-csv ephemerides\_sat1.csv}.
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\chapter{Synthese : ce que vous devez savoir reexpliquer}
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\section{Les 10 idees-cles a retenir absolument}
+
+\begin{enumerate}
+  \item \textbf{Objectif} : generer un dataset synthetique de CDM pour entrainer
+    l'IA, car les vraies donnees sont rares et limitees.
+  \item \textbf{Orekit} est la bibliotheque de reference (ecrite en Java) qui
+    fait tous les calculs de mecanique orbitale.
+  \item \textbf{Six elements de Kepler} suffisent a decrire une orbite : taille,
+    forme, et trois orientations, plus la position.
+  \item \textbf{Le propagateur} calcule la trajectoire en tenant compte de trois
+    forces : gravite, trainee atmospherique, pression solaire.
+  \item \textbf{Une conjonction} est un passage rapproche, caracterise par le TCA,
+    la miss distance et la vitesse relative.
+  \item \textbf{La conjonction est planifiee} : le debris est construit au point
+    de rencontre puis retro-propage. \textbf{La detection} repere les minima
+    locaux de distance, affines par une spline d'Hermite.
+  \item \textbf{La probabilite Pc} (methode Foster) integre l'incertitude
+    gaussienne sur un disque de collision.
+  \item \textbf{Une serie de 7 CDM} simule l'affinage quotidien de la prediction,
+    avec une incertitude qui diminue en approchant du TCA.
+  \item \textbf{La distribution 95/5} reproduit la rarete des vraies conjonctions
+    dangereuses.
+  \item \textbf{La validation finale} garantit l'integrite du dataset avant de
+    passer au module suivant.
+\end{enumerate}
+
+\section{Questions types pour tester votre comprehension}
+
+\begin{note}[Entrainez-vous a repondre a ces questions]
+\begin{enumerate}[noitemsep]
+  \item Pourquoi genere-t-on des donnees synthetiques plutot que reelles ?
+  \item Quelle est la difference entre le repere GCRF et le repere ITRF ?
+  \item Pourquoi convertit-on les km en metres et les degres en radians ?
+  \item Que se passe-t-il si on execute \texttt{initVM()} deux fois ?
+  \item Pourquoi un seul CDM ne suffit-il pas (pourquoi une serie) ?
+  \item Pourquoi le debris est-il construit au TCA puis retro-propage ?
+  \item Pourquoi la covariance diminue-t-elle en approchant du TCA ?
+  \item Que represente le seuil $P_c > 10^{-4}$ ?
+  \item Pourquoi utilise-t-on une loi log-normale pour les miss distances ?
+  \item A quoi servent les fichiers de statistiques de normalisation ?
+\end{enumerate}
+\end{note}
+
+\section{Le glossaire complet}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\rowcolor{AsamaanBlue!12}
+\textbf{Terme} & \textbf{Definition} \\
+\midrule
+CDM & Conjunction Data Message : message d'alerte de collision. \\
+TCA & Time of Closest Approach : instant du passage le plus proche. \\
+Miss distance & Distance minimale entre deux objets au TCA. \\
+Pc & Probabilite de collision (entre 0 et 1). \\
+LEO & Low Earth Orbit : orbite basse (160 a 2000 km). \\
+SSO & Sun-Synchronous Orbit : orbite heliosynchrone. \\
+Orekit & Bibliotheque Java de mecanique spatiale. \\
+JVM & Java Virtual Machine : execute le code Java. \\
+Propagateur & Moteur qui calcule la trajectoire future. \\
+Element de Kepler & Un des 6 nombres decrivant une orbite. \\
+GCRF & Repere inertiel fixe par rapport aux etoiles. \\
+ITRF & Repere terrestre qui tourne avec la Terre. \\
+Covariance & Matrice decrivant l'incertitude de position. \\
+RTN & Repere local Radial-Tangentiel-Normal. \\
+Foster & Methode de calcul de Pc par integration. \\
+Seed & Graine aleatoire pour la reproductibilite. \\
+Normalisation & Mise a l'echelle des donnees pour le reseau. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{1cm}
+\begin{center}
+\begin{tcolorbox}[colback=AsamaanGold!10,colframe=AsamaanGold,width=0.92\linewidth,
+    fontupper=\small]
+  \centering
+  \textbf{Felicitations !} Si vous comprenez tout ce document, vous maitrisez
+  l'integralite du Module 1 et pouvez le reexpliquer a n'importe qui. Vous etes
+  pret pour le Module 5 (LSTM) ou le Module 3 (UKF).
+\end{tcolorbox}
+\end{center}
+
+\end{document}

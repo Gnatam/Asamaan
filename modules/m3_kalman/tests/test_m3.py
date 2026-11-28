@@ -2,12 +2,12 @@
 import numpy as np
 import pytest
 
-from sora_kalman.constants import MU
-from sora_kalman.dynamics import elements_to_state, propagate, accel_j2
-from sora_kalman.filter import initial_guess, run_ukf
-from sora_kalman.metrics import raw_position, summarize
-from sora_kalman.radar import DEFAULT_STATIONS, gmst, residual_z
-from sora_kalman.simulate import Truth, generate_truth, simulate_measurements
+from asamaan_kalman.constants import MU
+from asamaan_kalman.dynamics import elements_to_state, propagate, accel_j2
+from asamaan_kalman.filter import initial_guess, run_ukf
+from asamaan_kalman.metrics import raw_position, summarize
+from asamaan_kalman.radar import DEFAULT_STATIONS, gmst, residual_z
+from asamaan_kalman.simulate import Truth, generate_truth, simulate_measurements
 
 
 def energy(s):
