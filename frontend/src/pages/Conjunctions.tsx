@@ -36,12 +36,13 @@ export function ConjunctionsPage() {
       </div>
       <Panel flush>
         <DataTable
-          columns={['Référence', 'Primaire', 'Secondaire', 'TCA dans', 'Distance', 'Pc', 'Risque', 'Statut']}
-          align={['left', 'left', 'left', 'num', 'num', 'num', 'left', 'left']}
+          columns={['Référence', 'Primaire', 'Secondaire', 'TCA dans', 'Distance', 'Pc', 'Risque', 'Statut', 'Origine']}
+          align={['left', 'left', 'left', 'num', 'num', 'num', 'left', 'left', 'left']}
           onRowClick={(i) => navigate(`/conjunctions/${rows[i].id}`)}
           rows={rows.map((c) => [
             <span className="mono">{c.id}</span>, c.primary_id, c.secondary_id, tcaText(c.tca), meters(c.miss_distance_m), pcText(c.pc),
             <RiskChip level={c.risk_level} />, conjStatusChip(c),
+            c.source === 'demo' ? <span className="muted">Démonstration</span> : <span className="tone-ok">Modules M1 et M3</span>,
           ])}
         />
       </Panel>
@@ -63,6 +64,7 @@ export function ConjunctionDetail() {
   const secondary = data.objects.find((o) => o.id === c.secondary_id);
   const maneuvers = data.maneuvers.filter((m) => m.conjunction_id === c.id);
   const canPlan = CAN.simulate(user.role) && c.status !== 'mitigated';
+  const real = c.source !== 'demo';
 
   return (
     <>
@@ -84,12 +86,24 @@ export function ConjunctionDetail() {
       <MetricStrip items={[
         { label: 'TCA dans', value: tcaText(c.tca), note: dateTime(c.tca) },
         { label: 'Distance de passage', value: meters(c.miss_distance_m), note: 'Au rapprochement maximal' },
-        { label: 'Probabilité de collision', value: pcText(c.pc), tone: `risk-${c.risk_level}`, note: 'Valeur de démonstration' },
-        { label: 'Vitesse relative', value: primary && secondary ? `${fr(relativeSpeed(primary, secondary), 2)} km/s` : 'Inconnue', note: 'Estimée à partir des plans orbitaux' },
+        { label: 'Probabilité de collision', value: pcText(c.pc), tone: `risk-${c.risk_level}`, note: real ? 'Pc de référence, covariances du filtre M3' : 'Valeur de démonstration' },
+        c.relative_velocity_mps
+          ? { label: 'Vitesse relative', value: `${fr(c.relative_velocity_mps / 1000, 2)} km/s`, note: 'Calculée sur les trajectoires Orekit' }
+          : { label: 'Vitesse relative', value: primary && secondary ? `${fr(relativeSpeed(primary, secondary), 2)} km/s` : 'Inconnue', note: 'Estimée à partir des plans orbitaux' },
       ]} />
       <div className="grid-2 mt">
         <Panel title="Plan de rencontre"><EncounterPlane conjunction={c} primary={primary} secondary={secondary} /></Panel>
-        <Panel title="Évolution de la probabilité"><PcTrend conjunction={c} /></Panel>
+        {real ? (
+          <Panel title="Estimation du risque" subtitle="Chaîne réelle : trajectoires Orekit (M1), puis filtre de Kalman (M3).">
+            <KV rows={[
+              ['Distance estimée par le filtre', meters(c.miss_distance_m)],
+              ['Distance réelle (simulation Orekit)', c.true_miss_distance_m != null ? meters(c.true_miss_distance_m) : 'Inconnue'],
+              ['Incertitude dans le plan de conjonction', c.sigma_encounter_m ? `σ ${fr(c.sigma_encounter_m[0], 0)} m et ${fr(c.sigma_encounter_m[1], 0)} m` : 'Inconnue'],
+              ['Méthode de calcul de la Pc', c.pc_method ?? 'Inconnue'],
+            ]} />
+            <p className="notice info mt-sm">Une seule estimation est disponible : l’historique des messages de conjonction sera alimenté par le module 5.</p>
+          </Panel>
+        ) : <Panel title="Évolution de la probabilité"><PcTrend conjunction={c} /></Panel>}
       </div>
       <div className="grid-2 mt">
         <Panel title="Paramètres de l’événement">
@@ -97,8 +111,8 @@ export function ConjunctionDetail() {
             ['Objet primaire', <Link className="link" to={`/objects/${c.primary_id}`}>{primary?.name ?? c.primary_id}</Link>],
             ['Objet secondaire', <Link className="link" to={`/objects/${c.secondary_id}`}>{secondary?.name ?? c.secondary_id}</Link>],
             ['Instant du rapprochement', dateTime(c.tca)],
-            ['Origine des données', c.source === 'demo' ? 'Scénario de démonstration' : c.source],
-            ['Covariances', 'Diagonales de démonstration, en attente du module 3'],
+            ['Origine des données', real ? 'Trajectoires Orekit (module 1)' : 'Scénario de démonstration'],
+            ['Covariances', real ? 'Estimées par le filtre de Kalman (module 3)' : 'Diagonales de démonstration'],
           ]} />
         </Panel>
         <Panel title="Manœuvres étudiées" subtitle="Scénarios d’évitement simulés pour cet événement.">

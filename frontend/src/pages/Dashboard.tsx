@@ -146,7 +146,7 @@ function situation(data: MissionData, role: Role): string {
     analyst: `${data.conjunctions.filter((c) => c.status === 'new' || c.status === 'monitoring').length} conjonction(s) à qualifier.`,
     engineer: `${data.conjunctions.filter((c) => c.status === 'escalated').length} cas transmis par l’analyse.`,
     director: `${data.overview.pending_decisions} manœuvre(s) attendent votre décision.`,
-    admin: `${data.modules.filter((m) => m.status === 'validated').length} modules validés sur ${data.modules.length}.`,
+    admin: `${data.modules.filter((m) => m.status === 'validated').length} modules raccordés sur ${data.modules.length}.`,
   };
   return `${head} ${tail[role]}`;
 }

@@ -62,8 +62,9 @@ function stem(pc: number) {
  * -------------------------------------------------------------------------- */
 export function EncounterPlane({ conjunction, primary, secondary }: { conjunction: Conjunction; primary?: SpaceObject; secondary?: SpaceObject }) {
   const c1 = primary?.state.covariance_6x6, c2 = secondary?.state.covariance_6x6;
-  const sx = Math.sqrt((c1?.[0][0] ?? 2500) + (c2?.[0][0] ?? 2500)); // radial
-  const sy = Math.sqrt((c1?.[1][1] ?? 160000) + (c2?.[1][1] ?? 160000)); // le long de la trace
+  const real = conjunction.sigma_encounter_m ?? null; // covariance combinée projetée par le module 3
+  const sx = real ? real[0] : Math.sqrt((c1?.[0][0] ?? 2500) + (c2?.[0][0] ?? 2500)); // radial
+  const sy = real ? real[1] : Math.sqrt((c1?.[1][1] ?? 160000) + (c2?.[1][1] ?? 160000)); // le long de la trace
   const S = 150, extent = 3.3 * Math.max(sx, sy);
   const k = S / extent;
   const angle = 28 * (Math.PI / 180);
@@ -91,11 +92,13 @@ export function EncounterPlane({ conjunction, primary, secondary }: { conjunctio
             <text x={mx + 9} y={my + 4} fill="#ffb27a" fontSize="11">{Math.round(conjunction.miss_distance_m)} m</text>
           </g>
         ) : <text x="300" y="20" textAnchor="end" fill="#ffb27a" fontSize="11">Passage à {Math.round(conjunction.miss_distance_m)} m, hors champ</text>}
-        <text x="8" y={S - 6} fill="#59648c" fontSize="10">Radial</text>
-        <text x={S + 6} y="14" fill="#59648c" fontSize="10">Le long de la trace</text>
+        <text x="8" y={S - 6} fill="#59648c" fontSize="10">{real ? 'Axe principal 1' : 'Radial'}</text>
+        <text x={S + 6} y="14" fill="#59648c" fontSize="10">{real ? 'Axe principal 2' : 'Le long de la trace'}</text>
         <text x={S + sx * k * 3 + 4} y={S + 14} fill="#7fd6ff" fontSize="10" opacity=".8">3σ</text>
       </svg>
-      <figcaption>Ellipses 1σ, 2σ et 3σ de la covariance combinée (σ radial {Math.round(sx)} m, σ trace {Math.round(sy)} m). Projection simplifiée sur des covariances de démonstration.</figcaption>
+      <figcaption>{real
+        ? `Ellipses 1σ, 2σ et 3σ de la covariance combinée du filtre de Kalman, projetée dans le plan de conjonction (σ ${Math.round(sx)} m et ${Math.round(sy)} m). L’orientation du vecteur de passage est schématique.`
+        : `Ellipses 1σ, 2σ et 3σ de la covariance combinée (σ radial ${Math.round(sx)} m, σ trace ${Math.round(sy)} m). Projection simplifiée sur des covariances de démonstration.`}</figcaption>
     </figure>
   );
 }

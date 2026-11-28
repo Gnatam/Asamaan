@@ -27,10 +27,11 @@ const CONJ: [string, string, string, number, number, number, RiskLevel][] = [
 ];
 
 export const MODULES: PipelineModule[] = [
-  { id: 1, name: 'Génération de données orbitales', tools: 'GMAT, Orekit', status: 'validated', summary: 'Éphémérides de référence et scénarios de rapprochement.' },
-  { id: 2, name: 'Images optiques synthétiques', tools: 'Blender', status: 'validated', summary: 'Rendus horodatés des objets pour l’entraînement de la détection.' },
-  { id: 3, name: 'Filtrage de Kalman', tools: 'filterpy, Orekit', status: 'pending', summary: 'État 6D et covariance 6×6 à partir des mesures radar bruitées.' },
-  { id: 4, name: 'Détection optique', tools: 'YOLOv8', status: 'pending', summary: 'Repérage des objets dans les flux optiques.' },
+  // Hors ligne, les résultats des modules M1 à M4 ne sont pas disponibles : ils sont servis par l’API.
+  { id: 1, name: 'Génération de données orbitales', tools: 'Orekit', status: 'pending', summary: 'Trajectoires Orekit et séries de CDM. Résultats visibles quand l’API est lancée.' },
+  { id: 2, name: 'Images optiques synthétiques', tools: 'Blender', status: 'pending', summary: 'Images de synthèse annotées. Résultats visibles quand l’API est lancée.' },
+  { id: 3, name: 'Filtrage de Kalman', tools: 'filterpy', status: 'pending', summary: 'État 6D et covariance 6×6. Résultats visibles quand l’API est lancée.' },
+  { id: 4, name: 'Détection optique', tools: 'YOLOv8', status: 'pending', summary: 'Détection des objets dans les images. Résultats visibles quand l’API est lancée.' },
   { id: 5, name: 'Encodeurs LSTM et CNN / ViT', tools: 'PyTorch, ResNet', status: 'pending', summary: 'Caractéristiques temporelles et spatiales.' },
   { id: 6, name: 'Fusion par cross-attention', tools: 'PyTorch', status: 'pending', summary: 'Représentation commune radar + optique.' },
   { id: 7, name: 'Prédiction de la Pc', tools: 'PyTorch MLP', status: 'pending', summary: 'Probabilité de collision, à calibrer avant usage.' },

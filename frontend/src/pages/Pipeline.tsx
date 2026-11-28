@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useMission } from '../state/mission';
 import type { PipelineModule } from '../types';
 import { Chip, KV, OrbitLoader, PageHeader, Panel } from '../components/ui';
+import { DetectionBench } from '../components/DetectionBench';
 
-const STATUS = { validated: ['Validé', 'tone-ok'], demo: ['Simulé', 'tone-dawn'], pending: ['Non raccordé', 'tone-muted'] } as const;
+const STATUS = { validated: ['Raccordé', 'tone-ok'], demo: ['Simulé', 'tone-dawn'], pending: ['Non raccordé', 'tone-muted'] } as const;
 
 /** Contrat d'entrée / sortie et métriques de validation attendues pour chaque module. */
 const SPEC: Record<number, { inputs: string; outputs: string; metrics: [string, string][]; note?: string }> = {
@@ -14,7 +15,7 @@ const SPEC: Record<number, { inputs: string; outputs: string; metrics: [string, 
     metrics: [['Filtre visé', 'UKF ou EKF'], ['RMSE mesuré / filtré', 'En attente'], ['Cohérence NEES / NIS', 'En attente'], ['Covariance', 'Symétrique, semi-définie positive']],
     note: 'La covariance produite ici sert aussi à calculer les Pc de référence qui étiquettent l’apprentissage du module 7.',
   },
-  4: { inputs: 'Images optiques M2', outputs: 'Détections (boîtes, confiance, horodatage)', metrics: [['Modèle', 'YOLOv8'], ['mAP@0,5', 'En attente'], ['Rappel petits objets', 'En attente']] },
+  4: { inputs: 'Images optiques M2', outputs: 'Détections (boîtes, confiance)', metrics: [['Modèle', 'YOLOv8'], ['mAP@0,5', 'En attente'], ['Rappel petits objets', 'En attente']] },
   5: { inputs: 'Recadrages des détections, séries temporelles', outputs: 'Vecteurs de caractéristiques spatiales et temporelles', metrics: [['Spatial', 'ResNet / ViT'], ['Temporel', 'LSTM'], ['Dimension de sortie', 'À définir']] },
   6: { inputs: 'Caractéristiques radar (M3) et optiques (M5) synchronisées', outputs: 'Représentation commune de la rencontre', metrics: [['Mécanisme', 'Cross-attention'], ['Synchronisation', 'Interpolation au même instant'], ['Ablation radar seul / fusion', 'En attente']] },
   7: { inputs: 'Représentation fusionnée', outputs: 'Pc estimée', metrics: [['Modèle', 'MLP'], ['Calibration', 'Fiabilité, Brier'], ['Référence', 'Pc analytique (Foster / Chan)']], note: 'Un score de réseau n’est pas une probabilité physique tant qu’il n’est pas calibré sur des scénarios indépendants.' },
@@ -67,10 +68,17 @@ export function PipelinePage() {
           <KV rows={[['Entrées', spec.inputs], ['Sorties', spec.outputs]]} />
           {spec.note ? <p className="notice info mt-sm">{spec.note}</p> : null}
         </Panel>
-        <Panel title="Validation prévue" subtitle="Les valeurs s’afficheront ici quand le module sera raccordé à l’API.">
-          <KV rows={spec.metrics} />
-        </Panel>
+        {mod.connected && mod.metrics?.length ? (
+          <Panel title="Résultats mesurés" subtitle="Valeurs produites par le module réel et transmises à l’API.">
+            <KV rows={mod.metrics} />
+          </Panel>
+        ) : (
+          <Panel title="Validation prévue" subtitle="Les valeurs s’afficheront ici quand le module sera raccordé à l’API.">
+            <KV rows={spec.metrics} />
+          </Panel>
+        )}
       </div>
+      {active === 2 || active === 4 ? <div className="mt"><DetectionBench /></div> : null}
     </>
   );
 }

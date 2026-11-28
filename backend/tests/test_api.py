@@ -94,3 +94,31 @@ def test_signup_needs_admin_approval(client):
     ok = client.post("/api/auth/login", json={"email": new["email"], "password": new["password"]})
     assert ok.status_code == 200 and ok.json()["user"]["role"] == "engineer"
     assert client.get("/api/access-requests", headers=adm).json() == []
+
+
+def test_modules_m1_to_m4_are_connected(client):
+    """Les objets, la conjonction et les métriques issus des modules réels sont servis par l'API."""
+    health = client.get("/api/health").json()
+    assert health["modules_connected"] is True and health["connected_modules"] == [1, 2, 3, 4]
+    headers = login(client, "analyste@asamaan.space")
+
+    objects = {o["id"]: o for o in client.get("/api/satellites", headers=headers).json()}
+    sat, deb = objects["SAT-100"], objects["DEB-100"]
+    assert sat["source"] == deb["source"] == "modules" and objects["SAT-001"]["source"] == "demo"
+    assert 690 < sat["altitude_km"] < 710 and 98 < sat["inclination_deg"] < 99
+    cov = sat["state"]["covariance_6x6"]
+    assert all(abs(cov[i][j] - cov[j][i]) <= 1e-6 * max(1.0, abs(cov[i][j])) for i in range(6) for j in range(6))
+    assert all(cov[i][i] > 0 for i in range(6))
+
+    conj = client.get("/api/conjunctions/CNJ-2026-100", headers=headers).json()
+    assert conj["source"] == "orekit" and conj["primary_id"] == "SAT-100"
+    assert 0 <= conj["pc"] <= 1 and conj["relative_velocity_mps"] > 10_000
+    # Conjonction planifiée à 20 m par le module 1 : critique, donc une alerte est ouverte.
+    assert conj["pc"] >= 1e-3 and conj["risk_level"] == "critical" and conj["true_miss_distance_m"] < 100
+    alerts = [a for a in client.get("/api/alerts", headers=headers).json() if a["conjunction_id"] == "CNJ-2026-100"]
+    assert len(alerts) == 1 and alerts[0]["severity"] == "critical"
+
+    modules = {m["id"]: m for m in client.get("/api/modules", headers=headers).json()}
+    for ident in (1, 2, 3, 4):
+        assert modules[ident]["connected"] and modules[ident]["status"] == "validated" and modules[ident]["metrics"]
+    assert not modules[5]["connected"] and modules[5]["metrics"] == []

@@ -1,0 +1,267 @@
+{
+ "generated_at": "2026-11-28T23:37:26.412487Z",
+ "scenario_epoch": "2025-01-02T09:33:00Z",
+ "lead_s": 10800.002,
+ "objects": [
+  {
+   "id": "SAT-100",
+   "name": "ASAMAAN-SSO 700",
+   "kind": "satellite",
+   "status": "surveillance",
+   "altitude_km": 698.27,
+   "inclination_deg": 98.609,
+   "raan_deg": 1.455,
+   "phase_deg": 142.292,
+   "velocity_kms": 7.5025,
+   "position_m": [
+    -5580125.582,
+    -789875.361,
+    4279470.431
+   ],
+   "velocity_mps": [
+    -4613.771197,
+    771.135354,
+    -5865.612517
+   ],
+   "covariance_6x6": [
+    [
+     3827.039,
+     4066.427,
+     -7856.936,
+     9.829339,
+     2.790946,
+     -11.23935
+    ],
+    [
+     4066.427,
+     12964.42,
+     -7981.605,
+     7.525811,
+     11.85536,
+     -12.28439
+    ],
+    [
+     -7856.936,
+     -7981.605,
+     41912.39,
+     -32.75703,
+     -3.947485,
+     57.0943
+    ],
+    [
+     9.829339,
+     7.525811,
+     -32.75703,
+     0.03451766,
+     0.00403189,
+     -0.04495903
+    ],
+    [
+     2.790946,
+     11.85536,
+     -3.947485,
+     0.00403189,
+     0.01528024,
+     -0.007646226
+    ],
+    [
+     -11.23935,
+     -12.28439,
+     57.0943,
+     -0.04495903,
+     -0.007646226,
+     0.08147141
+    ]
+   ],
+   "position_error_m": 76.9
+  },
+  {
+   "id": "DEB-100",
+   "name": "Débris SSO croisé",
+   "kind": "debris",
+   "status": "non-maneuverable",
+   "altitude_km": 697.16,
+   "inclination_deg": 98.602,
+   "raan_deg": 106.981,
+   "phase_deg": 164.62,
+   "velocity_kms": 7.5067,
+   "position_m": [
+    2260773.637,
+    -6442529.616,
+    1855405.713
+   ],
+   "velocity_mps": [
+    -453.253687,
+    -2222.129258,
+    -7155.961564
+   ],
+   "covariance_6x6": [
+    [
+     54213.96,
+     -20962.59,
+     81214.74,
+     69.72406,
+     -92.22112,
+     79.59683
+    ],
+    [
+     -20962.59,
+     108525.6,
+     -188988.3,
+     -79.74175,
+     230.8835,
+     -208.4001
+    ],
+    [
+     81214.74,
+     -188988.3,
+     425055.9,
+     195.9061,
+     -465.4487,
+     449.9063
+    ],
+    [
+     69.72406,
+     -79.74175,
+     195.9061,
+     0.1237598,
+     -0.22197,
+     0.1997395
+    ],
+    [
+     -92.22112,
+     230.8835,
+     -465.4487,
+     -0.22197,
+     0.549491,
+     -0.5032527
+    ],
+    [
+     79.59683,
+     -208.4001,
+     449.9063,
+     0.1997395,
+     -0.5032527,
+     0.4910682
+    ]
+   ],
+   "position_error_m": 244.9
+  }
+ ],
+ "conjunction": {
+  "id": "CNJ-2026-100",
+  "primary_id": "SAT-100",
+  "secondary_id": "DEB-100",
+  "miss_distance_m": 97.2,
+  "true_miss_distance_m": 30.5,
+  "relative_velocity_mps": 11810.2,
+  "pc": 0.0016844906598032772,
+  "pc_method": "Foster, disque de rayon 10 m, covariances du filtre au rapprochement",
+  "sigma_encounter_m": [
+   46.5,
+   79.8
+  ]
+ },
+ "modules": {
+  "1": {
+   "status": "validated",
+   "summary": "Trajectoires Orekit du satellite et du débris, conjonction planifiée et séries de CDM synthétiques.",
+   "metrics": [
+    [
+     "Propagateur",
+     "Orekit numérique (gravité 20 × 20, traînée, pression solaire)"
+    ],
+    [
+     "Rapprochement propagé",
+     "31 m à 11,81 km/s"
+    ],
+    [
+     "Dataset de CDM",
+     "10 000 événements, 70 000 CDM"
+    ],
+    [
+     "Événements à risque",
+     "500 (5,0 %)"
+    ]
+   ]
+  },
+  "2": {
+   "status": "validated",
+   "summary": "Images de synthèse d'un satellite, annotées automatiquement. L'application les soumet au module 4.",
+   "metrics": [
+    [
+     "Rendu",
+     "Blender, moteur Cycles"
+    ],
+    [
+     "Images annotées",
+     "500 (397 entraînement, 58 validation, 45 test)"
+    ],
+    [
+     "Images sans satellite",
+     "19"
+    ],
+    [
+     "Limite",
+     "Un seul modèle de satellite, pas de débris"
+    ]
+   ]
+  },
+  "3": {
+   "status": "validated",
+   "summary": "Filtre UKF appliqué aux trajectoires du module 1 : état 6D et covariance 6×6 des deux objets.",
+   "metrics": [
+    [
+     "Filtre",
+     "UKF (filterpy), modèle 2 corps + J2"
+    ],
+    [
+     "Erreur radar seul → filtrée, satellite",
+     "567 m → 61 m"
+    ],
+    [
+     "Erreur radar seul → filtrée, débris",
+     "568 m → 74 m"
+    ],
+    [
+     "NEES dans les bornes à 95 %",
+     "75 % et 97 %"
+    ],
+    [
+     "NIS moyen (théorie : 4)",
+     "4,0 et 4,0"
+    ],
+    [
+     "Covariance",
+     "Symétrique, définie positive"
+    ]
+   ]
+  },
+  "4": {
+   "status": "validated",
+   "summary": "YOLOv8n entraîné sur les images du module 2, exécuté en direct par l'API (ONNX Runtime).",
+   "metrics": [
+    [
+     "Modèle",
+     "YOLOv8n, 100 époques"
+    ],
+    [
+     "mAP@0,5 (test)",
+     "0,976"
+    ],
+    [
+     "mAP@0,5:0,95 (test)",
+     "0,830"
+    ],
+    [
+     "Précision et rappel (test)",
+     "0,978 et 0,973"
+    ],
+    [
+     "Exécution dans l'application",
+     "En direct, ONNX Runtime sur processeur"
+    ]
+   ]
+  }
+ }
+}

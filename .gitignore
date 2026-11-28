@@ -22,3 +22,4 @@ modules/m3_kalman/resultats/
 
 # Secrets
 .env
+frontend/tsconfig.tsbuildinfo

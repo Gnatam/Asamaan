@@ -9,8 +9,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .auth import (ACCOUNTS, authenticate, create_token, current_user, decide_request, pending_requests, register,
                    require, verify_token)
+from . import detection
 from .demo_data import PIPELINE
+from .module_data import connected as modules_connected
 from .models import (AccessRequest, Alert, ApproveRequest, AuditEntry, RegisterRequest, Conjunction, DecisionRequest, EventMessage, LoginRequest,
+                     DetectionImage, DetectionRequest, DetectionResult, DetectionStatus,
                      LoginResponse, ManeuverRequest, ManeuverResult, Overview, PipelineModule,
                      SpaceObject, User)
 from .service import mission
@@ -58,7 +61,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="ASAMAAN Mission API", version="0.3.0", lifespan=lifespan,
-              description="API simulée avec authentification par rôle, destinée à recevoir les modules scientifiques.")
+              description="API de supervision avec authentification par rôle. Les modules M1 à M4 y sont raccordés ; "
+                          "le reste du scénario est simulé.")
 app.add_middleware(CORSMiddleware,
                    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_credentials=False, allow_methods=["GET", "POST"],
@@ -70,7 +74,8 @@ ANY = current_user
 # --------------------------------------------------------------------------- auth
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "mode": "demo", "modules_connected": False}
+    return {"status": "ok", "mode": "demo", "modules_connected": modules_connected(),
+            "connected_modules": [m.id for m in PIPELINE if m.connected]}
 
 
 @app.post("/api/auth/login", response_model=LoginResponse)
@@ -138,6 +143,34 @@ def maneuvers(_: User = Depends(ANY)):
 @app.get("/api/modules", response_model=list[PipelineModule])
 def modules(_: User = Depends(ANY)):
     return PIPELINE
+
+
+# --------------------------------------------------------------------------- détection optique (M2 + M4)
+@app.get("/api/detection/status", response_model=DetectionStatus)
+def detection_status(_: User = Depends(ANY)):
+    return detection.status()
+
+
+@app.get("/api/detection/images", response_model=list[DetectionImage])
+def detection_images(split: str = "test", _: User = Depends(ANY)):
+    try:
+        return detection.list_images(split)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/detection/run", response_model=DetectionResult)
+def detection_run(body: DetectionRequest, user: User = Depends(ANY)):
+    """YOLOv8n du module 4 sur une image du module 2 ou sur une image importée."""
+    try:
+        result = detection.detect(split=body.split, name=body.name, image_base64=body.image_base64, conf=body.conf)
+    except detection.DetectionUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if result["source"] == "import":
+        mission.log(user, "Détection optique sur une image importée", "M4")
+    return result
 
 
 # --------------------------------------------------------------------------- actions par rôle

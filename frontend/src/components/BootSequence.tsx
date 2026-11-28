@@ -5,7 +5,7 @@ import { ROLES } from '../lib/roles';
 import type { BackendMode } from '../lib/backend';
 
 const STATUS = {
-  validated: { text: 'Validé', tone: 'tone-ok' },
+  validated: { text: 'Raccordé', tone: 'tone-ok' },
   demo: { text: 'Simulé', tone: 'tone-dawn' },
   pending: { text: 'Non raccordé', tone: 'tone-muted' },
 } as const;

@@ -5,7 +5,8 @@
  * Les pages ne savent jamais laquelle est utilisée.
  */
 import type {
-  AccessRequest, AuditEntry, LoginResponse, ManeuverRequest, ManeuverResult, MissionData, Overview, RegisterRequest, Role, User,
+  AccessRequest, AuditEntry, DetectionImage, DetectionRequest, DetectionResult, DetectionStatus,
+  LoginResponse, ManeuverRequest, ManeuverResult, MissionData, Overview, RegisterRequest, Role, User,
 } from '../types';
 import { DEMO_PASSWORD, MODULES, USERS, seedMission } from './seed';
 
@@ -24,6 +25,10 @@ export interface MissionBackend {
   users(): Promise<User[]>;
   accessRequests(): Promise<AccessRequest[]>;
   decideRequest(email: string, approve: boolean, role?: Role): Promise<void>;
+  /** Détection optique : YOLOv8n (M4) sur les images de M2. Exécutée par l'API uniquement. */
+  detectionStatus(): Promise<DetectionStatus>;
+  detectionImages(split: DetectionImage['split']): Promise<DetectionImage[]>;
+  detect(request: DetectionRequest): Promise<DetectionResult>;
 }
 
 export class ApiError extends Error {
@@ -109,7 +114,14 @@ export class HttpBackend implements MissionBackend {
     const path = `/api/access-requests/${encodeURIComponent(email)}/${approve ? 'approve' : 'reject'}`;
     await this.call(path, { method: 'POST', body: approve ? JSON.stringify({ role }) : undefined });
   };
+  detectionStatus = () => this.call<DetectionStatus>('/api/detection/status', { signal: AbortSignal.timeout(20_000) });
+  detectionImages = (split: DetectionImage['split']) => this.call<DetectionImage[]>(`/api/detection/images?split=${split}`);
+  detect = (req: DetectionRequest) => this.call<DetectionResult>('/api/detection/run', {
+    method: 'POST', body: JSON.stringify(req), signal: AbortSignal.timeout(30_000),
+  });
 }
+
+const OFFLINE_DETECTION = 'La détection YOLOv8 tourne dans l’API : lancez le backend pour l’utiliser.';
 
 // --------------------------------------------------------------------------- mode local
 const STORE_KEY = 'asamaan-local-scenario-v3';
@@ -288,4 +300,10 @@ export class LocalBackend implements MissionBackend {
     writeAccounts(list);
     this.mutate((s) => this.log(s, approve ? `Accès accordé (${chosen})` : 'Demande d’accès refusée', email));
   }
+
+  async detectionStatus(): Promise<DetectionStatus> {
+    return { available: false, model: 'YOLOv8n (module 4)', input_size: null, reason: OFFLINE_DETECTION, dataset: false };
+  }
+  async detectionImages(): Promise<DetectionImage[]> { return []; }
+  async detect(): Promise<DetectionResult> { throw new ApiError(503, OFFLINE_DETECTION); }
 }

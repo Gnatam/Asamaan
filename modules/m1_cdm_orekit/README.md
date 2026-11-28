@@ -41,7 +41,7 @@ Le notebook crée un dossier `module1_data/`, non versionné :
 
 ## Résultats
 
-- Conjonction de démonstration : TCA à 36,550 h, distance de passage de 351 m (350 m planifiés), vitesse relative de 11,81 km/s.
+- Conjonction de démonstration : TCA à 36,550 h, distance de passage de 32 m (20 m planifiés), vitesse relative de 11,81 km/s.
 - Dataset : 9 500 événements à faible risque et 500 à risque élevé (distance de passage réelle inférieure à 100 m).
 
 ## Limites à connaître

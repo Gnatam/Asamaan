@@ -27,7 +27,7 @@ Auteurs : Mouhamadoul Moustapha DIAGNE, Gnatam GAYE.
 ## Contenu du dépôt
 
 - `modules/` : un dossier par module scientifique ; l'index et l'état de chacun sont dans `modules/README.md`.
-- `backend/` et `frontend/` : l'application web de supervision (données fictives).
+- `backend/` et `frontend/` : l'application web de supervision, raccordée aux modules 1 à 4 (le reste du scénario est fictif).
 - `docs/pdf/` : documents du projet (concepts théoriques, modélisation UML, explication du module 1, dimensionnement des ressources).
 - `docs/latex/` : sources LaTeX de ces documents.
 
@@ -70,7 +70,7 @@ Chaque module a son mode d'emploi dans son dossier : voir `modules/README.md`.
 
 **Prototype full-stack d’ASAMAAN.** Centre de mission spatial avec authentification par rôle, globe orbital 3D, frise des approches, plan de rencontre, circuit de décision des manœuvres et journal d'audit.
 
-> **Important :** télémétrie, probabilités de collision, covariances, sorties de modèles et manœuvres sont **fictives**. Kalman, Orekit, YOLOv8, Cross-Attention, PPO et Unreal Engine ne sont **pas encore raccordés**. Aucune action ne commande un satellite réel.
+> **Important :** la conjonction critique `CNJ-2026-100` et ses deux objets viennent des modules réels (trajectoires Orekit du module 1, états et covariances du filtre de Kalman du module 3, Pc de référence de Foster). La page « Chaîne » affiche les résultats mesurés des modules 1 à 4 et exécute en direct le détecteur YOLOv8n du module 4 sur les images du module 2. Tout le reste est **fictif** : les autres objets et conjonctions, les manœuvres (PPO non raccordé) et les modules 5 à 11. Aucune action ne commande un satellite réel.
 
 ### Prérequis
 
@@ -121,7 +121,7 @@ Mot de passe commun : `asamaan-demo` (modifiable avec la variable `ASAMAAN_DEMO_
 
 #### Scénario de démonstration conseillé (jury)
 
-1. **Analyste** : vue d'ensemble, puis « Transmettre » sur SAT-001 / DEB-042.
+1. **Analyste** : vue d'ensemble, puis « Transmettre » sur SAT-100 / DEB-100 (la conjonction issue des modules réels ; SAT-001 / DEB-042 est son équivalent fictif).
 2. **Ingénieur** : « Préparer une manœuvre », puis « Simuler la manœuvre », puis « Soumettre à la direction ».
 3. **Directeur** : Manœuvres, saisir un motif, puis « Approuver ».
 4. **Opérateur** : « Exécuter ». La conjonction passe en « Traitée » et ses alertes sont closes.
@@ -150,6 +150,7 @@ FastAPI (backend/main.py)
   ├─ POST /api/maneuvers/simulate | {id}/submit   ingénieur
   ├─ POST /api/maneuvers/{id}/decision            directeur
   ├─ POST /api/maneuvers/{id}/execute             opérateur
+  ├─ GET  /api/detection/status | images ; POST /api/detection/run   YOLOv8n (M4) sur les images de M2
   ├─ GET  /api/users                              administrateur
   ├─ GET  /api/audit                              administrateur, directeur
   └─ WS   /ws/events?token=…
@@ -177,8 +178,8 @@ Le modèle `OrbitalState` (`backend/models.py`) :
 
 #### Étapes suivantes
 
-1. Remplacer `backend/demo_data.py` par les trajectoires Orekit du module 1.
-2. Brancher la sortie du module 3 (état + covariance + horodatage).
+1. Fait : les trajectoires Orekit du module 1 et les états du module 3 alimentent la conjonction `CNJ-2026-100` (voir `backend/module_data.py`).
+2. Fait : les métriques des modules 1 à 4 s'affichent dans la page « Chaîne », et le détecteur du module 4 y tourne en direct (ONNX Runtime, `backend/detection.py`).
 3. Synchroniser les observations radar et optiques avant la fusion (module 6).
 4. Brancher le module 7 en distinguant score et probabilité calibrée.
 5. Remplacer **uniquement** `MissionService.simulate()` par PPO / ColAvGym / Orekit (module 8).

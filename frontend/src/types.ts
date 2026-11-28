@@ -27,6 +27,8 @@ export interface SpaceObject {
   velocity_kms: number;
   status: string;
   state: OrbitalState;
+  /** modules : trajectoire du module 1 et état estimé par le module 3. */
+  source?: 'demo' | 'modules';
 }
 
 export interface Conjunction {
@@ -39,6 +41,12 @@ export interface Conjunction {
   risk_level: RiskLevel;
   status: 'new' | 'monitoring' | 'escalated' | 'mitigated';
   source: 'demo' | 'orekit' | 'fusion';
+  relative_velocity_mps?: number | null;
+  pc_method?: string | null;
+  /** Distance réelle dans la simulation Orekit (vérité terrain). */
+  true_miss_distance_m?: number | null;
+  /** Écarts-types de la covariance combinée dans le plan de conjonction. */
+  sigma_encounter_m?: [number, number] | null;
 }
 
 export interface Alert {
@@ -92,6 +100,10 @@ export interface PipelineModule {
   tools: string;
   status: 'validated' | 'demo' | 'pending';
   summary: string;
+  /** Vrai si les valeurs viennent du module réel. */
+  connected?: boolean;
+  /** Résultats mesurés : couples libellé, valeur. */
+  metrics?: [string, string][];
 }
 
 export interface EventMessage { type: string; timestamp: string; payload: Record<string, unknown> }
@@ -103,4 +115,57 @@ export interface MissionData {
   alerts: Alert[];
   maneuvers: ManeuverResult[];
   modules: PipelineModule[];
+}
+
+// --------------------------------------------------------------------------- détection optique (M2 + M4)
+/** Prise de vue Blender du module 2. */
+export interface ShotParameters {
+  distance_m: number;
+  lens_mm: number;
+  azimuth_deg: number;
+  elevation_deg: number;
+  sun_energy: number;
+  exposure: number;
+}
+
+export interface DetectionImage {
+  name: string;
+  split: 'train' | 'val' | 'test';
+  has_satellite: boolean | null;
+  shot: ShotParameters | null;
+}
+
+export interface DetectionStatus {
+  available: boolean;
+  model: string;
+  input_size: number | null;
+  reason: string | null;
+  dataset: boolean;
+}
+
+export interface DetectionRequest {
+  split?: DetectionImage['split'];
+  name?: string;
+  image_base64?: string;
+  conf?: number;
+}
+
+export type Box = [number, number, number, number];
+
+export interface DetectionResult {
+  source: 'module2' | 'import';
+  split: string | null;
+  name: string | null;
+  width: number;
+  height: number;
+  image_base64: string;
+  detections: { box_px: Box; confidence: number; label: string }[];
+  ground_truth: Box[];
+  best_iou: number | null;
+  verdict: 'found' | 'missed' | 'false_alarm' | 'correct_empty' | null;
+  shot: ShotParameters | null;
+  inference_ms: number;
+  conf_threshold: number;
+  iou_threshold: number;
+  model: string;
 }

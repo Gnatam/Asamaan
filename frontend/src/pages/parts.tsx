@@ -172,7 +172,7 @@ export function FleetRisk({ data }: { data: MissionData }) {
 }
 
 // --------------------------------------------------------------------------- administration
-const MODULE_STATUS = { validated: ['Validé', 'tone-ok'], demo: ['Simulé', 'tone-dawn'], pending: ['Non raccordé', 'tone-muted'] } as const;
+const MODULE_STATUS = { validated: ['Raccordé', 'tone-ok'], demo: ['Simulé', 'tone-dawn'], pending: ['Non raccordé', 'tone-muted'] } as const;
 export function ModuleList({ modules, compact = false }: { modules: PipelineModule[]; compact?: boolean }) {
   return (
     <ol className={`modules ${compact ? 'is-compact' : ''}`}>

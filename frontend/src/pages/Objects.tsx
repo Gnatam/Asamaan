@@ -16,7 +16,7 @@ export function ObjectsPage() {
 
   return (
     <>
-      <PageHeader title="Catalogue des objets suivis" lead="États orbitaux du scénario. Les satellites sont manœuvrables, les débris ne le sont pas." />
+      <PageHeader title="Catalogue des objets suivis" lead="États orbitaux du scénario. Les objets d’origine « Modules M1 et M3 » viennent des trajectoires Orekit et du filtre de Kalman ; les autres sont fictifs." />
       <div className="toolbar">
         <div className="toolbar-group">
           <label className="sr-only" htmlFor="q">Rechercher</label>
@@ -31,14 +31,15 @@ export function ObjectsPage() {
       </div>
       <Panel flush>
         <DataTable
-          columns={['Identifiant', 'Nom', 'Type', 'Altitude', 'Inclinaison', 'Vitesse', 'Statut']}
-          align={['left', 'left', 'left', 'num', 'num', 'num', 'left']}
+          columns={['Identifiant', 'Nom', 'Type', 'Altitude', 'Inclinaison', 'Vitesse', 'Statut', 'Origine']}
+          align={['left', 'left', 'left', 'num', 'num', 'num', 'left', 'left']}
           onRowClick={(i) => navigate(`/objects/${objects[i].id}`)}
           rows={objects.map((o) => [
             <span className="mono">{o.id}</span>, o.name,
             <span className={o.kind === 'debris' ? 'risk-critical' : 'tone-cyan'}>{o.kind === 'debris' ? 'Débris' : 'Satellite'}</span>,
             `${fr(o.altitude_km, 1)} km`, `${fr(o.inclination_deg, 1)}°`, `${fr(o.velocity_kms, 2)} km/s`,
             <span className="muted">{o.status}</span>,
+            o.source === 'modules' ? <span className="tone-ok">Modules M1 et M3</span> : <span className="muted">Démonstration</span>,
           ])}
         />
       </Panel>
@@ -72,7 +73,9 @@ export function ObjectDetail() {
             ['Vitesse (m/s)', <span className="mono">{o.state.velocity_mps.map((v) => fr(v, 1)).join(' ; ')}</span>],
           ]} />
         </Panel>
-        <Panel title="Incertitude d’état" subtitle="Racine de la diagonale de la covariance 6×6. Valeurs de démonstration, à remplacer par la sortie du filtre de Kalman (M3).">
+        <Panel title="Incertitude d’état" subtitle={o.source === 'modules'
+          ? 'Racine de la diagonale de la covariance 6×6 estimée par le filtre de Kalman (M3) sur la trajectoire Orekit (M1).'
+          : 'Racine de la diagonale de la covariance 6×6. Valeurs de démonstration.'}>
           <div className="cov-grid">
             <KV rows={sig} />
             <KV rows={sigv} />

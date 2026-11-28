@@ -1,8 +1,14 @@
-"""Données fictives reproductibles. À remplacer par les sorties Orekit / Kalman / PPO."""
+"""Scénario de la mission.
+
+Les objets, la conjonction et les métriques des modules M1 à M4 viennent de
+`module_data` quand l'instantané des modules est présent. Le reste est un scénario
+de démonstration fictif et reproductible (source "demo").
+"""
 
 from datetime import datetime, timedelta, timezone
 
 from .models import Alert, Conjunction, OrbitalState, PipelineModule, RiskLevel, SpaceObject
+from .module_data import module_conjunctions, module_objects, module_overrides
 
 
 def now():
@@ -29,7 +35,7 @@ OBJECT_ROWS = [
 
 
 def make_objects():
-    result = []
+    result = module_objects()
     for idx, (ident, name, kind, alt, inc, raan, phase, v, status) in enumerate(OBJECT_ROWS):
         state = OrbitalState(
             timestamp=now(),
@@ -49,10 +55,11 @@ def make_conjunctions():
         ("CNJ-2026-003", "SAT-023", "SAT-081", 11.15, 418, 3.2e-5, RiskLevel.HIGH),
         ("CNJ-2026-004", "SAT-056", "DEB-019", 22.58, 2100, 1.5e-7, RiskLevel.LOW),
     ]
-    return [Conjunction(id=ident, primary_id=a, secondary_id=b, tca=now() + timedelta(hours=h),
+    demo = [Conjunction(id=ident, primary_id=a, secondary_id=b, tca=now() + timedelta(hours=h),
                         miss_distance_m=dist, pc=pc, risk_level=risk,
                         status="new" if risk == RiskLevel.CRITICAL else "monitoring")
             for ident, a, b, h, dist, pc, risk in rows]
+    return demo + module_conjunctions()
 
 
 def make_alerts(conjunctions):
@@ -60,12 +67,12 @@ def make_alerts(conjunctions):
             for index, c in enumerate(conjunctions) if c.risk_level != RiskLevel.LOW]
 
 
-PIPELINE = [
-    PipelineModule(id=1, name="Génération de données orbitales", tools="GMAT, Orekit", status="validated",
+_BASE_PIPELINE = [
+    PipelineModule(id=1, name="Génération de données orbitales", tools="Orekit", status="pending",
                    summary="Éphémérides de référence et scénarios de rapprochement."),
-    PipelineModule(id=2, name="Images optiques synthétiques", tools="Blender", status="validated",
+    PipelineModule(id=2, name="Images optiques synthétiques", tools="Blender", status="pending",
                    summary="Rendus horodatés des objets pour l'entraînement de la détection."),
-    PipelineModule(id=3, name="Filtrage de Kalman", tools="filterpy, Orekit", status="pending",
+    PipelineModule(id=3, name="Filtrage de Kalman", tools="filterpy", status="pending",
                    summary="État 6D et covariance 6×6 à partir des mesures radar bruitées."),
     PipelineModule(id=4, name="Détection optique", tools="YOLOv8", status="pending",
                    summary="Repérage des objets dans les flux optiques."),
@@ -82,3 +89,20 @@ PIPELINE = [
     PipelineModule(id=10, name="Bridge WebSocket", tools="asyncio, websockets", status="demo",
                    summary="Flux d'événements temps réel. Ébauche active dans cette API."),
 ]
+
+
+def make_pipeline() -> list[PipelineModule]:
+    """Modules de la chaîne : état et métriques réels pour ceux qui sont raccordés."""
+    overrides = module_overrides()
+    result = []
+    for module in _BASE_PIPELINE:
+        extra = overrides.get(module.id)
+        if extra:
+            module = module.model_copy(update={"status": extra["status"], "summary": extra["summary"],
+                                               "metrics": [tuple(m) for m in extra["metrics"]],
+                                               "connected": True})
+        result.append(module)
+    return result
+
+
+PIPELINE = make_pipeline()

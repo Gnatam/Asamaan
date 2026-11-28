@@ -271,3 +271,20 @@ a.queue-title:hover { color: var(--cyan); }
   .page-header h1 { font-size: var(--t-2xl); }
   .queue-row { flex-wrap: wrap; }
 }
+
+/* ---------- Détection optique (M2 + M4) ---------- */
+.detect-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.detect-toolbar .select-sm { max-width: 100%; }
+.detect-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.detect-figure { margin: 0; }
+.detect-stage { position: relative; width: 100%; max-width: 560px; border-radius: var(--r-ctl); overflow: hidden; background: #000; border: 1px solid var(--line); }
+.detect-stage img, .detect-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.detect-empty { aspect-ratio: 1 / 1; display: grid; place-items: center; }
+.box-truth { fill: none; stroke: var(--low); stroke-width: 2.5; stroke-dasharray: 9 6; vector-effect: non-scaling-stroke; }
+.box-pred { fill: none; stroke: var(--dawn); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.box-label { fill: var(--dawn); font-family: var(--mono); font-size: 15px; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+.detect-figure figcaption { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: var(--t-xs); color: var(--muted); }
+.legend-pred::before, .legend-truth::before { content: ''; display: inline-block; width: 18px; height: 0; margin-right: 7px; vertical-align: middle; border-top: 2px solid var(--dawn); }
+.legend-truth::before { border-top: 2px dashed var(--low); }
+.detect-verdict { margin: 0 0 12px; font-size: var(--t-lg); font-weight: 650; }
+@media (max-width: 900px) { .detect-layout { grid-template-columns: 1fr; } }

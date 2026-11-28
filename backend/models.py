@@ -87,6 +87,7 @@ class SpaceObject(BaseModel):
     velocity_kms: float
     status: str
     state: OrbitalState
+    source: Literal["demo", "modules"] = Field(default="demo", description="modules : trajectoire M1 et état estimé M3")
 
 
 class Conjunction(BaseModel):
@@ -99,6 +100,10 @@ class Conjunction(BaseModel):
     risk_level: RiskLevel
     status: Literal["new", "monitoring", "escalated", "mitigated"]
     source: Literal["demo", "orekit", "fusion"] = "demo"
+    relative_velocity_mps: float | None = None
+    pc_method: str | None = None
+    true_miss_distance_m: float | None = Field(default=None, description="Distance réelle dans la simulation Orekit")
+    sigma_encounter_m: tuple[float, float] | None = Field(default=None, description="Écarts-types dans le plan de conjonction")
 
 
 class Alert(BaseModel):
@@ -181,9 +186,68 @@ class PipelineModule(BaseModel):
     tools: str
     status: Literal["validated", "demo", "pending"]
     summary: str
+    connected: bool = Field(default=False, description="Vrai si les valeurs viennent du module réel")
+    metrics: list[tuple[str, str]] = Field(default_factory=list, description="Résultats mesurés (libellé, valeur)")
 
 
 class EventMessage(BaseModel):
     type: str
     timestamp: datetime
     payload: dict
+
+
+# --------------------------------------------------------------------------- détection optique (M2 + M4)
+class ShotParameters(BaseModel):
+    """Prise de vue Blender du module 2."""
+    distance_m: float
+    lens_mm: float
+    azimuth_deg: float
+    elevation_deg: float
+    sun_energy: float
+    exposure: float
+
+
+class DetectionImage(BaseModel):
+    name: str
+    split: Literal["train", "val", "test"]
+    has_satellite: bool | None = None
+    shot: ShotParameters | None = None
+
+
+class DetectionStatus(BaseModel):
+    available: bool
+    model: str
+    input_size: int | None = None
+    reason: str | None = None
+    dataset: bool
+
+
+class DetectionRequest(BaseModel):
+    split: Literal["train", "val", "test"] | None = None
+    name: str | None = Field(default=None, max_length=64)
+    image_base64: str | None = Field(default=None, max_length=12_000_000, description="Image importée (JPEG ou PNG)")
+    conf: float = Field(default=0.25, ge=0.01, le=0.99)
+
+
+class Detection(BaseModel):
+    box_px: tuple[float, float, float, float]
+    confidence: float
+    label: str
+
+
+class DetectionResult(BaseModel):
+    source: Literal["module2", "import"]
+    split: str | None = None
+    name: str | None = None
+    width: int
+    height: int
+    image_base64: str
+    detections: list[Detection]
+    ground_truth: list[tuple[float, float, float, float]]
+    best_iou: float | None = None
+    verdict: Literal["found", "missed", "false_alarm", "correct_empty"] | None = None
+    shot: ShotParameters | None = None
+    inference_ms: float
+    conf_threshold: float
+    iou_threshold: float
+    model: str

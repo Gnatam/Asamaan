@@ -679,7 +679,7 @@ detectee. On construit donc le debris \emph{a partir} de la rencontre voulue.
   \item On propage le satellite jusqu'a l'instant de rencontre vise (environ
     36 h apres l'epoque), au moment ou il passe en montant a 76° de latitude.
   \item A cet instant, on construit l'etat du debris : meme point, decale de
-    350 m vers le haut (direction radiale), et meme vitesse dont on inverse la
+    20 m vers le haut (direction radiale), et meme vitesse dont on inverse la
     composante nord. Le debris descend donc quand le satellite monte.
   \item On \textbf{retro-propage} le debris jusqu'a l'epoque initiale : Orekit
     sait integrer le mouvement a rebours. On obtient son etat de depart.
@@ -687,7 +687,7 @@ detectee. On construit donc le debris \emph{a partir} de la rencontre voulue.
 \end{defbox}
 
 \begin{lstlisting}[style=python]
-def planifier_conjonction(etat1, tca_h=36.0, latitude_deg=76.0, miss_m=350.0):
+def planifier_conjonction(etat1, tca_h=36.0, latitude_deg=76.0, miss_m=20.0):
     # 1. r1, v1 : position et vitesse du satellite au TCA vise
     # 2. repere local radial / est / nord
     u_r = r1 / np.linalg.norm(r1)
@@ -715,8 +715,18 @@ s'est produite a 72° de latitude nord.
 
 \begin{note}[Pourquoi un decalage radial ?]
 La vitesse relative est dirigee selon le nord local. Un decalage radial lui est
-perpendiculaire : la distance de passage au TCA est alors exactement le decalage
-choisi (350 m).
+perpendiculaire : la distance de passage au TCA est alors le decalage choisi
+(20 m), a la precision de la propagation pres. L'aller-retour (retro-propagation
+du debris, puis propagation des deux objets) deplace le point de passage
+d'environ 25 m dans le plan de rencontre : on retrouve 32 m.
+\end{note}
+
+\begin{note}[Pourquoi 20 m ?]
+C'est une rencontre critique : vue a travers le filtre de Kalman du module 3, sa
+probabilite de collision vaut environ $1{,}7 \times 10^{-3}$, au-dessus du seuil
+de $10^{-3}$. Elle declenche donc le circuit complet d'alerte et de manoeuvre de
+l'application web. Une premiere version planifiait 350 m : la Pc tombait alors
+vers $10^{-17}$ et aucune alerte n'etait emise.
 \end{note}
 
 La fonction \texttt{propager\_paire} propage ensuite les deux objets pendant
@@ -786,7 +796,7 @@ Une \textbf{spline d'Hermite} est une courbe qui passe par les points connus
 \emph{en respectant aussi la vitesse} en chacun d'eux. Comme on connait position
 et vitesse toutes les 60 s, elle reconstitue la trajectoire entre deux points
 avec une erreur inferieure au metre. C'est ce qui permet de retrouver une
-distance de passage de 351 m alors que le point echantillonne le plus proche
+distance de passage de 32 m alors que le point echantillonne le plus proche
 peut se trouver a plusieurs centaines de kilometres du vrai minimum.
 \end{defbox}
 
@@ -800,7 +810,7 @@ tres pointu (les objets se croisent en ligne droite), pas d'une parabole.
 Le scenario en produit une dizaine sous 10 km. Les deux orbites ont presque la
 meme periode et se coupent en deux points opposes : les objets se retrouvent
 donc pres d'un point de croisement a chaque demi-orbite, avec un decalage qui
-grandit peu a peu. La conjonction planifiee est la plus proche (351 m) ; les
+grandit peu a peu. La conjonction planifiee est la plus proche (32 m) ; les
 autres sont des rapprochements secondaires, phenomene bien reel pour des objets
 a la meme altitude.
 \end{note}
