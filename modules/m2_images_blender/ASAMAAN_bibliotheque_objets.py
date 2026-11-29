@@ -49,6 +49,7 @@ LENSES = (35.0, 50.0, 85.0, 135.0)
 FRACTION = (0.08, 0.6)          # part du champ occupee par l'objet (tirage log-uniforme)
 SPLIT = (0.70, 0.15, 0.15)
 DIST_RENDU_MAX = 220.0          # unites de scene, comme dist_max du generateur du module 2
+PHASE_MAX_DEG = 100.0           # angle soleil-objet-camera maximal : face eclairee visible
 
 
 def log(msg):
@@ -96,7 +97,7 @@ def materiaux():
     return [
         materiau("ASAMAAN_MLI_or", (0.80, 0.58, 0.18), 1.0, 0.35),
         materiau("ASAMAAN_aluminium", (0.80, 0.80, 0.82), 1.0, 0.25),
-        materiau("ASAMAAN_composite", (0.05, 0.05, 0.06), 0.0, 0.6),
+        materiau("ASAMAAN_composite", (0.18, 0.18, 0.19), 0.0, 0.6),   # assez clair pour rester visible sur fond noir
         materiau("ASAMAAN_peinture_blanche", (0.82, 0.82, 0.80), 0.0, 0.5),
     ]
 
@@ -252,7 +253,7 @@ def main():
     w = csv.writer(meta)
     if not faites:
         w.writerow(["image", "split", "objet", "classe", "taille_m", "vue", "lens_mm", "distance_m",
-                    "echelle_m", "azimuth_deg", "elevation_deg", "sun_x", "sun_y", "sun_z", "sun_energy",
+                    "echelle_m", "azimuth_deg", "elevation_deg", "phase_deg", "sun_x", "sun_y", "sun_z", "sun_energy",
                     "exposure", "box_x_px", "box_y_px", "box_w_px", "box_h_px"])
 
     plan = plan_des_images(a)
@@ -282,10 +283,6 @@ def main():
 
         cible.rotation_euler = Euler((rng.uniform(-math.pi, math.pi), rng.uniform(-math.pi / 2, math.pi / 2),
                                       rng.uniform(-math.pi, math.pi)))
-        to_sun = gen.sample_sun(rng, centre, earth_c, earth_r)
-        sun.rotation_euler = to_sun.to_track_quat("Z", "Y").to_euler()
-        sun.data.energy = rng.uniform(*gen.CONFIG["sun_energy"])
-        scene.view_settings.exposure = rng.uniform(*gen.CONFIG["exposure"])
         bpy.context.view_layer.update()
         meshes = sat_meshes if c == "satellite" else [proc[c]] if c else sat_meshes
         pts = gen.gather_vertices(meshes, bpy.context.evaluated_depsgraph_get())
@@ -336,6 +333,19 @@ def main():
             log("%s : aucun cadrage valide, image sautee" % p["image"])
             continue
 
+        # Soleil : un objet n'est observable que s'il est eclaire du cote de la camera.
+        # Angle de phase (soleil, objet, camera) limite a PHASE_MAX_DEG.
+        vers_cam = (cam.location - centre).normalized()
+        for _ in range(gen.MAX_TRIES):
+            to_sun = gen.sample_sun(rng, centre, earth_c, earth_r)
+            if not c or math.degrees(to_sun.angle(vers_cam)) <= PHASE_MAX_DEG:
+                break
+        phase = math.degrees(to_sun.angle(vers_cam))
+        sun.rotation_euler = to_sun.to_track_quat("Z", "Y").to_euler()
+        sun.data.energy = rng.uniform(*gen.CONFIG["sun_energy"])
+        scene.view_settings.exposure = rng.uniform(*gen.CONFIG["exposure"])
+        bpy.context.view_layer.update()
+
         img = os.path.join(out, "images", p["split"], p["image"] + "." + a.format)
         scene.render.filepath = img
         bpy.ops.render.render(write_still=True)
@@ -346,7 +356,7 @@ def main():
         px = [round(v * a.res) for v in box] if box else ["", "", "", ""]
         w.writerow([p["image"], p["split"], p["objet"], c, round(taille, 4) if c else "", p["vue"], lens,
                     round(dist_reelle, 3) if c else "", round(36.0 / lens * dist_reelle, 4) if c else "",
-                    round(math.degrees(az), 2), round(math.degrees(el), 2), round(to_sun.x, 4), round(to_sun.y, 4),
+                    round(math.degrees(az), 2), round(math.degrees(el), 2), round(phase, 1), round(to_sun.x, 4), round(to_sun.y, 4),
                     round(to_sun.z, 4), round(sun.data.energy, 2), round(scene.view_settings.exposure, 2),
                     px[0], px[1], (px[2] - px[0]) if box else "", (px[3] - px[1]) if box else ""])
         meta.flush()
