@@ -50,6 +50,10 @@ FRACTION = (0.08, 0.6)          # part du champ occupee par l'objet (tirage log-
 SPLIT = (0.70, 0.15, 0.15)
 DIST_RENDU_MAX = 220.0          # unites de scene, comme dist_max du generateur du module 2
 PHASE_MAX_DEG = 100.0           # angle soleil-objet-camera maximal : face eclairee visible
+SOLEIL_TERRE = "SUN_Light_Earth"   # second soleil de la scene, qui n'eclaire que la Terre
+TIRAGES_MAX = 4                 # tirages de camera et de soleil par vue, au plus
+LUM_MIN = 0.2                   # luminosite minimale de l'objet (99e centile, 0 a 1)
+MASQUES = ("ORBIT_Path",)       # elements de mise en scene absents de la bibliotheque (trajectoire lumineuse)
 
 
 def log(msg):
@@ -288,24 +292,36 @@ def main():
             sun.driver_remove(drv.data_path, drv.array_index)
     for con in sun.constraints:
         con.mute = True
-    # Liaison de lumiere (Blender 4+) : si le soleil n'eclaire qu'une collection (le satellite),
-    # les objets ajoutes par ce script resteraient dans le noir.
-    lien = getattr(sun, "light_linking", None)
-    if lien is not None:
-        log("Soleil : collection eclairee %s, collection d'ombre %s"
-            % (lien.receiver_collection.name if lien.receiver_collection else "toutes",
-               lien.blocker_collection.name if lien.blocker_collection else "toutes"))
-        lien.receiver_collection = None
-        lien.blocker_collection = None
+    # Liaison de lumiere de la scene : SUN_Light n'eclaire que la collection du satellite,
+    # SUN_Light_Earth n'eclaire que la Terre. Les objets ajoutes par ce script doivent etre
+    # ajoutes aux receveurs de SUN_Light, sinon ils restent dans le noir.
+    soleil_terre = bpy.data.objects.get(SOLEIL_TERRE)
+    if soleil_terre is not None:
+        for con in soleil_terre.constraints:
+            con.mute = True
+        if soleil_terre.animation_data:
+            soleil_terre.animation_data.action = None
 
     centre = sat.matrix_world.translation.copy()
     axes = sat.parent.matrix_world.to_3x3() if sat.parent else Euler().to_matrix()
     frame_axes = (axes.col[2].normalized(), axes.col[0].normalized(), axes.col[1].normalized())
 
+    for nom in MASQUES:
+        if bpy.data.objects.get(nom) is not None:
+            bpy.data.objects[nom].hide_render = True
     mats = materiaux()
     proc = {"debris": objet_vide("ASAMAAN_Debris"), "etage": objet_vide("ASAMAAN_Etage")}
     for ob in proc.values():
         ob.location = centre
+
+    lien = sun.light_linking
+    if lien.receiver_collection is not None:
+        eclaires = bpy.data.collections.new("ASAMAAN_Eclaires_Bibliotheque")
+        eclaires.children.link(lien.receiver_collection)
+        for ob in proc.values():
+            eclaires.objects.link(ob)
+        log("Soleil : eclaire %s, et desormais les objets de la bibliotheque" % lien.receiver_collection.name)
+        lien.receiver_collection = eclaires
 
     # Etendue du satellite a l'echelle 1 : sert a convertir distance de rendu et distance reelle
     sat.rotation_euler = Euler((0, 0, 0))
@@ -358,74 +374,84 @@ def main():
         meshes = sat_meshes if c == "satellite" else [proc[c]] if c else sat_meshes
         pts = gen.gather_vertices(meshes, bpy.context.evaluated_depsgraph_get())
 
-        box = None
-        for _ in range(gen.MAX_TRIES):
-            lens = rng.choice(LENSES)
-            frac = math.exp(rng.uniform(*map(math.log, FRACTION)))
-            dist_reelle = taille * lens / (36.0 * frac)     # distance a laquelle l'objet occupe frac du champ
-            dist_rendu = dist_reelle * echelle_rendu
-            if dist_rendu > DIST_RENDU_MAX:               # trop loin : la camera risquerait de passer derriere la Terre
-                continue
-            az = rng.uniform(0, 2 * math.pi)
-            el = math.radians(rng.uniform(gen.CONFIG["elev_min"], gen.CONFIG["elev_max"]))
-            zen, fwd, side = frame_axes
-            d = ((fwd * math.cos(az) + side * math.sin(az)) * math.cos(el) + zen * math.sin(el)).normalized()
-            pos = centre + d * dist_rendu
-            if (pos - earth_c).length < earth_r * gen.EARTH_SAFETY or gen.segment_hits_sphere(pos, centre, earth_c, earth_r):
-                continue
-            cam.data.lens = lens
-            cam.data.clip_start = max(0.01, dist_rendu * 0.01)
-            forward = (centre - pos).normalized()
-            if not c:
-                forward = (forward + gen.random_unit(rng) * 1.6).normalized()
-            else:
-                right = forward.orthogonal().normalized()
-                up = forward.cross(right).normalized()
-                forward = (forward + (right * rng.uniform(-1, 1) + up * rng.uniform(-1, 1)) * (18.0 / lens) * 0.25).normalized()
-            cam.location = pos
-            cam.rotation_euler = gen.look_rotation(forward, rng.uniform(-math.pi, math.pi))
-            bpy.context.view_layer.update()
-            if c and not controle:
-                gen.self_check(scene, cam, pts)
-                controle = True
-            b = gen.project_box(scene, cam, pts)
-            if not c:
-                if b is None or b[2] < 0 or b[0] > 1 or b[3] < 0 or b[1] > 1:
-                    box = ()
+        # Jusqu'a TIRAGES_MAX tirages (camera + soleil) : une vue ou l'objet reste trop sombre
+        # pour etre vu (luminosite < LUM_MIN) est refaite.
+        for tirage in range(TIRAGES_MAX):
+            box = None
+            for _ in range(gen.MAX_TRIES):
+                lens = rng.choice(LENSES)
+                frac = math.exp(rng.uniform(*map(math.log, FRACTION)))
+                dist_reelle = taille * lens / (36.0 * frac)     # distance a laquelle l'objet occupe frac du champ
+                dist_rendu = dist_reelle * echelle_rendu
+                if dist_rendu > DIST_RENDU_MAX:               # trop loin : la camera risquerait de passer derriere la Terre
+                    continue
+                az = rng.uniform(0, 2 * math.pi)
+                el = math.radians(rng.uniform(gen.CONFIG["elev_min"], gen.CONFIG["elev_max"]))
+                zen, fwd, side = frame_axes
+                d = ((fwd * math.cos(az) + side * math.sin(az)) * math.cos(el) + zen * math.sin(el)).normalized()
+                pos = centre + d * dist_rendu
+                if (pos - earth_c).length < earth_r * gen.EARTH_SAFETY or gen.segment_hits_sphere(pos, centre, earth_c, earth_r):
+                    continue
+                cam.data.lens = lens
+                cam.data.clip_start = max(0.01, dist_rendu * 0.01)
+                forward = (centre - pos).normalized()
+                if not c:
+                    forward = (forward + gen.random_unit(rng) * 1.6).normalized()
+                else:
+                    right = forward.orthogonal().normalized()
+                    up = forward.cross(right).normalized()
+                    forward = (forward + (right * rng.uniform(-1, 1) + up * rng.uniform(-1, 1)) * (18.0 / lens) * 0.25).normalized()
+                cam.location = pos
+                cam.rotation_euler = gen.look_rotation(forward, rng.uniform(-math.pi, math.pi))
+                bpy.context.view_layer.update()
+                if c and not controle:
+                    gen.self_check(scene, cam, pts)
+                    controle = True
+                b = gen.project_box(scene, cam, pts)
+                if not c:
+                    if b is None or b[2] < 0 or b[0] > 1 or b[3] < 0 or b[1] > 1:
+                        box = ()
+                        break
+                    continue
+                if b is None:
+                    continue
+                inside = b[0] >= 0.01 and b[1] >= 0.01 and b[2] <= 0.99 and b[3] <= 0.99
+                if inside and min(b[2] - b[0], b[3] - b[1]) * a.res >= 12:
+                    box = b
                     break
-                continue
-            if b is None:
-                continue
-            inside = b[0] >= 0.01 and b[1] >= 0.01 and b[2] <= 0.99 and b[3] <= 0.99
-            if inside and min(b[2] - b[0], b[3] - b[1]) * a.res >= 12:
-                box = b
+            if box is None:
                 break
+
+            # Soleil : un objet n'est observable que s'il est eclaire du cote de la camera.
+            # Angle de phase (soleil, objet, camera) limite a PHASE_MAX_DEG.
+            vers_cam = (cam.location - centre).normalized()
+            for _ in range(gen.MAX_TRIES):
+                to_sun = gen.sample_sun(rng, centre, earth_c, earth_r)
+                if not c or math.degrees(to_sun.angle(vers_cam)) <= PHASE_MAX_DEG:
+                    break
+            phase = math.degrees(to_sun.angle(vers_cam))
+            orientation_soleil(sun, to_sun)
+            if soleil_terre is not None:                   # la Terre en arriere-plan, eclairee du meme cote
+                orientation_soleil(soleil_terre, to_sun)
+            sun.data.energy = rng.uniform(*gen.CONFIG["sun_energy"])
+            scene.view_settings.exposure = rng.uniform(*gen.CONFIG["exposure"])
+            bpy.context.view_layer.update()
+            ecart = math.degrees(direction_lumiere(sun).angle(-to_sun))
+            if ecart > 1.0:
+                raise gen.DatasetError("La lumiere du soleil ne suit pas la direction demandee (ecart %.1f deg)" % ecart)
+            if c:
+                degager_soleil(scene, centre, to_sun, max(etendue_sat, taille) * 1.5 + 1.0, ombres_coupees)
+
+            img = os.path.join(out, "images", p["split"], p["image"] + "." + a.format)
+            scene.render.filepath = img
+            bpy.ops.render.render(write_still=True)
+            lum = luminosite_boite(img, box, a.res) if box else ""
+            if not box or lum >= LUM_MIN:
+                break
+            log("%s : objet trop sombre (luminosite %.2f), nouveau tirage" % (p["image"], lum))
         if box is None:
             log("%s : aucun cadrage valide, image sautee" % p["image"])
             continue
-
-        # Soleil : un objet n'est observable que s'il est eclaire du cote de la camera.
-        # Angle de phase (soleil, objet, camera) limite a PHASE_MAX_DEG.
-        vers_cam = (cam.location - centre).normalized()
-        for _ in range(gen.MAX_TRIES):
-            to_sun = gen.sample_sun(rng, centre, earth_c, earth_r)
-            if not c or math.degrees(to_sun.angle(vers_cam)) <= PHASE_MAX_DEG:
-                break
-        phase = math.degrees(to_sun.angle(vers_cam))
-        orientation_soleil(sun, to_sun)
-        sun.data.energy = rng.uniform(*gen.CONFIG["sun_energy"])
-        scene.view_settings.exposure = rng.uniform(*gen.CONFIG["exposure"])
-        bpy.context.view_layer.update()
-        ecart = math.degrees(direction_lumiere(sun).angle(-to_sun))
-        if ecart > 1.0:
-            raise gen.DatasetError("La lumiere du soleil ne suit pas la direction demandee (ecart %.1f deg)" % ecart)
-        if c:
-            degager_soleil(scene, centre, to_sun, max(etendue_sat, taille) * 1.5 + 1.0, ombres_coupees)
-
-        img = os.path.join(out, "images", p["split"], p["image"] + "." + a.format)
-        scene.render.filepath = img
-        bpy.ops.render.render(write_still=True)
-        lum = luminosite_boite(img, box, a.res) if box else ""
         with open(os.path.join(out, "labels", p["split"], p["image"] + ".txt"), "w", encoding="utf-8") as fh:
             if box:
                 fh.write("%d %.6f %.6f %.6f %.6f\n" % (CLASSES.index(c), (box[0] + box[2]) / 2, (box[1] + box[3]) / 2,
