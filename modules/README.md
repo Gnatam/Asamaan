@@ -10,7 +10,7 @@ Un dossier par module de la chaîne, nommé `m<numéro>_<rôle>_<outil>`. Les mo
 | M4 | [m4_detection_yolov8/](m4_detection_yolov8/) | Détection YOLOv8n sur les images de M2 | Entraîné sur 500 images, exécuté en direct par l'application |
 | M5 | [m5_lstm_cdm/](m5_lstm_cdm/) | Encodeur LSTM des séries de CDM | Fait, exécuté en direct par l'application |
 | M6 | (à créer) | Encodeur d'images ResNet-50 | À faire |
-| M7 | (à créer) | Fusion par attention croisée | À faire |
+| M7 | [m7_fusion/](m7_fusion/) | Fusion par attention croisée | Données de paires conçues, bibliothèque d'images à rendre sur Colab |
 | M8 | (à créer) | Tête MLP de prédiction de Pc | À faire |
 | M9 | (à créer) | Agent PPO de manœuvre | À faire |
 | M10 | (à créer) | Interface VR Unreal Engine | À faire |
@@ -31,6 +31,8 @@ modules/
 │  ├─ ASAMAAN_dataset_generator.py         génère images et annotations YOLO
 │  ├─ ASAMAAN_check_labels.py              planche de contrôle des annotations
 │  ├─ ASAMAAN_demo_video.py                vidéo de démonstration
+│  ├─ ASAMAAN_bibliotheque_objets.py       bibliothèque d'objets (satellite, fragment, étage) pour la fusion
+│  ├─ colab_bibliotheque.ipynb             rendu de la bibliothèque sur Colab (Blender 5.1, GPU)
 │  └─ textures/                            textures de la Terre
 ├─ m3_kalman/
 │  ├─ run_m3.py                chaîne complète : vérité, mesures radar, UKF, validation, export
@@ -44,11 +46,14 @@ modules/
    ├─ donnees/ASAMAAN_dataset/             500 images annotées produites par M2
    ├─ donnees/ASAMAAN_dataset_500.zip      le même jeu, au format attendu par le notebook
    └─ resultats/                           poids, courbes et métriques de l'entraînement
-└─ m5_lstm_cdm/
-   ├─ module5_lstm.ipynb       notebook (12 cellules), enregistré avec ses sorties
-   ├─ module5_kelvins.ipynb    même modèle sur les CDM réels de l'ESA (données dans donnees_kelvins/, non versionnées)
-   ├─ requirements.txt         dépendances (PyTorch, scikit-learn, ONNX)
-   └─ resultats/               modèle (PyTorch et ONNX), normalisation, métriques, figures
+├─ m5_lstm_cdm/
+│  ├─ module5_lstm.ipynb       notebook (12 cellules), enregistré avec ses sorties
+│  ├─ module5_kelvins.ipynb    même modèle sur les CDM réels de l'ESA (données dans donnees_kelvins/, non versionnées)
+│  ├─ requirements.txt         dépendances (PyTorch, scikit-learn, ONNX)
+│  └─ resultats/               modèle (PyTorch et ONNX), normalisation, métriques, figures
+└─ m7_fusion/
+   ├─ README.md                choix des données de fusion (jumelage par objet), coût Colab, étapes
+   └─ construire_paires.py     associe à chaque rencontre du module 1 un objet de la bibliothèque du module 2
 ```
 
 Les scripts Blender écrivent leurs sorties à côté du fichier `.blend` ouvert : les scènes, les scripts et `textures/` doivent donc rester dans le même dossier.
