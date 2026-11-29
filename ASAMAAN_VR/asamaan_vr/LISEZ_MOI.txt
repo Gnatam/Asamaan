@@ -1,0 +1,72 @@
+ASAMAAN VR · Visite en réalité virtuelle (casque Meta Quest)
+=============================================================
+
+Contenu du dossier
+  index.html, main.js, data.js   la page WebXR (three.js)
+  lib/                           three.js r172 (aucune connexion Internet nécessaire)
+  assets/asamaan_satellite.glb   le satellite exporté depuis Blender (textures cuites)
+  assets/earth_*.jpg             textures de la Terre (jour, nuit, nuages)
+  export_glb.py                  le script qui refait l'export depuis le fichier .blend
+
+Deux vues (bouton A ou X pour passer de l'une à l'autre)
+  Vue orbitale   : la Terre en maquette devant toi, les 8 objets suivis sur leurs orbites,
+                   les conjonctions en couleur selon le risque, un panneau avec les Pc.
+  Vue proximité  : le satellite ASAMAAN-Observer A à taille réelle au-dessus du Sénégal,
+                   avec le passage illustratif du débris DEB-042 (échelle réduite).
+
+Commandes dans le casque
+  Joystick gauche   se déplacer dans la direction du regard
+  Joystick droit    tourner par crans de 30° (gauche/droite), monter/descendre (haut/bas)
+  Gâchette          sélectionner un objet (vue orbitale)
+  Grip (prise)      maintenir et tourner la main : fait tourner la Terre ou le satellite
+  A ou X            changer de vue
+  B ou Y            afficher / masquer les étiquettes
+
+
+MÉTHODE 1 · Sans ordinateur pendant la démo (hébergement en ligne, données de démo)
+-----------------------------------------------------------------------------------
+La VR dans un navigateur exige une adresse sécurisée (https). Le plus simple :
+  1. Sur ton ordinateur, va sur https://app.netlify.com/drop (crée un compte gratuit si on te le demande).
+  2. Glisse-dépose le DOSSIER asamaan_vr (pas le zip) dans la page.
+  3. Netlify te donne une adresse en https://....netlify.app
+  4. Dans le casque : ouvre le navigateur Meta, tape cette adresse, puis « ENTER VR ».
+Autre possibilité : un dépôt GitHub avec GitHub Pages activé.
+
+
+MÉTHODE 2 · Câble USB + données en direct de ton API ASAMAAN
+------------------------------------------------------------
+Avec cette méthode, le casque affiche les vraies données de ton backend (satellites,
+conjonctions) et se met à jour à chaque événement WebSocket.
+
+Une seule fois :
+  a. Dans l'application Meta Horizon du téléphone : Menu > Appareils > ton casque >
+     Paramètres du casque > Mode développeur > activé (il faut une « organisation »
+     développeur gratuite sur developers.meta.com).
+  b. Installe les « Android SDK Platform-Tools » (contient adb) sur ton ordinateur.
+  c. Branche le casque en USB, mets-le, et accepte « Autoriser le débogage USB ».
+
+À chaque test (trois terminaux) :
+  1. Le backend :           cd Documents\SORA
+                            python -m uvicorn backend.main:app --port 8000
+  2. La page VR :           cd asamaan_vr
+                            python -m http.server 8080
+  3. Le tunnel USB :        adb reverse tcp:8080 tcp:8080
+                            adb reverse tcp:8000 tcp:8000
+  4. Dans le navigateur du casque :
+        http://localhost:8080/?api=http://localhost:8000
+     Le panneau doit afficher « En direct · http://localhost:8000 ».
+
+Remarques
+  - « localhost » est accepté comme adresse sécurisée : la VR fonctionne en http dans ce cas.
+  - Le backend doit autoriser l'origine http://localhost:8080 (déjà fait dans backend/main.py ;
+    d'autres origines peuvent être ajoutées avec la variable ASAMAAN_CORS_ORIGINS).
+  - La page se connecte avec le compte de démonstration operateur@asamaan.space. Pour un autre
+    compte : ...?api=http://localhost:8000&email=...&password=...
+  - Ajoute &mode=proximite à l'adresse pour démarrer directement en vue proximité.
+
+Sur ordinateur (sans casque) : la même page s'ouvre dans Chrome ou Edge ; souris pour tourner
+et zoomer, touche M pour changer de vue.
+
+Refaire l'export du satellite après une modification dans Blender :
+  blender -b ASAMAAN_Satellite_Simulation.blend -P asamaan_vr/export_glb.py
+  (les fichiers sont réécrits dans asamaan_vr/assets/)

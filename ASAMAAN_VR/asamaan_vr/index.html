@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>ASAMAAN VR · La clairvoyance au service de l’orbite</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #03050a; font-family: "Open Sans", Arial, sans-serif; }
+  canvas { display: block; }
+  .hud { position: fixed; left: 20px; top: 18px; color: #F4F5F7; z-index: 2; max-width: 520px; }
+  .hud h1 { margin: 0; font-size: 26px; letter-spacing: 0.02em; }
+  .hud p { margin: 4px 0 0 0; color: #C3CAD6; font-size: 15px; line-height: 1.45; }
+  .hud .sub { color: #EE9A56; font-style: italic; }
+  #mode { margin-top: 12px; background: #EE9A56; color: #1A140F; border: 0; border-radius: 8px; padding: 9px 16px;
+          font-weight: 700; font-size: 15px; cursor: pointer; }
+  #mode:focus-visible { outline: 3px solid #7FD6FF; outline-offset: 2px; }
+  #status { color: #7FD6FF; font-size: 13px; }
+  .help { position: fixed; right: 20px; top: 18px; color: #C3CAD6; font-size: 13px; line-height: 1.6; z-index: 2;
+          background: rgba(7,9,13,0.7); padding: 12px 16px; border-radius: 10px; max-width: 330px; }
+  .help b { color: #F4F5F7; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./lib/three.module.min.js",
+    "three/addons/": "./lib/addons/"
+} }
+</script>
+</head>
+<body>
+<div class="hud">
+  <h1>ASAMAAN VR</h1>
+  <p class="sub">La clairvoyance au service de l’orbite</p>
+  <p>Ouvre cette page dans le navigateur du casque Meta Quest, puis appuie sur « ENTER VR » en bas de l’écran.</p>
+  <button id="mode" type="button">Vue orbitale</button>
+  <p id="status">Chargement…</p>
+</div>
+<div class="help">
+  <b>Dans le casque</b><br>
+  Joystick gauche : se déplacer<br>
+  Joystick droit : tourner (crans de 30°), monter, descendre<br>
+  Gâchette : sélectionner un objet (vue orbitale)<br>
+  Bouton de prise (grip) : faire tourner la Terre ou le satellite<br>
+  A ou X : changer de vue · B ou Y : étiquettes<br><br>
+  <b>Sur ordinateur</b><br>
+  Souris : tourner et zoomer · touche M : changer de vue
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
