@@ -9,7 +9,7 @@ Un dossier par module de la chaîne, nommé `m<numéro>_<rôle>_<outil>`. Les mo
 | M3 | [m3_kalman/](m3_kalman/) | Filtre de Kalman UKF sur mesures radar simulées | Fait, à régler sur les trajectoires de M1 |
 | M4 | [m4_detection_yolov8/](m4_detection_yolov8/) | Détection YOLOv8n sur les images de M2 | Entraîné sur 500 images, exécuté en direct par l'application |
 | M5 | [m5_lstm_cdm/](m5_lstm_cdm/) | Encodeur LSTM des séries de CDM | Fait, exécuté en direct par l'application |
-| M6 | (à créer) | Encodeur d'images ResNet-50 | À faire |
+| M6 | [m6_resnet/](m6_resnet/) | Encodeur d'images ResNet-50 | Notebook SPEED+ prêt (Colab), affinage sur la bibliothèque à venir |
 | M7 | [m7_fusion/](m7_fusion/) | Fusion par attention croisée | Données de paires conçues, bibliothèque d'images à rendre sur Colab |
 | M8 | (à créer) | Tête MLP de prédiction de Pc | À faire |
 | M9 | (à créer) | Agent PPO de manœuvre | À faire |
