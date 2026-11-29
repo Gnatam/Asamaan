@@ -166,6 +166,41 @@ def direction_lumiere(sun):
     return (ev.matrix_world.to_3x3() @ Vector((0.0, 0.0, -1.0))).normalized()
 
 
+def degager_soleil(scene, centre, to_sun, depart, coupees):
+    """Lance un rayon de l'objet vers le soleil. Un objet touche (autre que la Terre)
+    ferait de l'ombre a tout : son ombre est desactivee, et son nom est affiche."""
+    for _ in range(8):
+        dg = bpy.context.evaluated_depsgraph_get()
+        touche, _, _, _, ob, _ = scene.ray_cast(dg, centre + to_sun * depart, to_sun)
+        if not touche or ob is None:
+            return
+        orig = ob.original if hasattr(ob, "original") else ob
+        if orig.name.startswith("EARTH") or orig.name in coupees:
+            return
+        log("Objet entre l'objet et le soleil : %s (ombre desactivee)" % orig.name)
+        orig.visible_shadow = False
+        coupees.add(orig.name)
+        bpy.context.view_layer.update()
+
+
+def luminosite_boite(chemin, box, res):
+    """99e centile de la luminance (0 a 1) dans la boite : un objet invisible donne une valeur proche de 0."""
+    import numpy as np
+
+    img = bpy.data.images.load(chemin, check_existing=False)
+    try:
+        w, h = img.size
+        px = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        px = px.reshape(h, w, 4)[::-1]                    # Blender : premiere ligne en bas
+        x0, y0, x1, y1 = (int(round(v * res)) for v in box)
+        zone = px[y0:y1, x0:x1, :3]
+        lum = 0.2126 * zone[..., 0] + 0.7152 * zone[..., 1] + 0.0722 * zone[..., 2]
+        return round(float(np.percentile(lum, 99)), 4) if lum.size else 0.0
+    finally:
+        bpy.data.images.remove(img)
+
+
 # ---------------------------------------------------------------------------
 # Programme principal
 # ---------------------------------------------------------------------------
@@ -253,6 +288,15 @@ def main():
             sun.driver_remove(drv.data_path, drv.array_index)
     for con in sun.constraints:
         con.mute = True
+    # Liaison de lumiere (Blender 4+) : si le soleil n'eclaire qu'une collection (le satellite),
+    # les objets ajoutes par ce script resteraient dans le noir.
+    lien = getattr(sun, "light_linking", None)
+    if lien is not None:
+        log("Soleil : collection eclairee %s, collection d'ombre %s"
+            % (lien.receiver_collection.name if lien.receiver_collection else "toutes",
+               lien.blocker_collection.name if lien.blocker_collection else "toutes"))
+        lien.receiver_collection = None
+        lien.blocker_collection = None
 
     centre = sat.matrix_world.translation.copy()
     axes = sat.parent.matrix_world.to_3x3() if sat.parent else Euler().to_matrix()
@@ -280,7 +324,7 @@ def main():
     if not faites:
         w.writerow(["image", "split", "objet", "classe", "taille_m", "vue", "lens_mm", "distance_m",
                     "echelle_m", "azimuth_deg", "elevation_deg", "phase_deg", "sun_x", "sun_y", "sun_z", "sun_energy",
-                    "exposure", "box_x_px", "box_y_px", "box_w_px", "box_h_px"])
+                    "exposure", "box_x_px", "box_y_px", "box_w_px", "box_h_px", "luminosite_p99"])
 
     plan = plan_des_images(a)
     if a.limite:                                   # essai : autant d'images de chaque classe
@@ -290,6 +334,7 @@ def main():
     log("%d images prevues, %d deja faites, %d a rendre -> %s" % (len(plan), len(plan) - len(a_faire), len(a_faire), out))
 
     t0, n_ok, controle = time.time(), 0, False
+    ombres_coupees = set()
     for k, p in enumerate(a_faire, start=1):
         c = p["classe"]
         rng_obj = random.Random("%d|%s|%d" % (a.seed, c, p["indice"]))      # meme objet pour toutes ses vues
@@ -374,10 +419,13 @@ def main():
         ecart = math.degrees(direction_lumiere(sun).angle(-to_sun))
         if ecart > 1.0:
             raise gen.DatasetError("La lumiere du soleil ne suit pas la direction demandee (ecart %.1f deg)" % ecart)
+        if c:
+            degager_soleil(scene, centre, to_sun, max(etendue_sat, taille) * 1.5 + 1.0, ombres_coupees)
 
         img = os.path.join(out, "images", p["split"], p["image"] + "." + a.format)
         scene.render.filepath = img
         bpy.ops.render.render(write_still=True)
+        lum = luminosite_boite(img, box, a.res) if box else ""
         with open(os.path.join(out, "labels", p["split"], p["image"] + ".txt"), "w", encoding="utf-8") as fh:
             if box:
                 fh.write("%d %.6f %.6f %.6f %.6f\n" % (CLASSES.index(c), (box[0] + box[2]) / 2, (box[1] + box[3]) / 2,
@@ -387,7 +435,7 @@ def main():
                     round(dist_reelle, 3) if c else "", round(36.0 / lens * dist_reelle, 4) if c else "",
                     round(math.degrees(az), 2), round(math.degrees(el), 2), round(phase, 1), round(to_sun.x, 4), round(to_sun.y, 4),
                     round(to_sun.z, 4), round(sun.data.energy, 2), round(scene.view_settings.exposure, 2),
-                    px[0], px[1], (px[2] - px[0]) if box else "", (px[3] - px[1]) if box else ""])
+                    px[0], px[1], (px[2] - px[0]) if box else "", (px[3] - px[1]) if box else "", lum])
         meta.flush()
         n_ok += 1
         reste = (time.time() - t0) / k * (len(a_faire) - k)
