@@ -25,3 +25,4 @@ modules/m3_kalman/resultats/
 frontend/tsconfig.tsbuildinfo
 modules/m5_lstm_cdm/donnees_kelvins/
 modules/m7_fusion/donnees/
+modules/m2_images_blender/ASAMAAN_bibliotheque/
