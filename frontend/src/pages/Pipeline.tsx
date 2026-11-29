@@ -13,15 +13,19 @@ const SPEC: Record<number, { inputs: string; outputs: string; metrics: [string, 
   3: {
     inputs: 'Mesures radar bruitées (distance, angles, vitesse radiale)', outputs: 'État 6D + covariance 6×6 horodatés (contrat OrbitalState)',
     metrics: [['Filtre visé', 'UKF ou EKF'], ['RMSE mesuré / filtré', 'En attente'], ['Cohérence NEES / NIS', 'En attente'], ['Covariance', 'Symétrique, semi-définie positive']],
-    note: 'La covariance produite ici sert aussi à calculer les Pc de référence qui étiquettent l’apprentissage du module 7.',
+    note: 'La covariance produite ici sert aussi à calculer les Pc de référence qui étiquettent l’apprentissage du module 8.',
   },
   4: { inputs: 'Images optiques M2', outputs: 'Détections (boîtes, confiance)', metrics: [['Modèle', 'YOLOv8'], ['mAP@0,5', 'En attente'], ['Rappel petits objets', 'En attente']] },
-  5: { inputs: 'Recadrages des détections, séries temporelles', outputs: 'Vecteurs de caractéristiques spatiales et temporelles', metrics: [['Spatial', 'ResNet / ViT'], ['Temporel', 'LSTM'], ['Dimension de sortie', 'À définir']] },
-  6: { inputs: 'Caractéristiques radar (M3) et optiques (M5) synchronisées', outputs: 'Représentation commune de la rencontre', metrics: [['Mécanisme', 'Cross-attention'], ['Synchronisation', 'Interpolation au même instant'], ['Ablation radar seul / fusion', 'En attente']] },
-  7: { inputs: 'Représentation fusionnée', outputs: 'Pc estimée', metrics: [['Modèle', 'MLP'], ['Calibration', 'Fiabilité, Brier'], ['Référence', 'Pc analytique (Foster / Chan)']], note: 'Un score de réseau n’est pas une probabilité physique tant qu’il n’est pas calibré sur des scénarios indépendants.' },
-  8: { inputs: 'État, covariance, Pc, contraintes de Δv', outputs: 'Manœuvre recommandée (instant, direction, Δv)', metrics: [['Algorithme', 'PPO (Stable-Baselines3)'], ['Environnement', 'ColAvGym + Orekit'], ['Risques secondaires', 'À vérifier']] },
-  9: { inputs: 'Flux d’états et d’événements', outputs: 'Scène immersive pour l’opérateur', metrics: [['Moteur', 'Unreal Engine 5.4'], ['Globe', 'Cesium'], ['Casque', 'OpenXR']] },
-  10: { inputs: 'Événements de l’API de mission', outputs: 'Diffusion temps réel vers le web et la VR', metrics: [['Transport', 'WebSocket'], ['Implémentation', 'asyncio + websockets'], ['État', 'Ébauche active dans FastAPI']] },
+  5: {
+    inputs: 'Séries de 7 CDM (12 caractéristiques par message) et états du filtre M3', outputs: 'Vecteur temporel de la rencontre',
+    metrics: [['Architecture', 'LSTM 2 × 64'], ['Séquence', 'T = 7 CDM (jusqu’à 14)'], ['Déséquilibre', '5 % d’événements à risque dans le dataset M1']],
+  },
+  6: { inputs: 'Recadrages des détections M4', outputs: 'Carte 7 × 7, soit 49 vecteurs de dimension 128', metrics: [['Réseau', 'ResNet-50'], ['Sortie', '49 × 128'], ['Données', 'SPEED+, images M2']] },
+  7: { inputs: 'Caractéristiques radar (M5) et optiques (M6) synchronisées', outputs: 'Représentation commune de la rencontre', metrics: [['Mécanisme', 'Attention croisée bidirectionnelle, 4 têtes'], ['Synchronisation', 'Interpolation au même instant'], ['Ablation radar seul / fusion', 'En attente']] },
+  8: { inputs: 'Représentation fusionnée', outputs: 'Pc estimée', metrics: [['Modèle', 'MLP, Focal Loss'], ['Calibration', 'Fiabilité, Brier'], ['Référence', 'Pc analytique (Foster / Chan)']], note: 'Un score de réseau n’est pas une probabilité physique tant qu’il n’est pas calibré sur des scénarios indépendants.' },
+  9: { inputs: 'État, covariance, Pc, contraintes de Δv', outputs: 'Manœuvre recommandée (instant, direction, Δv)', metrics: [['Algorithme', 'PPO (Stable-Baselines3)'], ['Environnement', 'ColAvGym + Orekit'], ['Risques secondaires', 'À vérifier']] },
+  10: { inputs: 'Flux d’états et d’événements', outputs: 'Scène immersive pour l’opérateur', metrics: [['Moteur', 'Unreal Engine 5.4'], ['Globe', 'Cesium'], ['Casque', 'OpenXR, Meta Quest 3']] },
+  11: { inputs: 'Événements de l’API de mission', outputs: 'Diffusion temps réel vers le web et la VR', metrics: [['Transport', 'WebSocket, JSON toutes les 500 ms'], ['Implémentation', 'asyncio + websockets'], ['État', 'Ébauche active dans FastAPI']] },
 };
 
 export function PipelinePage() {
@@ -42,22 +46,25 @@ export function PipelinePage() {
             <FlowNode m={byId(2)} active={active} onPick={setActive} />
           </div>
           <div className="flow-col">
-            <FlowNode m={byId(3)} active={active} onPick={setActive} lane="Radar" />
+            <div className="flow-pair">
+              <FlowNode m={byId(3)} active={active} onPick={setActive} lane="Radar" />
+              <FlowNode m={byId(5)} active={active} onPick={setActive} />
+            </div>
             <div className="flow-pair">
               <FlowNode m={byId(4)} active={active} onPick={setActive} lane="Optique" />
-              <FlowNode m={byId(5)} active={active} onPick={setActive} />
+              <FlowNode m={byId(6)} active={active} onPick={setActive} />
             </div>
           </div>
           <div className="flow-col flow-center">
-            <FlowNode m={byId(6)} active={active} onPick={setActive} />
             <FlowNode m={byId(7)} active={active} onPick={setActive} />
-          </div>
-          <div className="flow-col flow-center">
             <FlowNode m={byId(8)} active={active} onPick={setActive} />
           </div>
-          <div className="flow-col">
-            <FlowNode m={byId(10)} active={active} onPick={setActive} />
+          <div className="flow-col flow-center">
             <FlowNode m={byId(9)} active={active} onPick={setActive} />
+          </div>
+          <div className="flow-col">
+            <FlowNode m={byId(11)} active={active} onPick={setActive} />
+            <FlowNode m={byId(10)} active={active} onPick={setActive} />
           </div>
         </div>
       </Panel>

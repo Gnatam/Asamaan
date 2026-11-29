@@ -1,0 +1,68 @@
+{
+ "source": "ESA Kelvins Collision Avoidance Challenge, doi:10.5281/zenodo.4463683 (CC-BY 4.0)",
+ "modele": "LSTM résiduel (dernier risque + correction) : ensemble de 5 LSTM 2 x 64 (validation croisée), perte focale (alpha 0,9, gamma 2)",
+ "variante_retenue": "LSTM résiduel (dernier risque + correction)",
+ "selection": {
+  "LSTM seul": {
+   "auc_pr_hors_pli": 0.24139169226527304,
+   "f2_hors_pli": 0.37914691943127965
+  },
+  "LSTM résiduel (dernier risque + correction)": {
+   "auc_pr_hors_pli": 0.25033150542729093,
+   "f2_hors_pli": 0.41666666666666663
+  }
+ },
+ "caracteristiques": 12,
+ "t_max": 14,
+ "seuil": 0.45957058668136597,
+ "entrainement": {
+  "evenements": 8293,
+  "risque_eleve": 66
+ },
+ "test": {
+  "evenements": 2167,
+  "risque_eleve": 150
+ },
+ "resultats": {
+  "LSTM seul": {
+   "auc_roc": 0.9422045942819368,
+   "auc_pr": 0.6349472339301484,
+   "precision": 0.6568627450980392,
+   "rappel": 0.44666666666666666,
+   "f2": 0.47720797720797714,
+   "vrais_positifs": 67,
+   "faux_positifs": 35,
+   "faux_negatifs": 83
+  },
+  "LSTM résiduel (dernier risque + correction) (retenu)": {
+   "auc_roc": 0.9512840852751612,
+   "auc_pr": 0.7053800700240969,
+   "precision": 0.6710526315789473,
+   "rappel": 0.68,
+   "f2": 0.6781914893617021,
+   "vrais_positifs": 102,
+   "faux_positifs": 50,
+   "faux_negatifs": 48
+  },
+  "Dernier risque connu ≥ 10⁻⁶ (référence du challenge)": {
+   "auc_roc": 0.9444554619071227,
+   "auc_pr": 0.6650765911180723,
+   "precision": 0.6460674157303371,
+   "rappel": 0.7666666666666667,
+   "f2": 0.7390745501285348,
+   "vrais_positifs": 115,
+   "faux_positifs": 63,
+   "faux_negatifs": 35
+  },
+  "Dernier risque connu ≥ 10^-6.0 (seuil appris)": {
+   "auc_roc": 0.9444554619071227,
+   "auc_pr": 0.6650765911180723,
+   "precision": 0.6413043478260869,
+   "rappel": 0.7866666666666666,
+   "f2": 0.7525510204081632,
+   "vrais_positifs": 118,
+   "faux_positifs": 66,
+   "faux_negatifs": 32
+  }
+ }
+}

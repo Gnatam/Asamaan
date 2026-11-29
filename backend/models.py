@@ -104,6 +104,23 @@ class Conjunction(BaseModel):
     pc_method: str | None = None
     true_miss_distance_m: float | None = Field(default=None, description="Distance réelle dans la simulation Orekit")
     sigma_encounter_m: tuple[float, float] | None = Field(default=None, description="Écarts-types dans le plan de conjonction")
+    cdm_history: list["CdmPoint"] | None = Field(default=None, description="Série de CDM synthétiques du module 1")
+    lstm: "LstmAssessment | None" = Field(default=None, description="Évaluation de la série par l'encodeur du module 5")
+
+
+class CdmPoint(BaseModel):
+    days_to_tca: float
+    miss_distance_m: float
+    pc: float
+
+
+class LstmAssessment(BaseModel):
+    """Score de danger du module 5 : pas une probabilité calibrée."""
+    score: float
+    threshold: float
+    flagged: bool
+    encoding_size: int
+    model: str
 
 
 class Alert(BaseModel):
@@ -251,3 +268,6 @@ class DetectionResult(BaseModel):
     conf_threshold: float
     iou_threshold: float
     model: str
+
+
+Conjunction.model_rebuild()   # CdmPoint et LstmAssessment sont définis après Conjunction

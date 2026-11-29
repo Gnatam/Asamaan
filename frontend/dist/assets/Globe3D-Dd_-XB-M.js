@@ -1,4 +1,4 @@
-import{r as ui,j as Hs}from"./index-BmBRI8UN.js";/**
+import{r as ui,j as Hs}from"./index-CmUkY0Y7.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT

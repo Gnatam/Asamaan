@@ -1031,6 +1031,11 @@ def exporter_ephemerides(etat_initial, chemin, debut_h, duree_h=24.0, pas_sec=10
 Cote Module 3, la commande est :
 \texttt{python run\_m3.py -{}-truth-csv ephemerides\_sat1.csv}.
 
+La cellule enregistre aussi \texttt{cdm\_conjonction\_reference.csv} : les 7 CDM
+synthetiques de la cellule 9, generes a partir de la conjonction detectee par
+Orekit. Le Module 5 les passe dans son LSTM, et l'application web en affiche
+l'historique.
+
 % ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 \chapter{Synthese : ce que vous devez savoir reexpliquer}
 % ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

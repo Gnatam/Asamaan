@@ -99,7 +99,7 @@ function RolePanels({ role, data, user }: { role: Role; data: MissionData; user:
       return (
         <div className="grid-2">
           <Panel title="Conjonctions à qualifier" subtitle="Transmettez les cas à risque à la dynamique du vol."><QualifyQueue data={data} /></Panel>
-          <Panel title="Chaîne de perception" action={<Link className="link small" to="/pipeline">Ouvrir la chaîne</Link>}><ModuleList modules={data.modules.filter((m) => m.id >= 3 && m.id <= 7)} compact /></Panel>
+          <Panel title="Chaîne de perception" action={<Link className="link small" to="/pipeline">Ouvrir la chaîne</Link>}><ModuleList modules={data.modules.filter((m) => m.id >= 3 && m.id <= 8)} compact /></Panel>
         </div>
       );
     case 'engineer':

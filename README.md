@@ -16,7 +16,7 @@ Auteurs : Mouhamadoul Moustapha DIAGNE, Gnatam GAYE.
 | M2 | Rendu d'images de satellites (Blender) | Fait pour un modèle de satellite, voir `modules/m2_images_blender/` |
 | M3 | Filtre de Kalman (UKF) | Fait, voir `modules/m3_kalman/` |
 | M4 | Détection (YOLOv8n) | Entraîné sur 500 images, voir `modules/m4_detection_yolov8/` |
-| M5 | Prédiction de trajectoire (LSTM) | À faire |
+| M5 | Encodeur LSTM des séries de CDM | Fait, voir `modules/m5_lstm_cdm/` |
 | M6 | Extraction visuelle (ResNet-50) | À faire |
 | M7 | Fusion par attention croisée | À faire |
 | M8 | Tête MLP avec Focal Loss | À faire |
@@ -27,7 +27,7 @@ Auteurs : Mouhamadoul Moustapha DIAGNE, Gnatam GAYE.
 ## Contenu du dépôt
 
 - `modules/` : un dossier par module scientifique ; l'index et l'état de chacun sont dans `modules/README.md`.
-- `backend/` et `frontend/` : l'application web de supervision, raccordée aux modules 1 à 4 (le reste du scénario est fictif).
+- `backend/` et `frontend/` : l'application web de supervision, raccordée aux modules 1 à 5 (le reste du scénario est fictif).
 - `docs/pdf/` : documents du projet (concepts théoriques, modélisation UML, explication du module 1, dimensionnement des ressources).
 - `docs/latex/` : sources LaTeX de ces documents.
 
@@ -70,7 +70,7 @@ Chaque module a son mode d'emploi dans son dossier : voir `modules/README.md`.
 
 **Prototype full-stack d’ASAMAAN.** Centre de mission spatial avec authentification par rôle, globe orbital 3D, frise des approches, plan de rencontre, circuit de décision des manœuvres et journal d'audit.
 
-> **Important :** la conjonction critique `CNJ-2026-100` et ses deux objets viennent des modules réels (trajectoires Orekit du module 1, états et covariances du filtre de Kalman du module 3, Pc de référence de Foster). La page « Chaîne » affiche les résultats mesurés des modules 1 à 4 et exécute en direct le détecteur YOLOv8n du module 4 sur les images du module 2. Tout le reste est **fictif** : les autres objets et conjonctions, les manœuvres (PPO non raccordé) et les modules 5 à 11. Aucune action ne commande un satellite réel.
+> **Important :** la conjonction critique `CNJ-2026-100` et ses deux objets viennent des modules réels (trajectoires Orekit du module 1, états et covariances du filtre de Kalman du module 3, Pc de référence de Foster). Sa série de CDM (module 1) est lue en direct par le LSTM du module 5. La page « Chaîne » affiche les résultats mesurés des modules 1 à 5 et exécute en direct le détecteur YOLOv8n du module 4 sur les images du module 2. Tout le reste est **fictif** : les autres objets et conjonctions, les manœuvres (PPO non raccordé) et les modules 6 à 11. Aucune action ne commande un satellite réel.
 
 ### Prérequis
 
@@ -117,7 +117,7 @@ Mot de passe commun : `asamaan-demo` (modifiable avec la variable `ASAMAAN_DEMO_
 | Analyste SSA | analyste@asamaan.space | Qualifie les conjonctions, **transmet** les cas à risque, lit la chaîne radar–optique |
 | Ingénieur dynamique du vol | ingenieur@asamaan.space | **Simule** les manœuvres et les **soumet** à la direction |
 | Directeur de mission | directeur@asamaan.space | **Approuve ou rejette** (motif obligatoire pour un rejet), rapports, audit |
-| Administrateur | admin@asamaan.space | Comptes, matrice des droits, état des modules M1–M10, audit |
+| Administrateur | admin@asamaan.space | Comptes, matrice des droits, état des modules M1 à M11, audit |
 
 #### Scénario de démonstration conseillé (jury)
 
@@ -180,10 +180,11 @@ Le modèle `OrbitalState` (`backend/models.py`) :
 
 1. Fait : les trajectoires Orekit du module 1 et les états du module 3 alimentent la conjonction `CNJ-2026-100` (voir `backend/module_data.py`).
 2. Fait : les métriques des modules 1 à 4 s'affichent dans la page « Chaîne », et le détecteur du module 4 y tourne en direct (ONNX Runtime, `backend/detection.py`).
-3. Synchroniser les observations radar et optiques avant la fusion (module 6).
-4. Brancher le module 7 en distinguant score et probabilité calibrée.
-5. Remplacer **uniquement** `MissionService.simulate()` par PPO / ColAvGym / Orekit (module 8).
-6. Connecter Unreal Engine / OpenXR au flux `/ws/events` (modules 9 et 10).
+3. Fait : l'encodeur LSTM du module 5 lit la série de CDM de `CNJ-2026-100` (ONNX Runtime, `backend/cdm_model.py`).
+4. Synchroniser les observations radar et optiques avant la fusion (module 7).
+5. Brancher le module 8 en distinguant score et probabilité calibrée.
+6. Remplacer **uniquement** `MissionService.simulate()` par PPO / ColAvGym / Orekit (module 9).
+7. Connecter Unreal Engine / OpenXR au flux `/ws/events` (modules 10 et 11).
 
 ### Vérification
 

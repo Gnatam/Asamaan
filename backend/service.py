@@ -1,7 +1,7 @@
 """Service en mémoire : état de la mission, workflow de manœuvre et journal d'audit.
 
 Aucune action ne commande un satellite réel. Seule `simulate()` devra être
-remplacée par la logique PPO / ColAvGym / Orekit (module 8).
+remplacée par la logique PPO / ColAvGym / Orekit (module 9).
 """
 
 from datetime import datetime, timezone

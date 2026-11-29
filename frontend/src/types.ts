@@ -47,6 +47,10 @@ export interface Conjunction {
   true_miss_distance_m?: number | null;
   /** Écarts-types de la covariance combinée dans le plan de conjonction. */
   sigma_encounter_m?: [number, number] | null;
+  /** Série de CDM synthétiques du module 1 pour cette rencontre. */
+  cdm_history?: CdmPoint[] | null;
+  /** Lecture de la série par l'encodeur LSTM du module 5 (score non calibré). */
+  lstm?: LstmAssessment | null;
 }
 
 export interface Alert {
@@ -167,5 +171,16 @@ export interface DetectionResult {
   inference_ms: number;
   conf_threshold: number;
   iou_threshold: number;
+  model: string;
+}
+
+// --------------------------------------------------------------------------- séries de CDM (M1 + M5)
+export interface CdmPoint { days_to_tca: number; miss_distance_m: number; pc: number }
+
+export interface LstmAssessment {
+  score: number;
+  threshold: number;
+  flagged: boolean;
+  encoding_size: number;
   model: string;
 }

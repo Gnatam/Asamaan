@@ -96,10 +96,10 @@ def test_signup_needs_admin_approval(client):
     assert client.get("/api/access-requests", headers=adm).json() == []
 
 
-def test_modules_m1_to_m4_are_connected(client):
+def test_modules_m1_to_m5_are_connected(client):
     """Les objets, la conjonction et les métriques issus des modules réels sont servis par l'API."""
     health = client.get("/api/health").json()
-    assert health["modules_connected"] is True and health["connected_modules"] == [1, 2, 3, 4]
+    assert health["modules_connected"] is True and health["connected_modules"] == [1, 2, 3, 4, 5]
     headers = login(client, "analyste@asamaan.space")
 
     objects = {o["id"]: o for o in client.get("/api/satellites", headers=headers).json()}
@@ -117,8 +117,11 @@ def test_modules_m1_to_m4_are_connected(client):
     assert conj["pc"] >= 1e-3 and conj["risk_level"] == "critical" and conj["true_miss_distance_m"] < 100
     alerts = [a for a in client.get("/api/alerts", headers=headers).json() if a["conjunction_id"] == "CNJ-2026-100"]
     assert len(alerts) == 1 and alerts[0]["severity"] == "critical"
+    # Série de 7 CDM du module 1, lue en direct par le LSTM du module 5
+    assert len(conj["cdm_history"]) == 7 and conj["lstm"]["flagged"] is True
 
     modules = {m["id"]: m for m in client.get("/api/modules", headers=headers).json()}
-    for ident in (1, 2, 3, 4):
+    for ident in (1, 2, 3, 4, 5):
         assert modules[ident]["connected"] and modules[ident]["status"] == "validated" and modules[ident]["metrics"]
-    assert not modules[5]["connected"] and modules[5]["metrics"] == []
+    assert not modules[6]["connected"] and modules[6]["metrics"] == []
+    assert len(modules) == 11 and modules[11]["name"] == "Pont WebSocket"

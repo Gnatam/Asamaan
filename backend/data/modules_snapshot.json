@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T23:37:26.412487Z",
+ "generated_at": "2026-11-29T01:21:12.486317Z",
  "scenario_epoch": "2025-01-02T09:33:00Z",
  "lead_s": 10800.002,
  "objects": [
@@ -160,6 +160,78 @@
   "sigma_encounter_m": [
    46.5,
    79.8
+  ],
+  "cdm_series": [
+   {
+    "time_to_tca_days": 7.0,
+    "miss_distance_m": 0.0,
+    "relative_velocity_ms": 11825.228835787191,
+    "sigma_r_obj1_m": 303.0123080787009,
+    "sigma_t_obj1_m": 1515.0615403935046,
+    "sigma_r_obj2_m": 454.5184621180514,
+    "sigma_t_obj2_m": 1818.0738484722056,
+    "collision_probability": 3.867441080244351e-05
+   },
+   {
+    "time_to_tca_days": 6.0,
+    "miss_distance_m": 0.0,
+    "relative_velocity_ms": 11784.176221733816,
+    "sigma_r_obj1_m": 264.80260217945226,
+    "sigma_t_obj1_m": 1324.0130108972614,
+    "sigma_r_obj2_m": 397.20390326917845,
+    "sigma_t_obj2_m": 1588.8156130767138,
+    "collision_probability": 5.0640014266852995e-05
+   },
+   {
+    "time_to_tca_days": 5.0,
+    "miss_distance_m": 0.0,
+    "relative_velocity_ms": 11809.883788720976,
+    "sigma_r_obj1_m": 237.23522033136328,
+    "sigma_t_obj1_m": 1186.1761016568164,
+    "sigma_r_obj2_m": 355.8528304970449,
+    "sigma_t_obj2_m": 1423.4113219881797,
+    "collision_probability": 6.309193042362757e-05
+   },
+   {
+    "time_to_tca_days": 4.0,
+    "miss_distance_m": 114.13781690162334,
+    "relative_velocity_ms": 11825.77565057964,
+    "sigma_r_obj1_m": 187.17199846004732,
+    "sigma_t_obj1_m": 935.8599923002365,
+    "sigma_r_obj2_m": 280.75799769007097,
+    "sigma_t_obj2_m": 1123.0319907602839,
+    "collision_probability": 9.571750200010506e-05
+   },
+   {
+    "time_to_tca_days": 3.0,
+    "miss_distance_m": 125.90987185907684,
+    "relative_velocity_ms": 11819.569998716102,
+    "sigma_r_obj1_m": 166.9055257638719,
+    "sigma_t_obj1_m": 834.5276288193596,
+    "sigma_r_obj2_m": 250.35828864580787,
+    "sigma_t_obj2_m": 1001.4331545832315,
+    "collision_probability": 0.00011677398069064194
+   },
+   {
+    "time_to_tca_days": 2.0,
+    "miss_distance_m": 53.84595143200916,
+    "relative_velocity_ms": 11791.042159854482,
+    "sigma_r_obj1_m": 119.3623101496063,
+    "sigma_t_obj1_m": 596.8115507480316,
+    "sigma_r_obj2_m": 179.04346522440946,
+    "sigma_t_obj2_m": 716.1738608976378,
+    "collision_probability": 0.00024149928961788325
+   },
+   {
+    "time_to_tca_days": 1.0,
+    "miss_distance_m": 29.0968238829753,
+    "relative_velocity_ms": 11806.522564600156,
+    "sigma_r_obj1_m": 109.82893515977746,
+    "sigma_t_obj1_m": 549.1446757988873,
+    "sigma_r_obj2_m": 164.74340273966618,
+    "sigma_t_obj2_m": 658.9736109586647,
+    "collision_probability": 0.00029113706172026097
+   }
   ]
  },
  "modules": {
@@ -260,6 +332,48 @@
     [
      "Exécution dans l'application",
      "En direct, ONNX Runtime sur processeur"
+    ]
+   ]
+  },
+  "5": {
+   "status": "validated",
+   "summary": "Encodeur LSTM des séries de 7 CDM du module 1, exécuté en direct par l'API (ONNX Runtime).",
+   "metrics": [
+    [
+     "Modèle",
+     "LSTM 2 × 64, 54 337 paramètres, perte focale"
+    ],
+    [
+     "Jeu de test",
+     "1 500 rencontres, dont 75 dangereuses"
+    ],
+    [
+     "AUC-ROC et AUC-PR (test)",
+     "0,987 et 0,845"
+    ],
+    [
+     "Précision et rappel (test)",
+     "0,639 et 0,827, 13 manquée(s)"
+    ],
+    [
+     "Meilleure règle simple (F1)",
+     "Médiane des 7 distances < 100 m : 0,654, contre 0,721 pour le LSTM"
+    ],
+    [
+     "Sortie",
+     "Score non calibré et vecteur de 64 valeurs pour la fusion (M7)"
+    ],
+    [
+     "CDM réels de l'ESA (Kelvins), test officiel",
+     "2 167 rencontres, dont 150 à risque élevé"
+    ],
+    [
+     "Kelvins : AUC-PR, LSTM résiduel et référence",
+     "0,705 contre 0,665"
+    ],
+    [
+     "Kelvins : F2, LSTM résiduel et référence",
+     "0,678 contre 0,739 (seuil trop prudent)"
     ]
    ]
   }

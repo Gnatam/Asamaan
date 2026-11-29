@@ -100,11 +100,21 @@ export function ConjunctionDetail() {
               ['Distance réelle (simulation Orekit)', c.true_miss_distance_m != null ? meters(c.true_miss_distance_m) : 'Inconnue'],
               ['Incertitude dans le plan de conjonction', c.sigma_encounter_m ? `σ ${fr(c.sigma_encounter_m[0], 0)} m et ${fr(c.sigma_encounter_m[1], 0)} m` : 'Inconnue'],
               ['Méthode de calcul de la Pc', c.pc_method ?? 'Inconnue'],
+              ['Lecture de la série de CDM (module 5)', c.lstm
+                ? <span className={c.lstm.flagged ? 'risk-critical' : 'tone-ok'}>{c.lstm.flagged ? 'Dangereuse' : 'Sans danger'}, score {fr(c.lstm.score, 3)} (seuil {fr(c.lstm.threshold, 2)})</span>
+                : 'Modèle non disponible'],
             ]} />
-            <p className="notice info mt-sm">Une seule estimation est disponible : l’historique des messages de conjonction sera alimenté par le module 5.</p>
+            <p className="notice info mt-sm">Le score du module 5 est calculé en direct par l’API ({c.lstm?.model ?? 'LSTM'}). Ce n’est pas une probabilité : il n’est pas calibré.</p>
           </Panel>
         ) : <Panel title="Évolution de la probabilité"><PcTrend conjunction={c} /></Panel>}
       </div>
+      {real && c.cdm_history?.length ? (
+        <div className="mt">
+          <Panel title="Historique des CDM" subtitle="Messages synthétiques produits par le module 1 pour cette rencontre, lus par le LSTM du module 5. Leurs covariances sont génériques (centaines de mètres) : leur Pc diffère de celle du filtre de Kalman.">
+            <PcTrend conjunction={c} history={c.cdm_history} />
+          </Panel>
+        </div>
+      ) : null}
       <div className="grid-2 mt">
         <Panel title="Paramètres de l’événement">
           <KV rows={[

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import type { Conjunction, SpaceObject } from '../types';
-import { hoursUntil, pcText } from '../lib/format';
+import type { CdmPoint, Conjunction, SpaceObject } from '../types';
+import { fr, hoursUntil, pcText } from '../lib/format';
 
 /* ----------------------------------------------------------------------------
  * Frise des approches : chaque conjonction placée à son TCA, hauteur ∝ log(Pc).
@@ -106,22 +106,32 @@ export function EncounterPlane({ conjunction, primary, secondary }: { conjunctio
 /* ----------------------------------------------------------------------------
  * Évolution de la Pc au fil des messages de conjonction (illustratif).
  * -------------------------------------------------------------------------- */
-export function PcTrend({ conjunction }: { conjunction: Conjunction }) {
+export function PcTrend({ conjunction, history }: { conjunction: Conjunction; history?: CdmPoint[] | null }) {
   const W = 560, H = 190, padL = 46, padB = 26, padT = 12;
-  const seed = [...conjunction.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
-  const end = Math.log10(Math.max(conjunction.pc, 1e-9));
-  const pts = Array.from({ length: 8 }, (_, i) => {
-    const t = i / 7;
-    const wobble = Math.sin(seed + i * 1.7) * 0.35 * (1 - t);
-    return { t, v: end - 1.6 * (1 - t) ** 1.4 + wobble };
-  });
+  const real = !!history?.length;
+  let pts: { t: number; v: number }[];
+  if (real) {
+    // Série réelle : du CDM le plus ancien (gauche) au plus récent (droite).
+    const rows = [...history!].sort((a, b) => b.days_to_tca - a.days_to_tca);
+    const first = rows[0].days_to_tca, last = rows[rows.length - 1].days_to_tca;
+    pts = rows.map((r) => ({ t: first === last ? 1 : (first - r.days_to_tca) / (first - last), v: Math.log10(Math.max(r.pc, 1e-9)) }));
+  } else {
+    const seed = [...conjunction.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const end = Math.log10(Math.max(conjunction.pc, 1e-9));
+    pts = Array.from({ length: 8 }, (_, i) => {
+      const t = i / 7;
+      const wobble = Math.sin(seed + i * 1.7) * 0.35 * (1 - t);
+      return { t, v: end - 1.6 * (1 - t) ** 1.4 + wobble };
+    });
+  }
+  const lastIdx = pts.length - 1;
   const yMin = -9, yMax = -1;
   const x = (t: number) => padL + t * (W - padL - 10);
   const y = (v: number) => padT + (1 - (v - yMin) / (yMax - yMin)) * (H - padT - padB);
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
   return (
     <figure className="pc-trend">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Évolution illustrative de la probabilité de collision">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={real ? 'Probabilité de collision des CDM successifs' : 'Évolution illustrative de la probabilité de collision'}>
         {[-8, -6, -4, -2].map((e) => (
           <g key={e}>
             <line x1={padL} x2={W - 10} y1={y(e)} y2={y(e)} stroke="#141c3a" />
@@ -131,11 +141,13 @@ export function PcTrend({ conjunction }: { conjunction: Conjunction }) {
         <line x1={padL} x2={W - 10} y1={y(-4)} y2={y(-4)} stroke="#ffb547" strokeDasharray="4 5" strokeOpacity=".7" />
         <path d={`${path} L${x(1)} ${H - padB} L${x(0)} ${H - padB} Z`} fill="#7fd6ff" opacity=".07" />
         <path d={path} fill="none" stroke="#7fd6ff" strokeWidth="2" />
-        {pts.map((p, i) => <circle key={i} cx={x(p.t)} cy={y(p.v)} r={i === 7 ? 4.5 : 2.5} fill={i === 7 ? '#ffb27a' : '#7fd6ff'} />)}
-        <text x={x(0)} y={H - 8} fill="#59648c" fontSize="10">T − 72 h</text>
-        <text x={x(1)} y={H - 8} fill="#59648c" fontSize="10" textAnchor="end">Dernier message</text>
+        {pts.map((p, i) => <circle key={i} cx={x(p.t)} cy={y(p.v)} r={i === lastIdx ? 4.5 : 2.5} fill={i === lastIdx ? '#ffb27a' : '#7fd6ff'} />)}
+        <text x={x(0)} y={H - 8} fill="#59648c" fontSize="10">{real ? `J − ${fr([...history!].sort((a, b) => b.days_to_tca - a.days_to_tca)[0].days_to_tca, 0)}` : 'T − 72 h'}</text>
+        <text x={x(1)} y={H - 8} fill="#59648c" fontSize="10" textAnchor="end">{real ? 'Dernier CDM' : 'Dernier message'}</text>
       </svg>
-      <figcaption>Huit mises à jour successives. Historique illustratif : aucun message de conjonction réel n’est encore ingéré. La ligne pointillée marque le seuil de manœuvre 10⁻⁴.</figcaption>
+      <figcaption>{real
+        ? `${pts.length} CDM synthétiques du module 1, un par jour avant le TCA. La ligne pointillée marque le seuil 10⁻⁴.`
+        : 'Huit mises à jour successives. Historique illustratif : aucun message de conjonction réel n’est encore ingéré. La ligne pointillée marque le seuil de manœuvre 10⁻⁴.'}</figcaption>
     </figure>
   );
 }

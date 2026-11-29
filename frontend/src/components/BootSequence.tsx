@@ -13,7 +13,7 @@ const STATUS = {
 const STEP_MS = 170;
 
 /**
- * Séquence de démarrage après connexion : les dix modules du pipeline
+ * Séquence de démarrage après connexion : les onze modules du pipeline
  * se présentent dans l'ordre, avec leur état réel d'intégration.
  */
 export function BootSequence({ user, mode, ready, onDone }: { user: User; mode: BackendMode; ready: boolean; onDone: () => void }) {

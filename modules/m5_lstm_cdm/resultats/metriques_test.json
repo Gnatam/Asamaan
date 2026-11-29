@@ -1,0 +1,72 @@
+{
+ "modele": "LSTM 2 x 64 + tête MLP, perte focale (alpha 0,75, gamma 2)",
+ "parametres": 54337,
+ "epoque_retenue": 33,
+ "seuil": 0.5107004046440125,
+ "jeu_test": {
+  "evenements": 1500,
+  "dangereux": 75
+ },
+ "lstm": {
+  "auc_roc": 0.9871438596491228,
+  "auc_pr": 0.844747341911976,
+  "precision": 0.6391752577319587,
+  "rappel": 0.8266666666666667,
+  "f1": 0.7209302325581395,
+  "vrais_positifs": 62,
+  "faux_positifs": 35,
+  "faux_negatifs": 13,
+  "vrais_negatifs": 1390
+ },
+ "references": {
+  "Pc du dernier CDM ≥ 10⁻⁴": {
+   "auc_roc": 0.8747040935672515,
+   "auc_pr": 0.28110381733974427,
+   "precision": 0.15521628498727735,
+   "rappel": 0.8133333333333334,
+   "f1": 0.2606837606837607,
+   "vrais_positifs": 61,
+   "faux_positifs": 332,
+   "faux_negatifs": 14,
+   "vrais_negatifs": 1093
+  },
+  "Pc du dernier CDM ≥ 10⁻⁵": {
+   "auc_roc": 0.8747040935672515,
+   "auc_pr": 0.28110381733974427,
+   "precision": 0.09919571045576407,
+   "rappel": 0.9866666666666667,
+   "f1": 0.1802679658952497,
+   "vrais_positifs": 74,
+   "faux_positifs": 672,
+   "faux_negatifs": 1,
+   "vrais_negatifs": 753
+  },
+  "Distance du dernier CDM < 100 m": {
+   "auc_roc": 0.9674760233918129,
+   "auc_pr": 0.5446754644682391,
+   "precision": 0.4696969696969697,
+   "rappel": 0.8266666666666667,
+   "f1": 0.5990338164251208,
+   "vrais_positifs": 62,
+   "faux_positifs": 70,
+   "faux_negatifs": 13,
+   "vrais_negatifs": 1355
+  },
+  "Médiane des 7 distances < 100 m": {
+   "auc_roc": 0.9790315789473685,
+   "auc_pr": 0.6921004707082213,
+   "precision": 0.5153846153846153,
+   "rappel": 0.8933333333333333,
+   "f1": 0.6536585365853658,
+   "vrais_positifs": 67,
+   "faux_positifs": 63,
+   "faux_negatifs": 8,
+   "vrais_negatifs": 1362
+  }
+ },
+ "brier": 0.026958633214235306,
+ "conjonction_reference": {
+  "score": 0.7496544718742371,
+  "dangereuse": true
+ }
+}

@@ -1,4 +1,4 @@
-"""ASAMAAN : pont entre les modules scientifiques (M1 à M4) et l'application web.
+"""ASAMAAN : pont entre les modules scientifiques (M1 à M5) et l'application web.
 
 Ce script fait tourner la chaîne réelle puis écrit un instantané que le backend charge :
 
@@ -9,6 +9,7 @@ Ce script fait tourner la chaîne réelle puis écrit un instantané que le back
     M1  résumé du dataset de CDM
     M2  inventaire du jeu d'images
     M4  métriques de test de YOLOv8n
+    M5  métriques de test du LSTM et série de CDM de la conjonction de référence
 
 Sortie : backend/data/modules_snapshot.json
 
@@ -35,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 M1 = ROOT / "modules" / "m1_cdm_orekit"
 M3 = ROOT / "modules" / "m3_kalman"
 M4 = ROOT / "modules" / "m4_detection_yolov8"
+M5 = ROOT / "modules" / "m5_lstm_cdm"
 sys.path.insert(0, str(M3))
 
 from asamaan_kalman.filter import initial_guess, run_ukf          # noqa: E402
@@ -166,6 +168,17 @@ def image_dataset_summary() -> dict | None:
     return {"total": sum(counts.values()), **counts, "empty_labels": empty}
 
 
+def lstm_summary() -> tuple[dict | None, dict | None]:
+    """Métriques de test du module 5 et série de CDM de la conjonction de référence."""
+    base = M5 / "resultats"
+    if not (base / "metriques_test.json").exists():
+        return None, None
+    metrics = json.loads((base / "metriques_test.json").read_text(encoding="utf-8"))
+    ref_path = base / "conjonction_reference.json"
+    ref = json.loads(ref_path.read_text(encoding="utf-8")) if ref_path.exists() else None
+    return metrics, ref
+
+
 def yolo_summary() -> dict | None:
     path = M4 / "resultats" / "metriques_test.json"
     if not path.exists():
@@ -178,7 +191,7 @@ def yolo_summary() -> dict | None:
 
 # --------------------------------------------------------------------------- assemblage
 def main():
-    parser = argparse.ArgumentParser(description="Exporte les sorties des modules M1 à M4 vers l'application")
+    parser = argparse.ArgumentParser(description="Exporte les sorties des modules M1 à M5 vers l'application")
     parser.add_argument("--out", default=str(ROOT / "backend" / "data" / "modules_snapshot.json"))
     parser.add_argument("--seed", type=int, default=2026)
     args = parser.parse_args()
@@ -210,6 +223,7 @@ def main():
     lead_s = float(tca_s - t[k_state])
 
     cdm, img, yolo = cdm_dataset_summary(), image_dataset_summary(), yolo_summary()
+    lstm, lstm_ref = lstm_summary()
 
     def kalman_metrics(m):
         return f"{fr(m['rmse_raw_measurement_position_m'])} m → {fr(m['rmse_filtered_position_at_measurements_m'])} m"
@@ -261,6 +275,31 @@ def main():
             ],
         },
     }
+    if lstm:
+        res, best = lstm["lstm"], max(lstm["references"].items(), key=lambda kv: kv[1]["f1"])
+        modules["5"] = {
+            "status": "validated",
+            "summary": "Encodeur LSTM des séries de 7 CDM du module 1, exécuté en direct par l'API (ONNX Runtime).",
+            "metrics": [
+                ["Modèle", f"LSTM 2 × 64, {fr(lstm['parametres'])} paramètres, perte focale"],
+                ["Jeu de test", f"{fr(lstm['jeu_test']['evenements'])} rencontres, dont {lstm['jeu_test']['dangereux']} dangereuses"],
+                ["AUC-ROC et AUC-PR (test)", f"{fr(res['auc_roc'], 3)} et {fr(res['auc_pr'], 3)}"],
+                ["Précision et rappel (test)", f"{fr(res['precision'], 3)} et {fr(res['rappel'], 3)}, {res['faux_negatifs']} manquée(s)"],
+                ["Meilleure règle simple (F1)", f"{best[0]} : {fr(best[1]['f1'], 3)}, contre {fr(res['f1'], 3)} pour le LSTM"],
+                ["Sortie", "Score non calibré et vecteur de 64 valeurs pour la fusion (M7)"],
+            ],
+        }
+        kelvins_path = M5 / "resultats" / "kelvins" / "metriques_kelvins.json"
+        if kelvins_path.exists():
+            kel = json.loads(kelvins_path.read_text(encoding="utf-8"))
+            res_k = kel["resultats"][f"{kel['variante_retenue']} (retenu)"]
+            ref_k = next(v for k, v in kel["resultats"].items() if "référence du challenge" in k)
+            modules["5"]["metrics"] += [
+                ["CDM réels de l'ESA (Kelvins), test officiel",
+                 f"{fr(kel['test']['evenements'])} rencontres, dont {kel['test']['risque_eleve']} à risque élevé"],
+                ["Kelvins : AUC-PR, LSTM résiduel et référence", f"{fr(res_k['auc_pr'], 3)} contre {fr(ref_k['auc_pr'], 3)}"],
+                ["Kelvins : F2, LSTM résiduel et référence", f"{fr(res_k['f2'], 3)} contre {fr(ref_k['f2'], 3)} (seuil trop prudent)"],
+            ]
 
     snapshot = {
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -280,6 +319,8 @@ def main():
             "pc": pc,
             "pc_method": "Foster, disque de rayon 10 m, covariances du filtre au rapprochement",
             "sigma_encounter_m": [round(float(sig[0]), 1), round(float(sig[1]), 1)],
+            # Les 7 CDM synthétiques du module 1 pour cette conjonction (le backend les passe au LSTM du module 5)
+            "cdm_series": lstm_ref["cdm"] if lstm_ref else [],
         },
         "modules": modules,
     }

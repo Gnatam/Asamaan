@@ -38,6 +38,7 @@ Le notebook crée un dossier `module1_data/`, non versionné :
 | `conjunction_detection.png` | Conjonction planifiée, propagée par Orekit et retrouvée par la détection |
 | `dataset_analysis.png` | Six graphiques de contrôle du dataset |
 | `ephemerides_sat1.csv`, `ephemerides_debris.csv` | Trajectoires au format d'échange du module 3 (EME2000, pas de 10 s, 24 h autour du TCA) |
+| `cdm_conjonction_reference.csv` | Les 7 CDM synthétiques de la conjonction de démonstration, lus par le LSTM du module 5 |
 
 ## Résultats
 

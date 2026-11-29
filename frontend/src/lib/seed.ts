@@ -32,12 +32,13 @@ export const MODULES: PipelineModule[] = [
   { id: 2, name: 'Images optiques synthétiques', tools: 'Blender', status: 'pending', summary: 'Images de synthèse annotées. Résultats visibles quand l’API est lancée.' },
   { id: 3, name: 'Filtrage de Kalman', tools: 'filterpy', status: 'pending', summary: 'État 6D et covariance 6×6. Résultats visibles quand l’API est lancée.' },
   { id: 4, name: 'Détection optique', tools: 'YOLOv8', status: 'pending', summary: 'Détection des objets dans les images. Résultats visibles quand l’API est lancée.' },
-  { id: 5, name: 'Encodeurs LSTM et CNN / ViT', tools: 'PyTorch, ResNet', status: 'pending', summary: 'Caractéristiques temporelles et spatiales.' },
-  { id: 6, name: 'Fusion par cross-attention', tools: 'PyTorch', status: 'pending', summary: 'Représentation commune radar + optique.' },
-  { id: 7, name: 'Prédiction de la Pc', tools: 'PyTorch MLP', status: 'pending', summary: 'Probabilité de collision, à calibrer avant usage.' },
-  { id: 8, name: 'Agent de décision PPO', tools: 'Stable-Baselines3, ColAvGym, Orekit', status: 'demo', summary: 'Manœuvres d’évitement. Remplacé ici par un résultat scénarisé.' },
-  { id: 9, name: 'Interface VR immersive', tools: 'Unreal Engine 5.4, Cesium, OpenXR', status: 'pending', summary: 'Visualisation immersive pour les opérateurs.' },
-  { id: 10, name: 'Bridge WebSocket', tools: 'asyncio, websockets', status: 'demo', summary: 'Flux d’événements temps réel. Ébauche active dans l’API.' },
+  { id: 5, name: 'Encodeur LSTM des CDM', tools: 'PyTorch', status: 'pending', summary: 'Branche radar : résumé temporel des séries de messages de conjonction.' },
+  { id: 6, name: 'Encodeur d’images ResNet-50', tools: 'PyTorch, ResNet-50', status: 'pending', summary: 'Branche optique : caractéristiques spatiales des objets détectés.' },
+  { id: 7, name: 'Fusion par attention croisée', tools: 'PyTorch', status: 'pending', summary: 'Représentation commune radar + optique.' },
+  { id: 8, name: 'Prédiction de la Pc', tools: 'PyTorch MLP, Focal Loss', status: 'pending', summary: 'Probabilité de collision, à calibrer avant usage.' },
+  { id: 9, name: 'Agent de décision PPO', tools: 'Stable-Baselines3, ColAvGym, Orekit', status: 'demo', summary: 'Manœuvres d’évitement. Remplacé ici par un résultat scénarisé.' },
+  { id: 10, name: 'Interface VR immersive', tools: 'Unreal Engine 5.4, Cesium, OpenXR', status: 'pending', summary: 'Visualisation immersive pour les opérateurs (Meta Quest 3).' },
+  { id: 11, name: 'Pont WebSocket', tools: 'asyncio, websockets', status: 'demo', summary: 'Flux d’événements temps réel. Ébauche active dans l’API.' },
 ];
 
 export const USERS: User[] = [
