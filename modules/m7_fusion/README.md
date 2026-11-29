@@ -48,7 +48,7 @@ Total : environ 6 à 8 unités sur les 150. Les images restent sur Drive. Le dé
 
 ## Étapes
 
-1. Copier `modules/m2_images_blender` dans `MyDrive/ASAMAAN/`, ouvrir `colab_bibliotheque.ipynb` dans Colab, faire l'essai, puis lancer le rendu.
+1. Ouvrir `modules/m2_images_blender/colab_bibliotheque.ipynb` dans Colab (GPU T4), faire l'essai, puis lancer le rendu. Le notebook télécharge le module 2 depuis GitHub si le dépôt est public ; sinon, copier d'abord `modules/m2_images_blender` dans `MyDrive/ASAMAAN/`.
 2. Télécharger `metadata.csv` dans `modules/m7_fusion/bibliotheque/`.
 3. Construire les paires :
    ```powershell
