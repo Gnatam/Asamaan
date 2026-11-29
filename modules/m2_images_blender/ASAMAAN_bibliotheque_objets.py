@@ -152,6 +152,20 @@ def forme_etage(ob, rng, mats):
     remplir(ob, bm, mats[3] if rng.random() < 0.7 else mats[1])
 
 
+def orientation_soleil(sun, to_sun):
+    """Oriente la lampe dans le repere MONDE (parent eventuel compris) :
+    une lampe soleil eclaire selon son axe -Z local, donc +Z vise le soleil."""
+    m = to_sun.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    m.translation = sun.matrix_world.translation
+    sun.matrix_world = m
+
+
+def direction_lumiere(sun):
+    """Direction de propagation de la lumiere, lue sur la scene evaluee (apres animation et contraintes)."""
+    ev = sun.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    return (ev.matrix_world.to_3x3() @ Vector((0.0, 0.0, -1.0))).normalized()
+
+
 # ---------------------------------------------------------------------------
 # Programme principal
 # ---------------------------------------------------------------------------
@@ -227,6 +241,18 @@ def main():
     scene.cycles.use_denoising = True
     if a.gpu:
         activer_gpu(scene)
+
+    # Soleil : la scene est animee. Sans cela, Blender reapplique au rendu l'animation,
+    # les pilotes ou les contraintes du soleil, et la direction choisie est ignoree.
+    log("Soleil : parent %s, contraintes %d, animation %s"
+        % (sun.parent.name if sun.parent else "aucun", len(sun.constraints),
+           "oui" if sun.animation_data and (sun.animation_data.action or sun.animation_data.drivers) else "non"))
+    if sun.animation_data:
+        sun.animation_data.action = None
+        for drv in list(sun.animation_data.drivers):
+            sun.driver_remove(drv.data_path, drv.array_index)
+    for con in sun.constraints:
+        con.mute = True
 
     centre = sat.matrix_world.translation.copy()
     axes = sat.parent.matrix_world.to_3x3() if sat.parent else Euler().to_matrix()
@@ -341,10 +367,13 @@ def main():
             if not c or math.degrees(to_sun.angle(vers_cam)) <= PHASE_MAX_DEG:
                 break
         phase = math.degrees(to_sun.angle(vers_cam))
-        sun.rotation_euler = to_sun.to_track_quat("Z", "Y").to_euler()
+        orientation_soleil(sun, to_sun)
         sun.data.energy = rng.uniform(*gen.CONFIG["sun_energy"])
         scene.view_settings.exposure = rng.uniform(*gen.CONFIG["exposure"])
         bpy.context.view_layer.update()
+        ecart = math.degrees(direction_lumiere(sun).angle(-to_sun))
+        if ecart > 1.0:
+            raise gen.DatasetError("La lumiere du soleil ne suit pas la direction demandee (ecart %.1f deg)" % ecart)
 
         img = os.path.join(out, "images", p["split"], p["image"] + "." + a.format)
         scene.render.filepath = img
